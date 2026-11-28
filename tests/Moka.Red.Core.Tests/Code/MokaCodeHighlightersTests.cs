@@ -171,13 +171,40 @@ public sealed class MokaCodeHighlightersTests
 		Func<string, IEnumerable<MokaCodeSpan>> highlighter = MokaCodeHighlighters.For(language)!;
 		CodeSpanAssert.Valid(code, [.. highlighter(code)]);
 
-		// A fixed time limit fails on a slower machine. Doubling the input doubles the time when the scan is linear and
-		// quadruples it when it is quadratic, whatever the machine, so the ratio is the test. Both runs do the same work
-		// and keep their best of three, since one run on a busy machine can stall; the slack covers inputs too quick to time.
-		TimeSpan halfTime = BestOf(3, highlighter, code[..(code.Length / 2)]);
-		TimeSpan fullTime = BestOf(3, highlighter, code);
-		Assert.True(fullTime <= halfTime * 3 + TimeSpan.FromMilliseconds(100),
-			$"{fullTime.TotalMilliseconds:F0} ms for the input, {halfTime.TotalMilliseconds:F0} ms for its first half");
+		// A fixed time limit fails on a slower machine. Four times the input takes four times as long when the scan is
+		// linear and sixteen times when it is quadratic, whatever the machine, so the ratio is the test, with room for a
+		// factor of two of noise either way. The two sizes take turns, each run after a collection, and keep their best of
+		// five, so a stall on a busy machine (a release build runs every test project at once) lands on one run of one size
+		// rather than on all of them; the slack covers inputs too quick to time.
+		(TimeSpan quarterTime, TimeSpan fullTime) = BestOfEach(5, highlighter, code[..(code.Length / 4)], code);
+		Assert.True(fullTime <= quarterTime * 8 + TimeSpan.FromMilliseconds(100),
+			$"{fullTime.TotalMilliseconds:F0} ms for the input, {quarterTime.TotalMilliseconds:F0} ms for its first quarter");
+	}
+
+	private static (TimeSpan Small, TimeSpan Large) BestOfEach(int runs, Func<string, IEnumerable<MokaCodeSpan>> highlighter,
+		string small, string large)
+	{
+		TimeSpan bestSmall = TimeSpan.MaxValue;
+		TimeSpan bestLarge = TimeSpan.MaxValue;
+		for (int run = 0; run < runs; run++)
+		{
+			bestSmall = Min(bestSmall, TimeOnce(highlighter, small));
+			bestLarge = Min(bestLarge, TimeOnce(highlighter, large));
+		}
+
+		return (bestSmall, bestLarge);
+
+		static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;
+	}
+
+	private static TimeSpan TimeOnce(Func<string, IEnumerable<MokaCodeSpan>> highlighter, string code)
+	{
+		GC.Collect();
+		GC.WaitForPendingFinalizers();
+		Stopwatch watch = Stopwatch.StartNew();
+		_ = highlighter(code).Count();
+		watch.Stop();
+		return watch.Elapsed;
 	}
 
 	private static TimeSpan BestOf(int runs, Func<string, IEnumerable<MokaCodeSpan>> highlighter, string code)
