@@ -11,7 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Moka.Red" Version="0.12.3" />
+    <PackageReference Include="Moka.Red" Version="0.12.4" />
     <!--#if (UseWebAssembly) -->
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.15" />
     <!--#endif -->
