@@ -5,6 +5,14 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.5] - 2026-11-28
+
+### Fixed
+- `MokaCommandPaletteService` has its parameterless constructor again. 0.12.3 replaced it with one taking an optional
+  `IOptions<MokaFeedbackOptions>`, and an optional parameter only fills in at compile time, so a library or plugin built
+  against 0.12.2 or earlier that creates the service with `new MokaCommandPaletteService()` failed at run time with a
+  `MissingMethodException`. Both constructors are there now; dependency injection still uses the one with the options.
+
 ## [0.12.4] - 2026-11-28
 
 ### Added

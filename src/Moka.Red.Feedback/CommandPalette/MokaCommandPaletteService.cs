@@ -20,12 +20,18 @@ public sealed class MokaCommandPaletteService : IMokaCommandPaletteService
 	private string[] _recent = [];
 	private SourceRegistration[] _sources = [];
 
-	/// <summary>A command palette service.</summary>
+	/// <summary>A command palette service with the default <see cref="MokaFeedbackOptions.RecentCommandLimit" />.</summary>
+	public MokaCommandPaletteService()
+		: this(null)
+	{
+	}
+
+	/// <summary>A command palette service with the app's options, the constructor dependency injection uses.</summary>
 	/// <param name="options">
 	///     The app's <see cref="MokaFeedbackOptions.RecentCommandLimit" />. Null takes the default of
 	///     <see cref="MokaFeedbackOptions" />.
 	/// </param>
-	public MokaCommandPaletteService(IOptions<MokaFeedbackOptions>? options = null) =>
+	public MokaCommandPaletteService(IOptions<MokaFeedbackOptions>? options) =>
 		_recentLimit = (options?.Value ?? new MokaFeedbackOptions()).RecentCommandLimit;
 
 	/// <inheritdoc />

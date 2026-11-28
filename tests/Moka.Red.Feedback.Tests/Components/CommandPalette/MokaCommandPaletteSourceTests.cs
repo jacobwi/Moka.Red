@@ -147,6 +147,19 @@ public class MokaCommandPaletteSourceTests : CommandPaletteTestBase
 		Assert.Throws<ArgumentOutOfRangeException>(() => new MokaFeedbackOptions { RecentCommandLimit = 0 });
 	}
 
+	// Code built against 0.12.2 or earlier calls the parameterless constructor, and a default value on another one only
+	// fills in at compile time, so that code failed with a MissingMethodException.
+	[Fact]
+	public void TheParameterlessConstructor_IsKept_WithTheDefaultLimit()
+	{
+		Assert.NotNull(typeof(MokaCommandPaletteService).GetConstructor(System.Type.EmptyTypes));
+
+		MokaCommandPaletteService service = new();
+		service.SetRecent(Enumerable.Range(0, 30).Select(i => $"c{i}"));
+
+		Assert.Equal(20, service.Recent.Count);
+	}
+
 	[Fact]
 	public void RecentCommandLimit_IsReadFromTheAppsOptions()
 	{
