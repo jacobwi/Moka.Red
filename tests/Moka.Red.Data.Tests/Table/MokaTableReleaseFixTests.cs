@@ -99,6 +99,15 @@ public class MokaTableReleaseFixTests : BunitContext
 
 	// ── A stream that breaks ──
 
+	// The table draws its markup one render after its state changes (MokaTableDraw), so the flag can be set while the
+	// failure row isn't drawn yet. Waiting for the row itself keeps the test from reading the markup in between.
+	private static void WaitForFailure(IRenderedComponent<MokaTable<Person>> cut) =>
+		cut.WaitForAssertion(() =>
+		{
+			Assert.True(cut.Instance.HasLoadFailed);
+			Assert.NotNull(cut.Find(".moka-table-failure button"));
+		});
+
 	[Fact]
 	public void AStreamThatBreaks_KeepsTheRowsThatCame_WithTheFailureAndRetryUnderThem()
 	{
@@ -108,7 +117,7 @@ public class MokaTableReleaseFixTests : BunitContext
 			.Add(t => t.OnLoadFailed, ex => reported.Add(ex))
 			.Add(t => t.ChildContent, DefaultColumns));
 
-		cut.WaitForAssertion(() => Assert.True(cut.Instance.HasLoadFailed));
+		WaitForFailure(cut);
 
 		Assert.Equal(["Ada", "Grace"], ColumnTexts(cut, 0));
 		Assert.False(cut.Instance.IsStreaming);
@@ -128,7 +137,7 @@ public class MokaTableReleaseFixTests : BunitContext
 			.Add(t => t.ItemStream, Breaking(3, pause: false))
 			.Add(t => t.ChildContent, DefaultColumns));
 
-		cut.WaitForAssertion(() => Assert.True(cut.Instance.HasLoadFailed));
+		WaitForFailure(cut);
 
 		Assert.Equal(["Ada", "Grace", "Alan"], ColumnTexts(cut, 0));
 		Assert.NotNull(cut.Find(".moka-table-failure"));
@@ -140,7 +149,7 @@ public class MokaTableReleaseFixTests : BunitContext
 		IRenderedComponent<MokaTable<Person>> cut = Render<MokaTable<Person>>(p => p
 			.Add(t => t.ItemStream, Breaking(2, pause: true))
 			.Add(t => t.ChildContent, DefaultColumns));
-		cut.WaitForAssertion(() => Assert.True(cut.Instance.HasLoadFailed));
+		WaitForFailure(cut);
 
 		await HeaderCell(cut, "Name").ClickAsync(new MouseEventArgs());
 		await HeaderCell(cut, "Name").ClickAsync(new MouseEventArgs());
@@ -156,7 +165,7 @@ public class MokaTableReleaseFixTests : BunitContext
 		IRenderedComponent<MokaTable<Person>> cut = Render<MokaTable<Person>>(p => p
 			.Add(t => t.ItemStream, source.Read())
 			.Add(t => t.ChildContent, DefaultColumns));
-		cut.WaitForAssertion(() => Assert.True(cut.Instance.HasLoadFailed));
+		WaitForFailure(cut);
 		Assert.Equal(["Ada"], ColumnTexts(cut, 0));
 
 		await cut.Find(".moka-table-failure button").ClickAsync(new MouseEventArgs());
@@ -174,7 +183,7 @@ public class MokaTableReleaseFixTests : BunitContext
 			.Add(t => t.ItemStream, Breaking(0, pause: true))
 			.Add(t => t.ChildContent, DefaultColumns));
 
-		cut.WaitForAssertion(() => Assert.True(cut.Instance.HasLoadFailed));
+		WaitForFailure(cut);
 
 		Assert.Empty(DataRows(cut));
 		Assert.Single(cut.FindAll("tbody tr"));
