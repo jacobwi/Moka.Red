@@ -2,9 +2,15 @@
 @inherits MokaComponentBase
 
 <div class="@CssClass" style="@CssStyle" id="@Id" role="@Role" aria-labelledby="@LabelledBy" @attributes="AdditionalAttributes">
-	@if (!string.IsNullOrEmpty(Label))
+	@if (HasLabel)
 	{
-		<div class="moka-radio-section__label moka-micro-label" id="@LabelId">@Label</div>
+		<div class="moka-radio-section__label moka-micro-label" id="@LabelId">
+			@Label
+			@if (Count is not null)
+			{
+				@(" ")<span class="moka-radio-section__count">@Count</span>
+			}
+		</div>
 	}
 	@ChildContent
 </div>

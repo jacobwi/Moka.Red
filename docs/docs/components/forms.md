@@ -1071,6 +1071,7 @@ On a static page, and until the group renders interactively, the cards stay nati
 | Parameter | What it does |
 |-----------|--------------|
 | `Label` | The heading over the section's cards, and the section's name for screen readers in a `Browse` group |
+| `Count` | A number after the heading, as in "Dark pages 6", muted in the mono font with tabular figures. Part of the section's name |
 | `ChildContent` | The section's `MokaRadioItem`s |
 
 Up to 0.12.3 Up and Down moved a fixed number of cards, which landed on the wrong card after a short row, Escape did nothing in a `Browse` group, and hints always wrapped.

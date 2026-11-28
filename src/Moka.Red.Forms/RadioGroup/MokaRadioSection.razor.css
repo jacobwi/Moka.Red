@@ -10,3 +10,10 @@
 	padding-top: var(--moka-spacing-sm);
 	color: var(--moka-color-on-surface-variant);
 }
+
+.moka-radio-section__count {
+	color: var(--moka-color-on-surface-tertiary);
+	font-family: var(--moka-font-family-mono);
+	font-variant-numeric: tabular-nums;
+	letter-spacing: normal;
+}

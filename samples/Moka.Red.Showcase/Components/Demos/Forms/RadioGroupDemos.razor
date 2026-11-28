@@ -48,12 +48,12 @@
 	</div>
 </DemoSection>
 
-<DemoSection Id="sections" Title="Sections" Description="MokaRadioSection puts cards under headings in one group: still one list with one tab stop when browsing, and Up and Down go to the nearest card in the row above or below, across sections. Escape takes the highlight back to the chosen card. WrapHints off keeps each hint on one line.">
+<DemoSection Id="sections" Title="Sections" Description="MokaRadioSection puts cards under headings in one group: still one list with one tab stop when browsing, and Up and Down go to the nearest card in the row above or below, across sections. Escape takes the highlight back to the chosen card. Count puts a number after a heading, and WrapHints off keeps each hint on one line.">
 	<MokaRadioGroup TValue="string" @bind-Value="_pairing" Label="Type pairing" Cards="true" Browse="true" MinColumn="11rem"
 	                WrapHints="false" HighlightChanged="@(id => _pairingPreview = id)">
 		@foreach (IGrouping<string, FontPairing> section in Pairings.GroupBy(pairing => pairing.Section))
 		{
-			<MokaRadioSection Label="@section.Key">
+			<MokaRadioSection Label="@section.Key" Count="@section.Count()">
 				@foreach (FontPairing pairing in section)
 				{
 					<MokaRadioItem TValue="string" Value="@pairing.Id" Label="@pairing.Name" Hint="@pairing.Hint"/>

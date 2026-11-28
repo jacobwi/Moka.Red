@@ -81,6 +81,36 @@ public sealed class MokaRadioSectionTests : BunitContext
 	}
 
 	[Fact]
+	public void ACount_FollowsTheHeading_AndIsPartOfTheSectionsName()
+	{
+		SetRendererInfo(new RendererInfo("Server", true));
+
+		IRenderedComponent<MokaRadioGroup<string>> cut = Render<MokaRadioGroup<string>>(p => p
+			.Add(x => x.Cards, true)
+			.Add(x => x.Browse, true)
+			.Add(x => x.ChildContent, (RenderFragment)(builder =>
+			{
+				builder.OpenComponent<MokaRadioSection>(0);
+				builder.AddComponentParameter(1, nameof(MokaRadioSection.Label), "Dark pages");
+				builder.AddComponentParameter(2, nameof(MokaRadioSection.Count), 6);
+				builder.CloseComponent();
+			})));
+
+		IElement section = cut.Find("[role=group]");
+		IElement label = cut.Find($"#{section.GetAttribute("aria-labelledby")}");
+		Assert.Equal("6", label.QuerySelector(".moka-radio-section__count")!.TextContent);
+		Assert.Equal("Dark pages 6", label.TextContent.Trim());
+	}
+
+	[Fact]
+	public void WithoutACount_TheHeadingIsTheLabelAlone()
+	{
+		IRenderedComponent<MokaRadioGroup<string>> cut = RenderSections(browse: false);
+
+		Assert.Empty(cut.FindAll(".moka-radio-section__count"));
+	}
+
+	[Fact]
 	public void Hints_WrapByDefault()
 	{
 		IRenderedComponent<MokaRadioGroup<string>> cut = RenderSections(browse: false);

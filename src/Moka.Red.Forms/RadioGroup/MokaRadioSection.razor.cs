@@ -17,6 +17,14 @@ public partial class MokaRadioSection
 	[Parameter]
 	public string? Label { get; set; }
 
+	/// <summary>
+	///     A number after the heading, as in "Dark pages 6", drawn muted in the mono font with tabular figures, as
+	///     <c>MokaSegment.Count</c> is. It sits inside the heading, so it is part of the section's name in a <c>Browse</c>
+	///     group.
+	/// </summary>
+	[Parameter]
+	public int? Count { get; set; }
+
 	/// <summary>The section's <see cref="MokaRadioItem{TValue}" />s.</summary>
 	[Parameter]
 	public RenderFragment? ChildContent { get; set; }
@@ -34,10 +42,12 @@ public partial class MokaRadioSection
 
 	private bool Browses => Group?.Browses ?? false;
 
+	private bool HasLabel => !string.IsNullOrEmpty(Label) || Count is not null;
+
 	private string LabelId => $"{_labelId}-label";
 
 	// A listbox may hold groups of options. A radio group holds radios, so there the heading is only drawn.
 	private string? Role => Browses ? "group" : null;
 
-	private string? LabelledBy => Browses && !string.IsNullOrEmpty(Label) ? LabelId : null;
+	private string? LabelledBy => Browses && HasLabel ? LabelId : null;
 }

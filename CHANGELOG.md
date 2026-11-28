@@ -5,7 +5,17 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.6] - 2026-11-28
+
+### Added
+- `MokaRadioSection.Count` (`int?`): a number after the section's heading, as in "Dark pages 6", drawn muted in the mono
+  font with tabular figures as `MokaSegment.Count` is. It sits inside the heading, so it is part of the section's name in
+  a `Browse` group.
+
 ## [0.12.5] - 2026-11-28
+
+Tagged but not published: the publish run stopped on a timing test that measured under a changing load. 0.12.6 carries
+this fix.
 
 ### Fixed
 - `MokaCommandPaletteService` has its parameterless constructor again. 0.12.3 replaced it with one taking an optional
