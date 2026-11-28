@@ -42,6 +42,10 @@ public partial class MokaCommandPalette : MokaComponentBase
 	private string _searchText = string.Empty;
 	private int? _shortcutHandle;
 	private List<MokaCommand> _shown = [];
+	private List<MokaCommand> _sourced = [];
+	private CancellationTokenSource? _sourceLoad;
+	private bool _loadingSources;
+	private bool _sourcesFailed;
 	private bool _statusLive;
 	private bool _syncAgain;
 	private bool _syncing;
@@ -167,7 +171,9 @@ public partial class MokaCommandPalette : MokaComponentBase
 
 	private string? ActiveOptionId => _focusedIndex >= 0 && _focusedIndex < _shown.Count ? OptionId(_focusedIndex) : null;
 
-	private string? StatusText => !_statusLive ? null : HasResults ? _announcement : NoResultsText;
+	private string? StatusText => !_statusLive ? null : HasResults ? _announcement : _loadingSources ? Text.Loading : NoResultsText;
+
+	private IReadOnlyList<MokaCommand> AllCommands => _sourced.Count == 0 ? Service.Commands : [.. Service.Commands, .. _sourced];
 
 	private string PageId => $"{_listboxId}-page";
 
@@ -215,6 +221,10 @@ public partial class MokaCommandPalette : MokaComponentBase
 			{
 				await SafeModuleInvokeVoidAsync(HoverModule, "trackHover", _resultsRef, _dotNetRef);
 				await SafeModuleInvokeVoidAsync(PaletteModule, "watchHighlight", _inputRef, _resultsRef);
+				if (!string.IsNullOrWhiteSpace(Shortcut))
+				{
+					await SafeModuleInvokeVoidAsync(PaletteModule, "bindCloseKey", _dialogRef, _dotNetRef, Shortcut);
+				}
 			}
 
 			_wasOpen = _isOpen;
@@ -242,20 +252,102 @@ public partial class MokaCommandPalette : MokaComponentBase
 	[JSInvokable]
 	public void OnItemHovered(int index) => _focusedIndex = index;
 
-	private void HandleToggle()
+	private void HandleToggle() => RunDetached(ApplyToggle);
+
+	private void ApplyToggle()
 	{
+		bool opened = Service.IsOpen && !_isOpen;
 		_isOpen = Service.IsOpen;
 		_statusLive = false;
-		if (_isOpen)
+		if (opened)
 		{
 			_pages.Clear();
 			_announcement = null;
 			_searchText = string.Empty;
+			StartLoadingSources();
 			FilterCommands();
 		}
+		else if (!_isOpen)
+		{
+			StopLoadingSources();
+		}
 
-		InvokeAsync(StateHasChanged);
+		StateHasChanged();
 	}
+
+	// Each opening asks the sources again, so their commands are built from what the page shows now.
+	private void StartLoadingSources()
+	{
+		StopLoadingSources();
+		IReadOnlyList<Func<CancellationToken, Task<IReadOnlyList<MokaCommand>>>> sources = Service.Sources;
+		if (sources.Count == 0)
+		{
+			return;
+		}
+
+		_loadingSources = true;
+		_sourceLoad = new CancellationTokenSource();
+		RunDetached(() => LoadSourcesAsync(sources, _sourceLoad));
+	}
+
+	private void StopLoadingSources()
+	{
+		_sourceLoad?.Cancel();
+		_sourceLoad?.Dispose();
+		_sourceLoad = null;
+		_sourced = [];
+		_loadingSources = false;
+		_sourcesFailed = false;
+	}
+
+	private async Task LoadSourcesAsync(
+		IReadOnlyList<Func<CancellationToken, Task<IReadOnlyList<MokaCommand>>>> sources,
+		CancellationTokenSource load)
+	{
+		CancellationToken token = load.Token;
+		Task<IReadOnlyList<MokaCommand>>[] answers = [.. sources.Select(source => AskAsync(source, token))];
+		List<MokaCommand> found = [];
+		bool failed = false;
+		foreach (Task<IReadOnlyList<MokaCommand>> answer in answers)
+		{
+			try
+			{
+				found.AddRange(await answer);
+			}
+			catch (OperationCanceledException) when (token.IsCancellationRequested)
+			{
+				return;
+			}
+#pragma warning disable CA1031 // A source that fails leaves its commands out, and the palette says so in its list.
+			catch (Exception)
+#pragma warning restore CA1031
+			{
+				failed = true;
+			}
+		}
+
+		if (!ReferenceEquals(load, _sourceLoad))
+		{
+			return;
+		}
+
+		MokaCommand? lit = _focusedIndex >= 0 && _focusedIndex < _shown.Count ? _shown[_focusedIndex] : null;
+		_sourced = found;
+		_sourcesFailed = failed;
+		_loadingSources = false;
+		FilterCommands();
+		if (lit is not null && _shown.IndexOf(lit) is >= 0 and var at)
+		{
+			_focusedIndex = at;
+		}
+
+		StateHasChanged();
+	}
+
+	// Awaited inside, so a source that throws before returning its task fails like one whose task faults.
+	private static async Task<IReadOnlyList<MokaCommand>> AskAsync(
+		Func<CancellationToken, Task<IReadOnlyList<MokaCommand>>> source,
+		CancellationToken token) => await source(token);
 
 	private void HandleListeningChanged()
 	{
@@ -347,7 +439,7 @@ public partial class MokaCommandPalette : MokaComponentBase
 
 	private void FilterCommands()
 	{
-		IReadOnlyList<MokaCommand> source = CurrentPage?.Children ?? Service.Commands;
+		IReadOnlyList<MokaCommand> source = CurrentPage?.Children ?? AllCommands;
 		List<MokaCommand> recent = [];
 		List<MokaCommand> matched;
 		bool ranked = false;
@@ -404,7 +496,7 @@ public partial class MokaCommandPalette : MokaComponentBase
 				break;
 			}
 
-			if (Find(Service.Commands, id, []) is { } command && !found.Contains(command))
+			if (Find(AllCommands, id, []) is { Disabled: false } command && !found.Contains(command))
 			{
 				found.Add(command);
 			}
@@ -616,8 +708,9 @@ public partial class MokaCommandPalette : MokaComponentBase
 		await _jsModule.SafeInvokeVoidAsync("dispose", handle);
 	}
 
-	// Matches what the palette's own listener does: it toggles over other dialogs, a key that types a character doesn't
-	// fire in a field, and holding the keys toggles once.
+	// Matches what the palette's own listener does: it stands aside while a dialog is open, the palette included (the
+	// palette closes itself on its shortcut through bindCloseKey), a key that types a character doesn't fire in a field,
+	// and holding the keys toggles once.
 	private void RegisterHotkey(IMokaHotkeyService hotkeys)
 	{
 		if (string.IsNullOrWhiteSpace(Shortcut))
@@ -638,7 +731,6 @@ public partial class MokaCommandPalette : MokaComponentBase
 			Id = _hotkeyId,
 			Keys = Shortcut,
 			Description = Text.ShortcutDescription,
-			AllowInModal = true,
 			OnInvokeSync = Service.Toggle
 		};
 		hotkeys.Register(_hotkey);
@@ -675,6 +767,7 @@ public partial class MokaCommandPalette : MokaComponentBase
 		}
 
 		UnregisterHotkey();
+		StopLoadingSources();
 		await _focusTrap.ReleaseAsync();
 		await ReleaseBrowserShortcutAsync();
 		_dotNetRef?.Dispose();

@@ -31,6 +31,15 @@ public sealed record MokaCommandPaletteText
 	public Func<string, string> PageOpened { get; init; } = title => title;
 
 	/// <summary>
+	///     The row shown while the sources added with <see cref="IMokaCommandPaletteService.AddSource" /> are still giving
+	///     their commands, and what screen readers hear when nothing is listed yet.
+	/// </summary>
+	public string Loading { get; init; } = "Loading commands";
+
+	/// <summary>The row shown when a source added with <see cref="IMokaCommandPaletteService.AddSource" /> failed.</summary>
+	public string SourcesFailed { get; init; } = "Some commands couldn't be loaded";
+
+	/// <summary>
 	///     What a shortcut list such as <c>MokaCheatsheet</c> shows for the palette's
 	///     <see cref="MokaCommandPalette.Shortcut" />, when the palette registers it with the app's hotkeys.
 	/// </summary>

@@ -60,9 +60,20 @@
 				}
 			</div>
 
-			@if (!HasResults)
+			@if (_loadingSources)
+			{
+				<div class="moka-command-palette__note" aria-hidden="true">
+					<MokaIcon Icon="MokaIcons.Status.Spinner" Size="MokaSize.Xs" Class="moka-spin"/>
+					@Text.Loading
+				</div>
+			}
+			else if (!HasResults)
 			{
 				<div class="moka-command-palette__empty" aria-hidden="true">@NoResultsText</div>
+			}
+			@if (_sourcesFailed)
+			{
+				<div class="moka-command-palette__note moka-command-palette__note--failed">@Text.SourcesFailed</div>
 			}
 		</div>
 

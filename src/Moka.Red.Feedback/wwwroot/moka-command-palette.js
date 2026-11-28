@@ -2,6 +2,7 @@
 // hotkey registry used to carry the same forty lines each, and a fix to one would have missed the other.
 import { parseShortcut as parse, isEditable, matches } from '../Moka.Red.Core/moka-hotkeys.js';
 import { revealRow } from '../Moka.Red.Core/moka-hover.js';
+import { modalIsOpen } from '../Moka.Red.Core/moka-keys.js';
 
 // A command row that opens another tab, picked with Enter.
 export { openTab } from '../Moka.Red.Core/moka-links.js';
@@ -23,6 +24,8 @@ export function registerShortcut(dotNetRef, shortcut) {
     registration.listener = (e) => {
         const spec = registration.spec;
         if (!spec || !matches(e, spec) || (spec.types && isEditable(e.target))) return;
+        // The palette doesn't open over another dialog, and while it's open bindCloseKey on the palette closes it.
+        if (modalIsOpen()) return;
 
         // Only a matching press is taken from the page, and holding it down toggles once.
         e.preventDefault();
@@ -36,6 +39,30 @@ export function registerShortcut(dotNetRef, shortcut) {
 
     return handle;
 }
+
+/**
+ * Closes the palette when its shortcut is pressed inside it. The page's shortcut listeners stand aside while a modal is
+ * open, the palette included, so the palette hears its own shortcut here. The listener goes with the dialog element.
+ * @param {HTMLElement} dialog - The palette's dialog element.
+ * @param {object} dotNetRef - Reference used to call ToggleFromJs.
+ * @param {string} shortcut - The palette's shortcut.
+ */
+export function bindCloseKey(dialog, dotNetRef, shortcut) {
+    const spec = parseShortcut(shortcut);
+    if (!dialog || !spec || _closeKeys.has(dialog)) return;
+
+    _closeKeys.add(dialog);
+    dialog.addEventListener('keydown', (e) => {
+        if (!matches(e, spec) || (spec.types && isEditable(e.target))) return;
+
+        e.preventDefault();
+        if (!e.repeat) {
+            dotNetRef.invokeMethodAsync('ToggleFromJs');
+        }
+    });
+}
+
+const _closeKeys = new WeakSet();
 
 export function updateShortcut(handle, shortcut) {
     const registration = _shortcuts.get(handle);

@@ -28,6 +28,7 @@ public class MokaCommandPaletteAriaTests : BunitContext
 		module.SetupVoid("updateShortcut", _ => true).SetVoidResult();
 		module.SetupVoid("focusInput", _ => true).SetVoidResult();
 		module.SetupVoid("watchHighlight", _ => true).SetVoidResult();
+		module.SetupVoid("bindCloseKey", _ => true).SetVoidResult();
 	}
 
 	private IMokaCommandPaletteService Palette => Services.GetRequiredService<IMokaCommandPaletteService>();

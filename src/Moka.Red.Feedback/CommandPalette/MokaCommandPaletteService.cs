@@ -1,3 +1,6 @@
+using Microsoft.Extensions.Options;
+using Moka.Red.Feedback.Extensions;
+
 namespace Moka.Red.Feedback.CommandPalette;
 
 /// <summary>
@@ -12,8 +15,52 @@ public sealed class MokaCommandPaletteService : IMokaCommandPaletteService
 	// The dictionary answers "is this Id taken?" in O(1); the list keeps registration order,
 	// which is what the palette shows before the user types anything.
 	private readonly List<MokaCommand> _ordered = [];
+	private readonly int? _recentLimit;
 	private bool _isOpen;
 	private string[] _recent = [];
+	private SourceRegistration[] _sources = [];
+
+	/// <summary>A command palette service.</summary>
+	/// <param name="options">
+	///     The app's <see cref="MokaFeedbackOptions.RecentCommandLimit" />. Null takes the default of
+	///     <see cref="MokaFeedbackOptions" />.
+	/// </param>
+	public MokaCommandPaletteService(IOptions<MokaFeedbackOptions>? options = null) =>
+		_recentLimit = (options?.Value ?? new MokaFeedbackOptions()).RecentCommandLimit;
+
+	/// <inheritdoc />
+	public IReadOnlyList<Func<CancellationToken, Task<IReadOnlyList<MokaCommand>>>> Sources
+	{
+		get
+		{
+			lock (_lock)
+			{
+				return Array.ConvertAll(_sources, registration => registration.Source);
+			}
+		}
+	}
+
+	/// <inheritdoc />
+	public IDisposable AddSource(Func<CancellationToken, Task<IReadOnlyList<MokaCommand>>> source)
+	{
+		ArgumentNullException.ThrowIfNull(source);
+
+		SourceRegistration registration = new(this, source);
+		lock (_lock)
+		{
+			_sources = [.. _sources, registration];
+		}
+
+		return registration;
+	}
+
+	private void RemoveSource(SourceRegistration registration)
+	{
+		lock (_lock)
+		{
+			_sources = Array.FindAll(_sources, candidate => !ReferenceEquals(candidate, registration));
+		}
+	}
 
 	/// <inheritdoc />
 	public IReadOnlyList<string> Recent
@@ -35,7 +82,8 @@ public sealed class MokaCommandPaletteService : IMokaCommandPaletteService
 	{
 		ArgumentNullException.ThrowIfNull(ids);
 
-		string[] next = ids.Distinct(StringComparer.Ordinal).ToArray();
+		IEnumerable<string> distinct = ids.Distinct(StringComparer.Ordinal);
+		string[] next = (_recentLimit is { } limit ? distinct.Take(limit) : distinct).ToArray();
 		bool changed;
 
 		lock (_lock)
@@ -147,5 +195,13 @@ public sealed class MokaCommandPaletteService : IMokaCommandPaletteService
 		{
 			OnToggle?.Invoke();
 		}
+	}
+
+	private sealed class SourceRegistration(MokaCommandPaletteService service, Func<CancellationToken, Task<IReadOnlyList<MokaCommand>>> source)
+		: IDisposable
+	{
+		public Func<CancellationToken, Task<IReadOnlyList<MokaCommand>>> Source { get; } = source;
+
+		public void Dispose() => service.RemoveSource(this);
 	}
 }

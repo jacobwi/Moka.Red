@@ -26,7 +26,7 @@ public class MokaCommandPaletteHotkeyTests : CommandPaletteTestBase
 		cut.WaitForAssertion(() => Assert.Single(Hotkeys.Hotkeys));
 		Assert.Equal("Mod+K", PaletteHotkey.Keys);
 		Assert.Equal("Open the command palette", PaletteHotkey.Description);
-		Assert.True(PaletteHotkey.AllowInModal);
+		Assert.False(PaletteHotkey.AllowInModal);
 		Assert.Equal(MokaHotkeyFields.UnlessTyping, PaletteHotkey.InFields);
 		Assert.Empty(PaletteModule.Invocations["registerShortcut"]);
 	}

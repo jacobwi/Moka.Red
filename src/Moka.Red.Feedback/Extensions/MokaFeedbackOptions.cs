@@ -1,3 +1,4 @@
+using Moka.Red.Feedback.CommandPalette;
 using Moka.Red.Feedback.Notification;
 using Moka.Red.Feedback.Toast;
 
@@ -12,6 +13,7 @@ namespace Moka.Red.Feedback.Extensions;
 public sealed class MokaFeedbackOptions
 {
 	private int? _notificationLimit;
+	private int? _recentCommandLimit = 20;
 
 	/// <summary>
 	///     Runs on every toast the app shows, after its message and severity are set and before the call's own
@@ -39,6 +41,27 @@ public sealed class MokaFeedbackOptions
 			}
 
 			_notificationLimit = value;
+		}
+	}
+
+	/// <summary>
+	///     The most command ids <see cref="IMokaCommandPaletteService.Recent" /> keeps, the most recent first. Running a
+	///     command and <see cref="IMokaCommandPaletteService.SetRecent" /> both drop the oldest past it, so a list of
+	///     commands with generated ids can't grow without end. Default 20; null keeps every id. The palette shows
+	///     <see cref="MokaCommandPalette.RecentCount" /> of them.
+	/// </summary>
+	/// <exception cref="ArgumentOutOfRangeException">The value is below 1.</exception>
+	public int? RecentCommandLimit
+	{
+		get => _recentCommandLimit;
+		set
+		{
+			if (value is { } limit)
+			{
+				ArgumentOutOfRangeException.ThrowIfLessThan(limit, 1, nameof(value));
+			}
+
+			_recentCommandLimit = value;
 		}
 	}
 }

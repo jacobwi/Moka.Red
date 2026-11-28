@@ -5,6 +5,29 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.3] - 2026-11-28
+
+### Added
+- `IMokaCommandPaletteService.AddSource`: a page adds an async source the palette asks for commands each time it opens,
+  for commands built from what the page shows now. The palette lists the registered commands at once and the sources'
+  after them as they arrive, with a loading row, keeps the highlight where it was, cancels the token when it closes
+  first, and says when a source failed. The registration removes the source when disposed. `Sources` lists them; both
+  have default interface bodies. `MokaCommandPaletteText.Loading` and `SourcesFailed` hold the new words.
+- `MokaFeedbackOptions.RecentCommandLimit`: how many ids `IMokaCommandPaletteService.Recent` keeps, applied when a
+  command runs and in `SetRecent`. Default 20; null keeps every id.
+- `ShortcutKeys.ToAriaKeyShortcuts` writes a shortcut as an `aria-keyshortcuts` value from the string the app binds:
+  `"Mod+B"` is `"Control+B Meta+B"`, `"Ctrl+Shift+P"` is `"Control+Shift+P"`, with the WAI-ARIA names for modifiers
+  and for Space, Plus, Escape and the arrows.
+
+### Changed
+- The command palette's shortcut no longer opens it while another dialog is open, as no page hotkey fires then;
+  pressed inside the open palette it closes it. `Open()` from code still opens it anywhere. The hotkey it registers with
+  `IMokaHotkeyService` no longer sets `AllowInModal`.
+- `IMokaCommandPaletteService.Recent` keeps the 20 most recent ids by default; it kept every id.
+
+### Fixed
+- The command palette's Recent group listed disabled commands. They're left out and show in their own groups.
+
 ## [0.12.2] - 2026-11-28
 
 ### Added

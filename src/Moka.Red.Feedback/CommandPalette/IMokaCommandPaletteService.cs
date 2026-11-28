@@ -63,4 +63,20 @@ public interface IMokaCommandPaletteService
 	void SetRecent(IEnumerable<string> ids)
 	{
 	}
+
+	/// <summary>
+	///     Adds a source the palette asks for commands each time it opens, for commands built from what a page shows at that
+	///     moment, such as actions on the item that's selected. The palette lists the registered commands at once, then the
+	///     sources' as they answer, with a loading row meanwhile, and cancels the token when it closes first. A source that
+	///     fails leaves its commands out and the palette says some couldn't be loaded. Its commands last until the palette
+	///     closes, so they can come and go between openings.
+	/// </summary>
+	/// <param name="source">Gives the commands for this opening.</param>
+	/// <returns>A registration that removes the source when disposed, so a page can add one and let it go with the page.</returns>
+	/// <exception cref="NotSupportedException">The implementation doesn't take sources.</exception>
+	IDisposable AddSource(Func<CancellationToken, Task<IReadOnlyList<MokaCommand>>> source) =>
+		throw new NotSupportedException($"{GetType().Name} doesn't take command sources.");
+
+	/// <summary>The sources added with <see cref="AddSource" />, in the order they were added.</summary>
+	IReadOnlyList<Func<CancellationToken, Task<IReadOnlyList<MokaCommand>>>> Sources => [];
 }

@@ -188,6 +188,24 @@ element.addEventListener('keydown', e => {
 `preventKeys(root, rules)` in the same module takes `unlessOwned: true` on a rule, so a page can cancel Space's
 scroll without stopping Space from pressing a button in a dialog.
 
+## aria-keyshortcuts
+
+`ShortcutKeys.ToAriaKeyShortcuts` writes a shortcut as an `aria-keyshortcuts` value, so the attribute on a button comes
+from the same string the app binds and can't drift from it:
+
+```razor
+<MokaButton OnClick="Bold" aria-keyshortcuts="@ShortcutKeys.ToAriaKeyShortcuts("Mod+B")">Bold</MokaButton>
+@* aria-keyshortcuts="Control+B Meta+B" *@
+```
+
+`Mod` gives both alternatives, Ctrl and Cmd, since the server can't tell the platform. Modifiers take their WAI-ARIA
+names (`Control`, `Meta`, `Alt`, `Shift`) and come first, a letter is upper case, and the space bar, the plus key, Esc and
+the arrows become `Space`, `Plus`, `Escape` and `ArrowUp` and the rest. A punctuation mark stays the character the
+shortcut names: WAI-ARIA asks for the physical key (`Shift+/` for a question mark on a US keyboard), which depends on the
+layout. A shortcut that names no key, ends in a modifier or names a modifier the registry doesn't know gives null, so no
+attribute is written. Put it only on the element the keys activate: the library's menus leave it off their `Shortcut`
+hints, which say what runs, not that the keys press that row.
+
 ## The cheatsheet writes itself
 
 `MokaCheatsheet` with no `Groups` lists the registry, one group per `Group` in the order the groups first

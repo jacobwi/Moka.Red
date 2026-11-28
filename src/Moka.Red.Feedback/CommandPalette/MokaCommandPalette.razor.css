@@ -167,6 +167,19 @@ a.moka-command-palette__item {
 	opacity: 0.5;
 }
 
+.moka-command-palette__note {
+	display: flex;
+	align-items: center;
+	gap: var(--moka-spacing-sm);
+	padding: var(--moka-spacing-md) var(--moka-spacing-xl);
+	font-size: var(--moka-font-size-sm);
+	color: var(--moka-color-on-surface-variant);
+}
+
+.moka-command-palette__note--failed {
+	color: var(--moka-color-error);
+}
+
 /* The hints hold key caps, so the row is dimmed with a text colour rather than opacity, which would
    wash the caps out too. */
 .moka-command-palette__footer {

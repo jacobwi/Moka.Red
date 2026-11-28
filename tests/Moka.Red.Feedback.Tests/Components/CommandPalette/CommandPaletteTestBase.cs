@@ -22,6 +22,7 @@ public abstract class CommandPaletteTestBase : BunitContext
 		PaletteModule.SetupVoid("updateShortcut", _ => true).SetVoidResult();
 		PaletteModule.SetupVoid("focusInput", _ => true).SetVoidResult();
 		PaletteModule.SetupVoid("watchHighlight", _ => true).SetVoidResult();
+		PaletteModule.SetupVoid("bindCloseKey", _ => true).SetVoidResult();
 		PaletteModule.SetupVoid("dispose", _ => true).SetVoidResult();
 		PaletteModule.SetupVoid("openTab", _ => true).SetVoidResult();
 	}

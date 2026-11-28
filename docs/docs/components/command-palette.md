@@ -79,8 +79,10 @@ Place one `MokaCommandPalette` in the layout:
 | `Recent` | Ids of the commands run from the palette, the most recent first, each once |
 | `SetRecent(ids)` | Replaces `Recent`, to restore a stored list or clear it. A repeated id keeps its first place |
 | `RecentChanged` | Raised when `Recent` changes, so the app can store it |
+| `AddSource(source)` | Adds a source the palette asks for commands each time it opens. Returns a registration that removes it when disposed. See [Commands From a Page](#commands-from-a-page) |
+| `Sources` | The sources added with `AddSource`, in the order they were added |
 
-`Recent`, `SetRecent` and `RecentChanged` have default bodies, so a service of your own written before them still compiles. It just keeps no recent commands.
+`Recent`, `SetRecent`, `RecentChanged`, `AddSource` and `Sources` have default bodies, so a service of your own written before them still compiles. It keeps no recent commands, and its `AddSource` throws `NotSupportedException`.
 
 ## Example
 
@@ -146,6 +148,34 @@ Register app-wide commands once, for example in the layout. `Register` ignores a
 }
 ```
 
+## Commands From a Page
+
+Registered commands stay as they were registered. For commands built from what a page shows at the moment the palette opens, such as actions on the selected item, add a source. The palette asks every source each time it opens: it lists the registered commands at once, shows a loading row, and adds each source's commands after them as they arrive, keeping the highlight where it was. Closing first cancels the token, and an answer that comes later is dropped. A source that throws leaves its commands out, and the palette says some couldn't be loaded. A source's commands last until the palette closes, so they're never stale.
+
+```razor
+@implements IDisposable
+@inject IMokaCommandPaletteService Palette
+
+@code {
+    private IDisposable? _commands;
+
+    protected override void OnInitialized() =>
+        _commands = Palette.AddSource(async token =>
+        {
+            Document document = await Documents.CurrentAsync(token);
+            return
+            [
+                new MokaCommand { Id = $"doc.rename.{document.Id}", Title = $"Rename {document.Name}", Group = "Document", OnExecute = RenameAsync },
+                new MokaCommand { Id = $"doc.delete.{document.Id}", Title = $"Delete {document.Name}", Group = "Document", Disabled = document.Locked, OnExecute = DeleteAsync }
+            ];
+        });
+
+    public void Dispose() => _commands?.Dispose();
+}
+```
+
+A command from a source is searched, grouped and remembered in `Recent` like a registered one. Ids still have to be unique across both.
+
 ## Search and Groups
 
 By default the search is a case-insensitive substring match on `Title`, `Description`, `Keywords` and `Group`, and results keep registration order. With an empty search, the palette lists commands in registration order. Either way it shows at most `MaxResults`. Opening the palette clears the search.
@@ -174,7 +204,16 @@ With `ShowGroups`, commands appear under their `Group` headings. Groups are sort
 
 ## Recent Commands
 
-The service remembers the commands run from the palette, the most recent first and each once, in `Recent`. With `ShowRecent`, the palette lists up to `RecentCount` of them first under a Recent heading while the search box is empty at the top level, and they leave their own groups while they show there. Ids whose command is gone are skipped, and stay in the list so a command registered again comes back. Commands with children aren't remembered, since they run nothing.
+The service remembers the commands run from the palette, the most recent first and each once, in `Recent`. With `ShowRecent`, the palette lists up to `RecentCount` of them first under a Recent heading while the search box is empty at the top level, and they leave their own groups while they show there. Ids whose command is gone are skipped, and stay in the list so a command registered again comes back. A disabled command is left out of Recent and shows in its own group, since it can't run. Commands with children aren't remembered, since they run nothing.
+
+The service keeps 20 ids, the most recent; running a command and `SetRecent` both drop the oldest past that, so commands with generated ids can't grow the list without end. `MokaFeedbackOptions.RecentCommandLimit` sets the number, and null keeps every id:
+
+```csharp
+builder.Services.AddMokaRed(o => o.Feedback = f => f.RecentCommandLimit = 50);
+// or: builder.Services.AddMokaFeedback(f => f.RecentCommandLimit = 50);
+```
+
+Up to 0.12.2 the list kept every id and Recent listed disabled commands.
 
 The list lives in the service for the session (scoped, so per circuit on Server). To keep it longer, store it when it changes and restore it with `SetRecent`:
 
@@ -229,6 +268,8 @@ Palette.Register(new MokaCommand
 | `Recent` | `"Recent"` | Heading over the recent commands |
 | `PageOpened` | the title | What screen readers hear when a command's children open, given its title |
 | `ShortcutDescription` | `"Open the command palette"` | How a shortcut list names the palette's `Shortcut`, when it's registered with the app's hotkeys |
+| `Loading` | `"Loading commands"` | The row shown while sources are giving their commands, and what screen readers hear when nothing is listed yet |
+| `SourcesFailed` | `"Some commands couldn't be loaded"` | The row shown when a source failed |
 
 ```razor
 <MokaCommandPalette Text="@(new MokaCommandPaletteText { Navigate = "Bewegen", Select = "Wählen", Close = "Schließen", Back = "Zurück", Recent = "Zuletzt" })" />
@@ -336,7 +377,8 @@ The key comes last. A letter or digit (`K`, `1`) matches the physical key as wel
 - A shortcut that types a character (no Ctrl, Cmd or Alt, such as `/` or `Shift+K`) is ignored while focus is in a text field, so the character still reaches the field. Other shortcuts work there too.
 - A modifier name the palette doesn't know turns the shortcut off and logs a warning in the browser console, so `Win+K` never acts like a bare `K`.
 - `null` or an empty string turns the shortcut off, and the palette opens only from code.
-- With the app's hotkeys registered (`AddMokaRed()` or `AddMokaHotkeys()`) and a `MokaHotkeyHost` in the layout, the palette registers its shortcut there as a hotkey instead of listening itself. It then shares the host's one listener and shows in `MokaCheatsheet` under `Text.ShortcutDescription`, and it still toggles over other dialogs and stays out of a text field when it types a character. Without a host the palette keeps its own listener, and it moves between the two when a host comes or goes.
+- The shortcut doesn't open the palette while another dialog is open (a `MokaDialog`, a bottom sheet, an overlay drawer), as no page hotkey fires then. Pressed inside the open palette it closes it. `Open()` from code still opens it anywhere. Up to 0.12.2 the shortcut opened the palette over another dialog.
+- With the app's hotkeys registered (`AddMokaRed()` or `AddMokaHotkeys()`) and a `MokaHotkeyHost` in the layout, the palette registers its shortcut there as a hotkey instead of listening itself. It then shares the host's one listener and shows in `MokaCheatsheet` under `Text.ShortcutDescription`, and it stays out of a text field when it types a character. Without a host the palette keeps its own listener, and it moves between the two when a host comes or goes.
 - Changing `Shortcut` at runtime rebinds it:
 
 ```razor

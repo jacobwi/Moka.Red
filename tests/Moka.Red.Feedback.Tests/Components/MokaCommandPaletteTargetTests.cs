@@ -26,6 +26,7 @@ public class MokaCommandPaletteTargetTests : BunitContext
 		_module.SetupVoid("updateShortcut", _ => true).SetVoidResult();
 		_module.SetupVoid("focusInput", _ => true).SetVoidResult();
 		_module.SetupVoid("watchHighlight", _ => true).SetVoidResult();
+		_module.SetupVoid("bindCloseKey", _ => true).SetVoidResult();
 		_module.SetupVoid("openTab", _ => true).SetVoidResult();
 	}
 
