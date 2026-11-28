@@ -48,6 +48,22 @@
 	</div>
 </DemoSection>
 
+<DemoSection Id="sections" Title="Sections" Description="MokaRadioSection puts cards under headings in one group: still one list with one tab stop when browsing, and Up and Down go to the nearest card in the row above or below, across sections. Escape takes the highlight back to the chosen card. WrapHints off keeps each hint on one line.">
+	<MokaRadioGroup TValue="string" @bind-Value="_pairing" Label="Type pairing" Cards="true" Browse="true" MinColumn="11rem"
+	                WrapHints="false" HighlightChanged="@(id => _pairingPreview = id)">
+		@foreach (IGrouping<string, FontPairing> section in Pairings.GroupBy(pairing => pairing.Section))
+		{
+			<MokaRadioSection Label="@section.Key">
+				@foreach (FontPairing pairing in section)
+				{
+					<MokaRadioItem TValue="string" Value="@pairing.Id" Label="@pairing.Name" Hint="@pairing.Hint"/>
+				}
+			</MokaRadioSection>
+		}
+	</MokaRadioGroup>
+	<MokaText>Showing @(Pairings.First(p => p.Id == (_pairingPreview ?? _pairing)).Name). Chosen: @(Pairings.First(p => p.Id == _pairing).Name).</MokaText>
+</DemoSection>
+
 @code {
 	private string _radioValue = "option1";
 
@@ -68,4 +84,20 @@
 	private static string NameOf(string id) => Layouts.First(choice => choice.Id == id).Name;
 
 	private sealed record LayoutChoice(string Id, string Name, string Hint);
+
+	private string _pairing = "modern";
+
+	private string? _pairingPreview;
+
+	private static readonly FontPairing[] Pairings =
+	[
+		new("Serif", "classic", "Classic", "Source Serif 4 headings over Inter body text"),
+		new("Serif", "book", "Book", "Source Serif 4 throughout, at a reading size"),
+		new("Serif", "letter", "Letter", "Source Serif 4 headings over Source Serif 4 text"),
+		new("Sans", "modern", "Modern", "Space Grotesk headings over Inter body text"),
+		new("Sans", "clean", "Clean", "Inter headings over Inter body text"),
+		new("Mono", "terminal", "Terminal", "JetBrains Mono throughout")
+	];
+
+	private sealed record FontPairing(string Section, string Id, string Name, string Hint);
 }

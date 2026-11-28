@@ -46,7 +46,7 @@ else
 			}
 			@if (Hint is not null)
 			{
-				<span class="moka-radio-item__hint">@Hint</span>
+				<span class="@HintCssClass" title="@HintTitle">@Hint</span>
 			}
 		}
 	</label>
@@ -76,7 +76,7 @@ else
 		</span>
 		@if (Hint is not null)
 		{
-			<span class="moka-radio-item__hint">@Hint</span>
+			<span class="@HintCssClass" title="@HintTitle">@Hint</span>
 		}
 	</text>;
 }

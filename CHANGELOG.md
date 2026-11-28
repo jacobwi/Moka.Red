@@ -5,6 +5,26 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.4] - 2026-11-28
+
+### Added
+- `MokaRadioSection`: cards under a heading inside one `MokaRadioGroup` with `Cards`, such as light and dark themes in
+  one picker. The cards keep the group's columns through a CSS subgrid and each section starts a new row. In a `Browse`
+  group the sections stay one listbox with one tab stop, each a `role="group"` named by its heading; in a radio group the
+  heading is drawn and the radios stay one radio group.
+- `MokaRadioGroup.WrapHints` (true): false keeps each card's `Hint` on one line, ending in an ellipsis, with the whole
+  hint as its `title`.
+
+### Changed
+- In a `Browse` group, Up and Down go to the nearest card in the row above or below as the cards sit on screen, so they
+  cross sections and short rows; they moved a fixed number of cards.
+
+### Fixed
+- Escape in a `Browse` group takes the highlight back to the chosen card and reports it through `HighlightChanged`,
+  ending a preview. With the highlight already there, Escape goes on, so a dialog around the cards still closes.
+- `MokaInlineEdit` with `Trigger="Manual"`: when the element that opened the field is gone, such as a link in the field's
+  own text, Enter or Escape gives focus to the first control in the text drawn again. Focus fell to the page.
+
 ## [0.12.3] - 2026-11-28
 
 ### Added

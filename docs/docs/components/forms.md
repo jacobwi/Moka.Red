@@ -1010,6 +1010,7 @@ For a choice people judge by looking, such as a theme or a layout, set `Cards` a
 | `MinColumn` | `MokaRadioGroup` | The narrowest a card gets before the cards wrap. A CSS length or `var()`, `10rem` when unset |
 | `Preview` | `MokaRadioItem` | The picture above the name. Any markup |
 | `Hint` | `MokaRadioItem` | A line under the name |
+| `WrapHints` | `MokaRadioGroup` | `true`. False keeps each hint on one line, ending in an ellipsis, with the whole hint as its `title` |
 
 `Preview` only shows with `Cards`. `Hint` shows on a plain radio too, as a quiet line under its label. The picture is hidden from screen readers because the name says what it shows, so make the name enough on its own. The chosen card gets a check by its name, and its ring follows `WithSelection`.
 
@@ -1035,7 +1036,8 @@ Radios choose as the arrow keys move, which is right for a setting but not for a
 |---------------|--------------|
 | Tab | Reaches the list once, with the chosen card highlighted (else the first card) |
 | Left, Right | The card before or after, skipping disabled cards. Flipped in right-to-left text |
-| Up, Down | The card above or below, a whole row of cards away |
+| Up, Down | The nearest card in the row above or below, as the cards sit on screen, across sections and short rows |
+| Escape | Takes the highlight back to the chosen card and reports it, ending a preview. With the highlight already there, Escape goes on, so a dialog around the cards closes |
 | Home, End | The first or the last card |
 | Pointer over a card | Highlights it |
 | Enter, Space, click | Chooses the highlighted card: `ValueChanged`, and `EditForm` validation as usual |
@@ -1048,6 +1050,30 @@ Radios choose as the arrow keys move, which is right for a setting but not for a
 The highlight lives in the browser: a key press or a pointer move sets an attribute, and .NET hears only a choice, and a new highlight while `HighlightChanged` has a handler, once per card and one call at a time. The list is the one tab stop, and screen readers follow the highlighted card through `aria-activedescendant`. Since a card is an option of the list, put nothing interactive inside it.
 
 On a static page, and until the group renders interactively, the cards stay native radios, so a form still posts a choice. Interactive, a group with a `name` attribute posts its value from a hidden field.
+
+### Sections
+
+`MokaRadioSection` puts cards under a heading inside one group, such as light and dark themes in one picker. The cards keep the group's columns (a CSS subgrid) and each section starts a new row. In a `Browse` group the sections stay one list with one tab stop: each is a `role="group"` named by its heading, and Up and Down cross from one section to the next. In a radio group the heading is drawn and the radios stay one radio group.
+
+```razor
+<MokaRadioGroup @bind-Value="_theme" Label="Theme" Cards="true" Browse="true" WrapHints="false"
+                HighlightChanged="@(id => _previewed = id)">
+    <MokaRadioSection Label="Light pages">
+        <MokaRadioItem Value="@("paper")" Label="Paper" Hint="Source Serif 4 over Inter" />
+        <MokaRadioItem Value="@("ivory")" Label="Ivory" Hint="Inter throughout" />
+    </MokaRadioSection>
+    <MokaRadioSection Label="Dark pages">
+        <MokaRadioItem Value="@("ink")" Label="Ink" Hint="JetBrains Mono throughout" />
+    </MokaRadioSection>
+</MokaRadioGroup>
+```
+
+| Parameter | What it does |
+|-----------|--------------|
+| `Label` | The heading over the section's cards, and the section's name for screen readers in a `Browse` group |
+| `ChildContent` | The section's `MokaRadioItem`s |
+
+Up to 0.12.3 Up and Down moved a fixed number of cards, which landed on the wrong card after a short row, Escape did nothing in a `Browse` group, and hints always wrapped.
 
 ## AutoComplete
 

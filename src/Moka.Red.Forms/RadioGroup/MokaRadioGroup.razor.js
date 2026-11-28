@@ -76,7 +76,22 @@ export function bindBrowse(key, list, dotNetRef, report) {
 		dotNetRef.invokeMethodAsync('ChooseFromBrowse', option.dataset.mokaOption).catch(() => { });
 	};
 
-	const columns = () => Math.max(1, getComputedStyle(list).gridTemplateColumns.split(' ').filter(Boolean).length);
+	// Up and Down go to the nearest card in the row above or below as the cards sit on screen, so a short last row, a
+	// section heading or a narrow window doesn't send them to the wrong card.
+	const vertical = (current, down) => {
+		const from = current.getBoundingClientRect();
+		const centre = from.left + from.width / 2;
+		const rows = options()
+			.filter(o => o !== current && enabled(o))
+			.map(o => ({ option: o, box: o.getBoundingClientRect() }))
+			.filter(({ box }) => box.width > 0 && (down ? box.top >= from.bottom - 1 : box.bottom <= from.top + 1));
+		if (rows.length === 0) return current;
+
+		const edge = down ? Math.min(...rows.map(r => r.box.top)) : Math.max(...rows.map(r => r.box.bottom));
+		const row = rows.filter(r => Math.abs((down ? r.box.top : r.box.bottom) - edge) < 2);
+		row.sort((a, b) => Math.abs(a.box.left + a.box.width / 2 - centre) - Math.abs(b.box.left + b.box.width / 2 - centre));
+		return row[0].option;
+	};
 
 	// Moves the highlight past disabled cards; returns false when the key isn't one the list takes.
 	const move = key => {
@@ -92,8 +107,8 @@ export function bindBrowse(key, list, dotNetRef, report) {
 		switch (key) {
 			case forward: step = 1; break;
 			case back: step = -1; break;
-			case 'ArrowDown': step = columns(); break;
-			case 'ArrowUp': step = -columns(); break;
+			case 'ArrowDown': light(current ? vertical(current, true) : null, true); return true;
+			case 'ArrowUp': light(current ? vertical(current, false) : null, true); return true;
 			case 'Home': light(firstEnabled(all), true); return true;
 			case 'End': light(all.findLast(enabled) ?? null, true); return true;
 			default: return false;
@@ -116,6 +131,18 @@ export function bindBrowse(key, list, dotNetRef, report) {
 		if (e.key === 'Enter' || e.key === ' ') {
 			e.preventDefault();
 			choose(state.lit && state.lit.isConnected ? state.lit : null);
+			return;
+		}
+
+		// Escape ends a preview: the highlight goes back to the chosen card. Already there, the key goes on, so a dialog
+		// around the cards still closes.
+		if (e.key === 'Escape') {
+			const back = chosen(options());
+			if (state.lit && state.lit.isConnected && state.lit !== back) {
+				e.preventDefault();
+				e.stopPropagation();
+				light(back, true);
+			}
 			return;
 		}
 

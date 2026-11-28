@@ -1,0 +1,12 @@
+.moka-radio-section {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: subgrid;
+	row-gap: inherit;
+}
+
+.moka-radio-section__label {
+	grid-column: 1 / -1;
+	padding-top: var(--moka-spacing-sm);
+	color: var(--moka-color-on-surface-variant);
+}

@@ -131,6 +131,13 @@
 	color: var(--moka-color-on-surface-variant);
 }
 
+.moka-radio-item__hint--one-line {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .moka-radio-item--hinted {
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);

@@ -13,7 +13,7 @@ namespace Moka.Red.Forms.RadioGroup;
 ///     that register via CascadingParameter. Supports vertical and horizontal layouts.
 /// </summary>
 /// <typeparam name="TValue">The type of the selected value.</typeparam>
-public partial class MokaRadioGroup<TValue> : MokaVisualInputBase<TValue>
+public partial class MokaRadioGroup<TValue> : MokaVisualInputBase<TValue>, IRadioSectionHost
 {
 	/// <summary>The radio item children.</summary>
 	[Parameter]
@@ -71,6 +71,14 @@ public partial class MokaRadioGroup<TValue> : MokaVisualInputBase<TValue>
 	[Parameter]
 	public EventCallback<TValue> HighlightChanged { get; set; }
 
+	/// <summary>
+	///     Whether a <see cref="MokaRadioItem{TValue}.Hint" /> wraps onto more lines. False keeps each hint on one line,
+	///     ending in an ellipsis when it doesn't fit, with the whole hint as the element's <c>title</c>, so a row of cards
+	///     with long hints (font names, paths) stays even.
+	/// </summary>
+	[Parameter]
+	public bool WrapHints { get; set; } = true;
+
 	/// <inheritdoc />
 	protected override string RootClass => "moka-radiogroup";
 
@@ -108,6 +116,8 @@ public partial class MokaRadioGroup<TValue> : MokaVisualInputBase<TValue>
 	// Before the group renders interactively the script that moves the highlight can't run, so the cards stay radios a
 	// static form can post.
 	internal bool Browses => Cards && Browse && RendererInfo.IsInteractive;
+
+	bool IRadioSectionHost.Browses => Browses;
 
 	private string? ListDisabled => Disabled ? "true" : null;
 

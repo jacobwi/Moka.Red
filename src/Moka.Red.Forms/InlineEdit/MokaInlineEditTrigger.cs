@@ -11,7 +11,8 @@ public enum MokaInlineEditTrigger
 
 	/// <summary>
 	///     Only the parent, through <c>Editing</c>. The text is then plain text, not a button. Enter or Escape gives focus
-	///     back to what had it when the field opened, such as the button that opened it.
+	///     back to what had it when the field opened, such as the button that opened it, or when that is gone, to the first
+	///     control in the field's text.
 	/// </summary>
 	Manual
 }

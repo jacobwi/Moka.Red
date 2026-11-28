@@ -55,6 +55,14 @@ public partial class MokaRadioItem<TValue> : MokaComponentBase
 
 	private bool InBrowse => ParentGroup?.Browses ?? false;
 
+	private bool OneLineHint => ParentGroup is { WrapHints: false };
+
+	private string HintCssClass => new CssBuilder("moka-radio-item__hint")
+		.AddClass("moka-radio-item__hint--one-line", OneLineHint)
+		.Build();
+
+	private string? HintTitle => OneLineHint ? Hint : null;
+
 	private readonly string _key = Guid.NewGuid().ToString("N");
 
 	private string OptionId => string.IsNullOrEmpty(Id) ? $"moka-radio-option-{_key}" : Id;
