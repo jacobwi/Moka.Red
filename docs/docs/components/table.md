@@ -1083,7 +1083,7 @@ The seven looks:
 
 | Look | What it draws |
 |------|---------------|
-| `Numbered` | The default: page numbers with first, previous, next and last, the page sizes and "1-10 of 200" under the rows, and a compact previous, "3 / 25", next above them with `Position="Top"` or `Both` |
+| `Numbered` | The default: page numbers with first, previous, next and last, the page sizes and "1-10 of 200" under the rows, and a compact previous, "3 / 25", next above them with `Position="Top"` or `Both`. In a narrow table it drops controls in steps by its own width, so every button stays on screen (see [MokaPagination](pagination.md#narrow-places)) |
 | `Entries` | "Show [10] entries" above the rows, and "Showing 1 to 10 of 200 entries" with Previous and Next below |
 | `Compact` | Only previous, "3 / 25" and next |
 | `Jump` | Previous, "Page [3] of 25" with a box to type a page in, and next. A page out of range goes to the nearest one; anything that isn't a number puts the box back |

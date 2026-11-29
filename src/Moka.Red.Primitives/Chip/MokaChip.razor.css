@@ -9,6 +9,8 @@
 	display: inline-flex;
 	align-items: center;
 	gap: var(--moka-spacing-xs);
+	min-width: 0;
+	max-width: 100%;
 	border: 1px solid transparent;
 	border-radius: var(--moka-radius-sm);
 	font-family: var(--moka-font-family);

@@ -5,6 +5,18 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.7] - 2026-11-29
+
+### Fixed
+- The numbered pager (`MokaPagination`, and `MokaTable`'s default pager) kept every button on one row, about 424 px on
+  the new design, so in a narrow card or on a phone Next and Last ran past the edge. It now fits its own width: it's a
+  CSS container that fills its box, and as it narrows it leaves out First and Last, then the pages more than one away
+  from the current page, then the first and last page numbers and the ellipses, then the current page's neighbours.
+  Previous, the current page and Next always stay, and the buttons wrap rather than overflow if even that doesn't fit.
+  The pager now fills the width of its box in a flex row as well, as a container must.
+- A `MokaChip` with long text grew past its box, so its ellipsis never applied. The chip now shrinks to its box, the
+  text ends in an ellipsis with the whole text as its `title`, and a remove button stays in view.
+
 ## [0.12.6] - 2026-11-28
 
 ### Added

@@ -180,6 +180,19 @@ By default the chip shows the user's pick at once and follows the parent only wh
 </div>
 ```
 
+## Long text
+
+A chip never grows past its box: long text ends in an ellipsis, with the whole text as the chip's `title`. A remove
+button stays in view.
+
+```blazor-preview
+<div style="width: 220px;">
+    <MokaChip Text="Quarterly report for the north region, draft three" Closable />
+</div>
+```
+
+Up to 0.12.6 a chip with long text grew to its full width and ran past its box.
+
 ## Disabled
 
 ```blazor-preview

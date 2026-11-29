@@ -1,5 +1,6 @@
-/* Pagination wrapper */
+/* Pagination wrapper. A container, so the page buttons fit the pager's own width (see the steps below). */
 .moka-pagination {
+	container: moka-pagination / inline-size;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -67,11 +68,14 @@
 	font-variant-numeric: tabular-nums;
 }
 
-/* Navigation container */
+/* Navigation container. It wraps only as a last resort, when even the narrowest step doesn't fit. */
 .moka-pagination-nav {
 	display: inline-flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--moka-spacing-xxs);
+	min-width: 0;
+	max-width: 100%;
 }
 
 /* All pagination buttons */
@@ -134,6 +138,36 @@
 	height: 24px;
 	opacity: 0.5;
 	font-size: var(--moka-font-size-xs);
+}
+
+/* Narrow pagers drop controls in steps, by the pager's own width, so every button stays on screen: First and Last,
+   then the pages more than one away from the current one, then the first and last page numbers and the ellipses,
+   then the current page's neighbours. Prev, the current page and Next always stay. The hidden placeholders that keep
+   a wide bar steady give their room up from the second step. */
+@container moka-pagination (width < 27rem) {
+	.moka-pagination-nav ::deep .moka-pagination-jump {
+		display: none;
+	}
+}
+
+@container moka-pagination (width < 22.5rem) {
+	.moka-pagination-page--far,
+	.moka-pagination--hidden {
+		display: none;
+	}
+}
+
+@container moka-pagination (width < 18.5rem) {
+	.moka-pagination-page--end,
+	.moka-pagination-ellipsis {
+		display: none;
+	}
+}
+
+@container moka-pagination (width < 10.5rem) {
+	.moka-pagination-page--near {
+		display: none;
+	}
 }
 
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */

@@ -38,7 +38,7 @@
 		<div class="moka-pagination-nav">
 			@if (ShowFirstLast)
 			{
-				<MokaTooltip Text="@Words.FirstPage" Position="TooltipPosition">
+				<MokaTooltip Text="@Words.FirstPage" Position="TooltipPosition" Class="moka-pagination-jump">
 					<button type="button" class="moka-pagination-btn" disabled="@IsFirstPage" @onclick="() => GoToPage(1)" aria-label="@Words.FirstPage">
 						<MokaIcon Icon="MokaIcons.Navigation.ChevronsLeft" SizeValue="14px"/>
 					</button>
@@ -51,7 +51,7 @@
 				</button>
 			</MokaTooltip>
 
-			<button type="button" class="@EdgePageCssClass(ShowStartEllipsis)" tabindex="@EdgePageTabIndex(ShowStartEllipsis)" aria-current="@(CurrentPageShown == 1 ? "page" : null)" @onclick="() => GoToPage(1)">1</button>
+			<button type="button" class="@EdgePageCssClass(ShowStartEllipsis, 1)" tabindex="@EdgePageTabIndex(ShowStartEllipsis)" aria-current="@(CurrentPageShown == 1 ? "page" : null)" @onclick="() => GoToPage(1)">1</button>
 			<span class="@EllipsisCssClass(ShowStartEllipsis)" aria-hidden="true">…</span>
 
 			@foreach (var pageNum in _visiblePages)
@@ -66,7 +66,7 @@
 			@if (ShowLastPage)
 			{
 				<span class="@EllipsisCssClass(ShowEndEllipsis)" aria-hidden="true">…</span>
-				<button type="button" class="@EdgePageCssClass(ShowEndEllipsis)" tabindex="@EdgePageTabIndex(ShowEndEllipsis)" aria-current="@(CurrentPageShown == TotalPages ? "page" : null)" @onclick="() => GoToPage(TotalPages)">@TotalPages</button>
+				<button type="button" class="@EdgePageCssClass(ShowEndEllipsis, TotalPages)" tabindex="@EdgePageTabIndex(ShowEndEllipsis)" aria-current="@(CurrentPageShown == TotalPages ? "page" : null)" @onclick="() => GoToPage(TotalPages)">@TotalPages</button>
 			}
 
 			<MokaTooltip Text="@Words.NextPage" Position="TooltipPosition">
@@ -77,7 +77,7 @@
 
 			@if (ShowFirstLast && ShowLastPage)
 			{
-				<MokaTooltip Text="@Words.LastPage" Position="TooltipPosition">
+				<MokaTooltip Text="@Words.LastPage" Position="TooltipPosition" Class="moka-pagination-jump">
 					<button type="button" class="moka-pagination-btn" disabled="@IsLastPage" @onclick="() => GoToPage(TotalPages)" aria-label="@Words.LastPage">
 						<MokaIcon Icon="MokaIcons.Navigation.ChevronsRight" SizeValue="14px"/>
 					</button>

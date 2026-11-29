@@ -109,6 +109,7 @@ public partial class MokaPagination : MokaComponentBase
 
 	/// <inheritdoc />
 	protected override string CssClass => new CssBuilder(RootClass)
+		.AddClass("moka-fill-width")
 		.AddClass("moka-pagination--compact", Compact)
 		.AddClass("moka-pagination--sticky", Sticky)
 		.AddClass("moka-pagination--sticky-top", Sticky && StickyPosition == MokaPaginationStickyPosition.Top)
@@ -149,14 +150,30 @@ public partial class MokaPagination : MokaComponentBase
 	private string PageCssClass(int page) => new CssBuilder("moka-pagination-btn")
 		.AddClass("moka-pagination-page")
 		.AddClass("moka-pagination-page--active", page == CurrentPageShown)
+		.AddClass(DistanceClass(page))
 		.Build();
 
 	// The first and last page buttons and the ellipses stay in the layout while hidden, so the bar
 	// keeps its width as the visible range moves.
-	private static string EdgePageCssClass(bool visible) => new CssBuilder("moka-pagination-btn")
+	private string EdgePageCssClass(bool visible, int page) => new CssBuilder("moka-pagination-btn")
 		.AddClass("moka-pagination-page")
 		.AddClass("moka-pagination--hidden", !visible)
+		.AddClass(DistanceClass(page))
 		.Build();
+
+	// How far a page is from the one showing, which the stylesheet's narrow steps read: the first and last pages go
+	// after the ones between, and the current page's neighbours last.
+	private string? DistanceClass(int page)
+	{
+		int distance = Math.Abs(page - CurrentPageShown);
+		return distance switch
+		{
+			0 => null,
+			1 => "moka-pagination-page--near",
+			_ when page == 1 || page == TotalPages => "moka-pagination-page--end",
+			_ => "moka-pagination-page--far"
+		};
+	}
 
 	private static string EllipsisCssClass(bool visible) => new CssBuilder("moka-pagination-ellipsis")
 		.AddClass("moka-pagination--hidden", !visible)

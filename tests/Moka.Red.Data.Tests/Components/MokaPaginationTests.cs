@@ -125,8 +125,11 @@ public class MokaPaginationTests : BunitContext
 		Assert.Equal("Rows per page", cut.Find("select").GetAttribute("aria-label"));
 	}
 
-	private static void AssertShown(IElement element, string classes, bool shown) =>
-		Assert.Equal(shown ? classes : $"{classes} moka-pagination--hidden", element.GetAttribute("class"));
+	private static void AssertShown(IElement element, string classes, bool shown)
+	{
+		Assert.All(classes.Split(' '), name => Assert.Contains(name, element.ClassList));
+		Assert.Equal(!shown, element.ClassList.Contains("moka-pagination--hidden"));
+	}
 
 	private IRenderedComponent<MokaPagination> RenderPager() => Render<MokaPagination>(p => p
 		.Add(x => x.TotalItems, 100)

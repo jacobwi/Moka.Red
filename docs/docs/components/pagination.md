@@ -52,6 +52,31 @@ Every button is `type="button"` and named. The page shown carries `aria-current=
 <MokaPagination TotalItems="245" PageSize="10" Compact />
 ```
 
+## Narrow places
+
+The numbered pager fits the width it's given, down to a phone, by its own width rather than the window's: it's a CSS
+container and fills its box, so a pager under a table in a narrow card behaves the same as one on a phone. As the box
+narrows it drops controls in steps, and every button left stays on screen:
+
+| The pager's width | What it leaves out |
+|-------------------|--------------------|
+| Under 27rem | First and Last |
+| Under 22.5rem | Pages more than one away from the current page (the first and last pages stay), and the hidden placeholders that keep a wide bar from shifting |
+| Under 18.5rem | The first and last page numbers and the ellipses |
+| Under 10.5rem | The current page's neighbours, leaving Previous, the page and Next |
+
+The page size menu and "1-10 of 245" go to a line of their own before any of that. If even the narrowest step doesn't
+fit, the buttons wrap rather than run off the edge.
+
+```blazor-preview
+<div style="width: 300px; border: 1px dashed var(--moka-color-outline);">
+    <MokaPagination TotalItems="245" PageSize="10" CurrentPage="12" />
+</div>
+```
+
+Up to 0.12.6 the numbered pager kept every button on one row, about 424 px on the new design, and ran past a narrower
+box.
+
 ## Sources that don't count
 
 A source that pages without counting, such as a log read a page at a time, knows the items so far and whether there is more. Pass the items seen as `TotalItems` and whether a next page exists as `HasMore`. While `HasMore` is set the pager offers the next page while it is true, draws no last page or last page button, and says "21-30 of more" in place of a total. The compact pager says "Page 3". Once `HasMore` is false the pager stops at the page shown and gives the total it knows.
