@@ -51,7 +51,7 @@ builder.Services.AddMokaFeedback(); // registers IMokaDialogService
 | `Height` | `string?` | - | Height. Any CSS length; the dialog never grows past the window either way |
 | `BodyPadding` | `bool` | `true` | Whether the body pads its content. Off for content that owns its edges |
 | `ScrollBody` | `bool` | `true` | Whether the body scrolls. Off for a view that scrolls itself. See [A body that scrolls itself](#a-body-that-scrolls-itself) |
-| `PreventScroll` | `bool` | `true` | Locks body scroll while open |
+| `PreventScroll` | `bool` | `true` | Locks body scroll while open. The page keeps its scrollbar's room meanwhile, so nothing moves sideways (see the drawer's [focus and scrolling](drawer.md)) |
 | `OnKeyDown` | `EventCallback<KeyboardEventArgs>` | - | Every key pressed in the dialog, Escape included, before the dialog acts on it. See [Keys](#keys) |
 | `Busy` | `bool` | `false` | While the dialog's action runs: Escape, the backdrop and the close button can't close it. See [While the action runs](#while-the-action-runs) |
 | `InitialFocus` | `MokaDialogInitialFocus` | `Content` | Where focus goes when the dialog opens. See [Where focus starts](#where-focus-starts) |

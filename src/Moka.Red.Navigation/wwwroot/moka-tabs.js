@@ -265,8 +265,9 @@ export const MokaTabs = {
 
         const gap = typeof margin === "number" ? margin : 8;
         const rect = element.getBoundingClientRect();
-        const maxX = Math.max(gap, window.innerWidth - rect.width - gap);
-        const maxY = Math.max(gap, window.innerHeight - rect.height - gap);
+        // The root's client box is the window inside its scrollbars, where a fixed menu can be seen.
+        const maxX = Math.max(gap, document.documentElement.clientWidth - rect.width - gap);
+        const maxY = Math.max(gap, document.documentElement.clientHeight - rect.height - gap);
         return {
             x: Math.min(Math.max(x, gap), maxX),
             y: Math.min(Math.max(y, gap), maxY)

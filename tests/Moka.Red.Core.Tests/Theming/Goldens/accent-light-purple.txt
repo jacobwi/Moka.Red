@@ -1,7 +1,7 @@
 class: moka-root
 nested-class: moka-root moka-root--nested
 page: 
-root-declares: 300
+root-declares: 301
 nested-root-declares: 0
 
 --moka-color-primary: #7e57c2
@@ -232,6 +232,7 @@ nested-root-declares: 0
 --moka-control-height-xs: calc(var(--moka-control-height) - var(--moka-spacing-xl))
 --moka-control-height-sm: calc(var(--moka-control-height) - var(--moka-spacing-md))
 --moka-control-height-lg: calc(var(--moka-control-height) + var(--moka-spacing-md))
+--moka-target-min: 24px
 --moka-main-padding: var(--moka-spacing-xl)
 --moka-main-padding-top: var(--moka-spacing-xl)
 --moka-main-padding-bottom: var(--moka-spacing-xl)

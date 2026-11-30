@@ -1,7 +1,8 @@
 /**
  * MokaContextMenu JS module - measurement and viewport clamping for context menus.
  *
- * Menus are position: fixed, so every coordinate here is in viewport space.
+ * Menus are position: fixed, so every coordinate here is in viewport space. The viewport they can use is the root's
+ * client box: the window's inner size counts the page's scrollbars, and a menu clamped to it ends under one.
  */
 
 // Shared with other packages; the relative import resolves against this module's own URL.
@@ -29,8 +30,8 @@ export function measureMenu(element) {
         top: rect.top,
         width: rect.width,
         height: rect.height,
-        viewportWidth: window.innerWidth,
-        viewportHeight: window.innerHeight
+        viewportWidth: document.documentElement.clientWidth,
+        viewportHeight: document.documentElement.clientHeight
     };
 }
 
@@ -67,8 +68,8 @@ export function measureItemAnchor(menuElement, index) {
  */
 export function constrainToViewport(x, y, width, height, margin) {
     const gap = typeof margin === "number" ? margin : DEFAULT_MARGIN;
-    const maxX = Math.max(gap, window.innerWidth - width - gap);
-    const maxY = Math.max(gap, window.innerHeight - height - gap);
+    const maxX = Math.max(gap, document.documentElement.clientWidth - width - gap);
+    const maxY = Math.max(gap, document.documentElement.clientHeight - height - gap);
 
     return {
         x: Math.min(Math.max(x, gap), maxX),

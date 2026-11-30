@@ -5,6 +5,27 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.9] - 2026-11-29
+
+### Added
+- `--moka-target-min` (24px, WCAG 2.2 2.5.8): the smallest width and height of something to click or tap. It doesn't
+  follow density.
+- The `moka-hit-target` class in moka.css gives a small control a hit area of `--moka-target-min`, centred on it,
+  without changing its box or how it looks. For a control that stands apart from other targets.
+
+### Fixed
+- A context menu opened by the right edge of a page with a scrollbar ended under the scrollbar: it was clamped to the
+  window's inner width, which counts the scrollbar. Context menus, the radial menu, the tab strip's menu, the onboarding
+  card, dragged windows and the table's and bento grid's page-relative measures now use the window inside its
+  scrollbars (`document.documentElement.clientWidth` and `clientHeight`).
+- Opening a dialog, drawer, bottom sheet, cheatsheet or lightbox hid the page's scrollbar, so every layout widened by
+  the scrollbar's width and moved sideways. The shared scroll lock now keeps that room with `scrollbar-gutter: stable`
+  on the root while it holds, and only where a scrollbar takes room, so a page without one, overlay scrollbars and a
+  page that sets its own gutter are left alone. Fixed elements stay put too.
+- The close and dismiss buttons of the drawer, alert, callout, notice, cheatsheet, toast, banner, notification center
+  and log viewer were 16 to 20 px targets. Each now takes clicks in at least 24 by 24 px through `moka-hit-target`,
+  drawn as before. Chip, attribute, tag input and tab close buttons sit inside another target or tag and keep their size.
+
 ## [0.12.8] - 2026-11-29
 
 ### Added

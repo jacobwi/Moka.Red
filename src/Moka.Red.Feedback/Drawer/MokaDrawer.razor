@@ -31,7 +31,7 @@
 				@if (ShowCloseButton)
 				{
 					<MokaTooltip Text="@CloseLabel" Position="MokaTooltipPosition.BottomEnd">
-						<button class="moka-drawer-close" type="button" @onclick="CloseAsync" aria-label="@CloseLabel">
+						<button class="moka-drawer-close moka-hit-target" type="button" @onclick="CloseAsync" aria-label="@CloseLabel">
 							<MokaIcon Icon="MokaIcons.Navigation.Close" Size="MokaSize.Sm"/>
 						</button>
 					</MokaTooltip>

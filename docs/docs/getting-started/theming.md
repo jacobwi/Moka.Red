@@ -535,6 +535,7 @@ Highlighted code has ten colors of its own: `--moka-code-text`, `-tag`, `-attrib
 | `--moka-row-padding`, `--moka-item-padding` | Padding of a list row and of a small item |
 | `--moka-control-height` | Height of a medium control |
 | `--moka-control-height-xs`, `--moka-control-height-sm`, `--moka-control-height-lg` | Height of a control at the other sizes: the medium height less `--moka-spacing-xl`, less `--moka-spacing-md`, plus `--moka-spacing-md`. Fields, selects and pickers read them |
+| `--moka-target-min` | The smallest width and height of something to click or tap, 24px as WCAG 2.2 asks (2.5.8). It doesn't follow density. The `moka-hit-target` class gives a small control a hit area of this size, centred on it, without changing how it looks |
 | `--moka-main-padding` | Padding of the main area of a page |
 | `--moka-main-padding-top`, `--moka-main-padding-bottom` | Its top and bottom, read from it the way CSS reads a padding shorthand, for a `calc()` |
 | `--moka-menu-row` | Height of a row in a side menu |

@@ -137,6 +137,8 @@ With `Overlay` on (the default) the drawer is modal (`aria-modal="true"`):
 - Closing it, by Escape, the close button, the backdrop or `Open` set to `false`, returns focus to where it was before the drawer opened.
 - A dialog or cheatsheet opened from inside the drawer hands focus back into the drawer when it closes.
 - The page behind doesn't scroll while the drawer is open. The lock is the one dialogs and bottom sheets take, counted, so closing the drawer over an open dialog leaves the dialog's lock in place. Every way the drawer closes gives the lock back, and so does removing the drawer while it is open.
+- The page doesn't move sideways while it's locked: where the page shows a scrollbar that takes room, the lock keeps that room with `scrollbar-gutter: stable` on the root, so neither the page nor anything fixed to the window widens. A page with no scrollbar, overlay scrollbars, or a `scrollbar-gutter` of its own is left as it is. Up to 0.12.8 opening a drawer, dialog or sheet widened every layout by the scrollbar's width.
+- The close button takes clicks and taps in at least 24 by 24 CSS pixels (`--moka-target-min`, WCAG 2.2 2.5.8), centred on it, though it's drawn at its usual size.
 
 Without `Overlay` the drawer isn't modal. It leaves focus where it is, doesn't hold on to Tab, and the page behind stays usable and scrolls. Escape still closes it while focus is inside it.
 

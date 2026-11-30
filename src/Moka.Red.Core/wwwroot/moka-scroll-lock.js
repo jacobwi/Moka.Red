@@ -14,14 +14,30 @@
 // each take a lock, and scrolling only comes back once the last of them releases.
 let _scrollLockCount = 0;
 let _previousOverflow = '';
+let _keptGutter = false;
+let _previousGutter = '';
 
 /** Stops the page behind an overlay from scrolling. Pair every call with one unlockBodyScroll. */
 export function lockBodyScroll() {
 	if (_scrollLockCount === 0) {
+		keepScrollbarRoom();
 		_previousOverflow = document.body.style.overflow;
 		document.body.style.overflow = 'hidden';
 	}
 	_scrollLockCount++;
+}
+
+// Hiding the overflow takes the page's scrollbar away, and a classic scrollbar takes room, so every layout would widen
+// by its width and jump sideways. A stable gutter keeps that room while the page is locked. Only when a scrollbar shows:
+// a stable gutter on a page without one would add the room instead. Overlay scrollbars take none, and a page that
+// already keeps its gutter is left alone.
+function keepScrollbarRoom() {
+	const root = document.documentElement;
+	_keptGutter = window.innerWidth > root.clientWidth && getComputedStyle(root).scrollbarGutter === 'auto';
+	if (_keptGutter) {
+		_previousGutter = root.style.scrollbarGutter;
+		root.style.scrollbarGutter = 'stable';
+	}
 }
 
 /** Releases one lock. The page scrolls again when the last lock is released. */
@@ -32,5 +48,10 @@ export function unlockBodyScroll() {
 	if (_scrollLockCount === 0) {
 		document.body.style.overflow = _previousOverflow;
 		_previousOverflow = '';
+		if (_keptGutter) {
+			document.documentElement.style.scrollbarGutter = _previousGutter;
+			_previousGutter = '';
+			_keptGutter = false;
+		}
 	}
 }

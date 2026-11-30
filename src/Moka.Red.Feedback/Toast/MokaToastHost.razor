@@ -85,7 +85,7 @@
 			@if (toast.ShowCloseButton)
 			{
 				<MokaTooltip Text="@Text.Close" Position="CloseTooltipPosition">
-					<button class="moka-toast-close"
+					<button class="moka-toast-close moka-hit-target"
 					        type="button"
 					        aria-label="@Text.Close"
 					        @onclick="() => HandleClose(toast.Id)"

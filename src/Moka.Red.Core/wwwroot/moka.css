@@ -191,6 +191,7 @@ p {
 	--moka-control-height-xs: calc(var(--moka-control-height) - var(--moka-spacing-xl));
 	--moka-control-height-sm: calc(var(--moka-control-height) - var(--moka-spacing-md));
 	--moka-control-height-lg: calc(var(--moka-control-height) + var(--moka-spacing-md));
+	--moka-target-min: 24px;
 	--moka-main-padding: var(--moka-spacing-xl);
 	--moka-main-padding-top: var(--moka-spacing-xl);
 	--moka-main-padding-bottom: var(--moka-spacing-xl);
@@ -686,6 +687,24 @@ p {
    larger than its container. Each later line replaces the one before in a browser that knows the
    keyword, and a browser that knows none keeps 100%. A query container takes no width from its content, so the
    meter list fills too: in a parent that shrinks to fit it would otherwise be 0 wide. */
+/* A small control's hit area: at least --moka-target-min across, centred on the control, without changing its box or
+   its look, as WCAG 2.2 asks (2.5.8). For a close button and the like that stands apart from other targets, never for
+   one inside another target, whose clicks it would take. The element must not draw an ::after of its own; :where keeps
+   any position a component gives it. */
+:where(.moka-hit-target) {
+	position: relative;
+}
+
+.moka-hit-target::after {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: max(100%, var(--moka-target-min));
+	height: max(100%, var(--moka-target-min));
+	translate: -50% -50%;
+}
+
 .moka-fill-width,
 .moka-meter-rows {
 	width: 100%;

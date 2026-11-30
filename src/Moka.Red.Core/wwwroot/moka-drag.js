@@ -56,9 +56,9 @@ export function makeDraggable(dotNetRef, element, handle, options) {
 			let y = e.clientY - offsetY;
 
 			if (bounds) {
-				// Keep at least 40px visible on each edge
-				x = Math.max(-rect.width + 40, Math.min(window.innerWidth - 40, x));
-				y = Math.max(0, Math.min(window.innerHeight - 40, y));
+				// Keep at least 40px visible on each edge, inside the page's scrollbars
+				x = Math.max(-rect.width + 40, Math.min(document.documentElement.clientWidth - 40, x));
+				y = Math.max(0, Math.min(document.documentElement.clientHeight - 40, y));
 			}
 
 			element.style.left = (x - origin.x) + 'px';
@@ -1434,14 +1434,14 @@ function fontSize(element) {
 	return parseFloat(getComputedStyle(element).fontSize) || 16;
 }
 
-// What a percentage width or height on the element resolves against: the viewport for a fixed
-// element, the padding box of the positioned ancestor for an absolute one, the grid area for a
+// What a percentage width or height on the element resolves against: the viewport inside its
+// scrollbars for a fixed element, the padding box of the positioned ancestor for an absolute one, the grid area for a
 // grid item, and the parent's content box otherwise.
 function containingBlockSize(element, horizontal) {
 	if (!element) return null;
 
 	const position = getComputedStyle(element).position;
-	if (position === 'fixed') return horizontal ? window.innerWidth : window.innerHeight;
+	if (position === 'fixed') return horizontal ? document.documentElement.clientWidth : document.documentElement.clientHeight;
 
 	const absolute = position === 'absolute';
 	const block = (absolute ? element.offsetParent : layoutParent(element)) ?? document.documentElement;

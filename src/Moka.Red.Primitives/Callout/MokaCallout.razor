@@ -23,7 +23,7 @@
 			@if (Closable)
 			{
 				<MokaTooltip Text="Close" Position="MokaTooltipPosition.BottomEnd" Class="moka-callout__close-tip">
-					<button class="moka-callout__close" type="button" aria-label="Close" @onclick="HandleClose">
+					<button class="moka-callout__close moka-hit-target" type="button" aria-label="Close" @onclick="HandleClose">
 						<MokaIcon Icon="MokaIcons.Navigation.Close" SizeValue="14px"/>
 					</button>
 				</MokaTooltip>

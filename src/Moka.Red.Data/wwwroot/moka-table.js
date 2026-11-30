@@ -197,7 +197,7 @@ const columnCountOf = wrapper => Number(tableOf(wrapper)?.getAttribute('aria-col
 const pageRows = (wrapper, cell) => {
 	const container = tableOf(wrapper)?.parentElement;
 	const scrolls = container && container.scrollHeight > container.clientHeight + 1;
-	const view = scrolls ? container.clientHeight : window.innerHeight;
+	const view = scrolls ? container.clientHeight : document.documentElement.clientHeight;
 	const height = cell.closest('tr').getBoundingClientRect().height || 1;
 	return Math.max(1, Math.floor(view / height) - 1);
 };

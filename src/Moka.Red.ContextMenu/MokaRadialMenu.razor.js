@@ -379,8 +379,9 @@ function fit(list) {
         return 0;
     };
 
-    const x = clearX + shift(rect.left + clearX, rect.right + clearX, window.innerWidth);
-    const y = clearY + shift(rect.top + clearY, rect.bottom + clearY, window.innerHeight);
+    const view = measureViewport();
+    const x = clearX + shift(rect.left + clearX, rect.right + clearX, view.width);
+    const y = clearY + shift(rect.top + clearY, rect.bottom + clearY, view.height);
     list.style.setProperty('--moka-radial-fit-x', `${x}px`);
     list.style.setProperty('--moka-radial-fit-y', `${y}px`);
 }

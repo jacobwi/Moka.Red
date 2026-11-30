@@ -122,7 +122,7 @@ export function bindBoard(root, dotnet) {
 		if (!drag) return;
 		const { scroller } = drag;
 		const view = scroller === document.scrollingElement
-			? { top: 0, bottom: window.innerHeight }
+			? { top: 0, bottom: document.documentElement.clientHeight }
 			: scroller.getBoundingClientRect();
 		const by = drag.y < view.top + EDGE ? -SCROLL_STEP : drag.y > view.bottom - EDGE ? SCROLL_STEP : 0;
 		if (by) {

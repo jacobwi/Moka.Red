@@ -37,7 +37,7 @@
 				@if (banner.Dismissible)
 				{
 					<MokaTooltip Text="@Text.Dismiss" Position="MokaTooltipPosition.BottomEnd">
-						<button type="button" class="moka-banner__close" aria-label="@Text.Dismiss"
+						<button type="button" class="moka-banner__close moka-hit-target" aria-label="@Text.Dismiss"
 						        @onclick="() => DismissAsync(banner)">
 							<MokaIcon Icon="MokaIcons.Navigation.Close" Size="MokaSize.Sm"/>
 						</button>

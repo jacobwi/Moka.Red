@@ -25,9 +25,12 @@ export function measureTarget(selector) {
 
 	if (!element) return null;
 
+	// The root's client box is the window inside its scrollbars, which is all the card can use.
+	const viewWidth = document.documentElement.clientWidth;
+	const viewHeight = document.documentElement.clientHeight;
 	let r = element.getBoundingClientRect();
-	const outside = r.bottom < 0 || r.right < 0 || r.top > window.innerHeight || r.left > window.innerWidth
-		|| r.top < 0 || r.bottom > window.innerHeight;
+	const outside = r.bottom < 0 || r.right < 0 || r.top > viewHeight || r.left > viewWidth
+		|| r.top < 0 || r.bottom > viewHeight;
 	if (outside) {
 		element.scrollIntoView({ block: 'center', inline: 'nearest' });
 		r = element.getBoundingClientRect();
@@ -40,8 +43,8 @@ export function measureTarget(selector) {
 		height: r.height,
 		right: r.right,
 		bottom: r.bottom,
-		viewportWidth: window.innerWidth,
-		viewportHeight: window.innerHeight
+		viewportWidth: viewWidth,
+		viewportHeight: viewHeight
 	};
 }
 

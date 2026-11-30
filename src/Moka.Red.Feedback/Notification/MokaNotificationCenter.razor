@@ -92,7 +92,7 @@
 									@* The dismiss buttons make a column down the panel's right edge, so the name opens to
 									   the left, over its own notification, and never over the button below. *@
 									<MokaTooltip Text="@dismissName" Position="MokaTooltipPosition.Left">
-										<button type="button" class="moka-notification-item__dismiss"
+										<button type="button" class="moka-notification-item__dismiss moka-hit-target"
 										        aria-label="@dismissName"
 										        @onclick="() => HandleRemove(notification.Id, index)">
 											<MokaIcon Icon="MokaIcons.Navigation.Close" SizeValue="12px"/>

@@ -398,7 +398,7 @@ A right click or the context-menu key on the open menu does nothing: the browser
 
 ## Position
 
-The menu uses `position: fixed`, so `X` and `Y` are viewport coordinates. Once rendered, it measures itself and moves inside the viewport, keeping an 8px gap from the edges. It stays hidden until then, so it never flashes at the wrong spot.
+The menu uses `position: fixed`, so `X` and `Y` are viewport coordinates. Once rendered, it measures itself and moves inside the viewport, keeping an 8px gap from the edges. The viewport is the window inside its scrollbars, so a menu opened by the right edge ends clear of the page's scrollbar; up to 0.12.8 it could end under it. It stays hidden until then, so it never flashes at the wrong spot.
 
 A menu that does not fit below `Y` opens above it instead of being pushed up over what it opened from: its bottom edge goes to the pointer, or to `AnchorTop` for a menu that hangs under an element, such as a trigger's button opened from the keyboard. Only when it fits neither below nor above is it moved up as far as it has to go.
 
