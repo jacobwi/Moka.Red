@@ -34,6 +34,7 @@ order: 164
 | `ShowPageInfo` | `bool` | `true` | Shows "1-10 of 245" |
 | `MaxVisiblePages` | `int` | `5` | How many page numbers show at most. The first and last pages stay reachable either side of an ellipsis |
 | `Compact` | `bool` | `false` | Only previous, "3 / 25" and next |
+| `FullWidth` | `bool` | `false` | Fills its box, also in a flex row, and leaves out page buttons to fit it (see [Narrow places](#narrow-places)) |
 | `Sticky` | `bool` | `false` | Keeps the pager in view at its edge while its scroll container scrolls. The container is yours: put the pager inside the element that scrolls, or let the page scroll |
 | `StickyPosition` | `MokaPaginationStickyPosition` | `Bottom` | `Bottom` or `Top`, the edge `Sticky` pins it to |
 | `Text` | `MokaPaginationText?` | -- | Every word the pager writes. Null is `MokaPaginationText.Default`, in English |
@@ -54,9 +55,10 @@ Every button is `type="button"` and named. The page shown carries `aria-current=
 
 ## Narrow places
 
-The numbered pager fits the width it's given, down to a phone, by its own width rather than the window's: it's a CSS
-container and fills its box, so a pager under a table in a narrow card behaves the same as one on a phone. As the box
-narrows it drops controls in steps, and every button left stays on screen:
+With `FullWidth` the numbered pager fills its box and fits the page buttons to it, down to a phone, by its own width
+rather than the window's, so a pager under a list in a narrow card behaves the same as one on a phone. `MokaTable`'s
+numbered pager is full width. As the box narrows the pager drops controls in steps, and every button left stays on
+screen:
 
 | The pager's width | What it leaves out |
 |-------------------|--------------------|
@@ -70,12 +72,27 @@ fit, the buttons wrap rather than run off the edge.
 
 ```blazor-preview
 <div style="width: 300px; border: 1px dashed var(--moka-color-outline);">
-    <MokaPagination TotalItems="245" PageSize="10" CurrentPage="12" />
+    <MokaPagination TotalItems="245" PageSize="10" CurrentPage="12" FullWidth />
 </div>
 ```
 
+The pager reads its width through a CSS size container, and a size container can't take its width from its content.
+That's why fitting comes with filling: a full-width pager in a flex row, such as a toolbar, takes the row's whole width.
+Without `FullWidth` the pager is as wide as its controls, sits in a row beside other things, and wraps its buttons
+onto another line when its box is narrower than they are. A compact pager has nothing to leave out, so it rarely needs
+`FullWidth`.
+
+```blazor-preview
+<MokaToolbar Bordered>
+    <MokaStatusDot Size="MokaSize.Xs" Color="MokaColor.Info" Label="101 queued" />
+    <MokaSpacer />
+    <MokaPagination Compact TotalItems="101" PageSize="25" />
+    <MokaButton Variant="MokaVariant.Text" Size="MokaSize.Xs">Clear finished</MokaButton>
+</MokaToolbar>
+```
+
 Up to 0.12.6 the numbered pager kept every button on one row, about 424 px on the new design, and ran past a narrower
-box.
+box. 0.12.7 made every pager fill its box, which took a whole toolbar row; since 0.12.8 only a `FullWidth` pager does.
 
 ## Sources that don't count
 

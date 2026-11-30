@@ -1,6 +1,5 @@
-/* Pagination wrapper. A container, so the page buttons fit the pager's own width (see the steps below). */
+/* Pagination wrapper */
 .moka-pagination {
-	container: moka-pagination / inline-size;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -9,6 +8,12 @@
 	font-size: var(--moka-font-size-xs);
 	color: var(--moka-color-on-surface);
 	max-width: 100%;
+}
+
+/* A full-width pager is a container, so the page buttons fit its own width (see the steps below). A size container
+   takes no width from its content, so only a pager that fills its box can be one. */
+.moka-pagination--full-width {
+	container: moka-pagination / inline-size;
 }
 
 /* Compact mode */
@@ -68,7 +73,8 @@
 	font-variant-numeric: tabular-nums;
 }
 
-/* Navigation container. It wraps only as a last resort, when even the narrowest step doesn't fit. */
+/* Navigation container. A full-width pager wraps it only as a last resort, when even the narrowest step doesn't fit;
+   any other pager wraps it when its box is narrower than its buttons. */
 .moka-pagination-nav {
 	display: inline-flex;
 	flex-wrap: wrap;
@@ -140,7 +146,7 @@
 	font-size: var(--moka-font-size-xs);
 }
 
-/* Narrow pagers drop controls in steps, by the pager's own width, so every button stays on screen: First and Last,
+/* Narrow full-width pagers drop controls in steps, by the pager's own width, so every button stays on screen: First and Last,
    then the pages more than one away from the current one, then the first and last page numbers and the ellipses,
    then the current page's neighbours. Prev, the current page and Next always stay. The hidden placeholders that keep
    a wide bar steady give their room up from the second step. */

@@ -5,6 +5,23 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.8] - 2026-11-29
+
+### Added
+- `MokaPagination.FullWidth`: the pager fills its box and leaves out page buttons to fit it, as 0.12.7 did for every
+  pager. `MokaTable`'s numbered pager is full width.
+
+### Fixed
+- 0.12.7 made every `MokaPagination` fill its box, so one in a flex row, such as a compact pager in a `MokaToolbar`,
+  took the whole row and pushed the controls beside it onto lines of their own. A pager is as wide as its controls
+  again unless it's `FullWidth`, since reading its own width needs a size container, which can't take its width from
+  its content. A pager that isn't full width wraps its buttons onto another line when its box is narrower than they
+  are, rather than running past it.
+
+### Changed
+- A standalone numbered `MokaPagination` no longer leaves out page buttons on its own, as it did in 0.12.7; set
+  `FullWidth` for that.
+
 ## [0.12.7] - 2026-11-29
 
 ### Fixed

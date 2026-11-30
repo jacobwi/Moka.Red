@@ -82,6 +82,20 @@ public partial class MokaPagination : MokaComponentBase
 	public bool Compact { get; set; }
 
 	/// <summary>
+	///     Fills the width of its box, also as an item in a flex row, and fits the page buttons to that width: as the box
+	///     narrows the pager leaves out First and Last, then the pages more than one away from the current page, then the
+	///     first and last page numbers and the ellipses, then the current page's neighbours, so Previous, the current page
+	///     and Next always stay on screen. Off, the default, the pager is as wide as its controls and wraps its buttons
+	///     onto another line when its box is narrower. <see cref="Compact" /> has nothing to leave out. Default false.
+	/// </summary>
+	/// <remarks>
+	///     The pager reads its own width through a CSS size container, and a size container can't take its width from
+	///     its content, which is why fitting comes with filling the box.
+	/// </remarks>
+	[Parameter]
+	public bool FullWidth { get; set; }
+
+	/// <summary>
 	///     Pins the bar to the top or bottom edge via <c>position: sticky</c> as content scrolls.
 	///     The consumer owns the scroll container: place this inside an element that scrolls
 	///     (or let the page scroll) and it stays visible. Default false.
@@ -109,7 +123,8 @@ public partial class MokaPagination : MokaComponentBase
 
 	/// <inheritdoc />
 	protected override string CssClass => new CssBuilder(RootClass)
-		.AddClass("moka-fill-width")
+		.AddClass("moka-fill-width", FullWidth)
+		.AddClass("moka-pagination--full-width", FullWidth)
 		.AddClass("moka-pagination--compact", Compact)
 		.AddClass("moka-pagination--sticky", Sticky)
 		.AddClass("moka-pagination--sticky-top", Sticky && StickyPosition == MokaPaginationStickyPosition.Top)

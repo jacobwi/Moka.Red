@@ -4,6 +4,25 @@
 	<p style="font-size: var(--moka-font-size-xs); margin-top: var(--moka-spacing-xs);">Current page: @_demoPaginationPage</p>
 </DemoSection>
 
+<DemoSection Id="full-width" Title="Full width" Description="Fills its box and leaves out buttons as the box narrows, so Previous, the page and Next stay on screen.">
+	<div style="width: 300px; border: 1px dashed var(--moka-color-outline);">
+		<MokaPagination TotalItems="247" PageSize="10" CurrentPage="_demoFullWidthPage" FullWidth
+		                CurrentPageChanged="p => _demoFullWidthPage = p"/>
+	</div>
+</DemoSection>
+
+<DemoSection Id="in-a-toolbar" Title="In a toolbar" Description="Without FullWidth the pager is as wide as its controls, so it sits in a row beside other things.">
+	<MokaToolbar Bordered>
+		<MokaStatusDot Size="MokaSize.Xs" Color="MokaColor.Info" Label="101 queued"/>
+		<MokaSpacer/>
+		<MokaPagination Compact TotalItems="101" PageSize="25" CurrentPage="_demoToolbarPage"
+		                CurrentPageChanged="p => _demoToolbarPage = p"/>
+		<MokaButton Variant="MokaVariant.Text" Size="MokaSize.Xs">Clear finished</MokaButton>
+	</MokaToolbar>
+</DemoSection>
+
 @code {
+	private int _demoFullWidthPage = 12;
+	private int _demoToolbarPage = 1;
 	private int _demoPaginationPage = 1;
 }
