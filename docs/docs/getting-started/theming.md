@@ -66,6 +66,17 @@ dotnet add package Moka.Red.StaticFonts
 
 Without the package the link finds nothing and the text falls back to the system fonts. Up to 0.12.16 the static files shipped inside `Moka.Red.Core`, so every app published them whether it used them or not.
 
+### Pages Without a Provider
+
+A page that renders outside `MokaThemeProvider`, such as a print layout or a standalone HTML page rendered for a PDF, links the stylesheets itself. `MokaStylesheets` holds their paths, so the page follows the package when a file moves rather than keeping a path of its own:
+
+```razor
+<link rel="stylesheet" href="@Assets[MokaStylesheets.StaticFonts]" />
+<link rel="stylesheet" href="@Assets[MokaStylesheets.Base]" />
+```
+
+`Base` is `moka.css`, `Fonts` the variable fonts, `StaticFonts` the per-weight files, `Flags` the flag font and `Boot` the splash a host page shows before Blazor starts. `@Assets` gives the fingerprinted address when the app maps static assets with `MapStaticAssets`.
+
 The static set is about 570 KB in all against the variable set's 230 KB, and as before the browser fetches only the files the page's text uses, here one per weight. A weight outside 300 to 700 takes the nearest one. Use it on the pages that print, or app-wide in an app built around printed documents.
 
 ### Nested Providers

@@ -119,9 +119,7 @@ public partial class MokaThemeProvider : ComponentBase, IAsyncDisposable
 	[Parameter]
 	public bool LoadFlagFont { get; set; } = true;
 
-	private string FontStylesheet => FontFiles == MokaFontFiles.Static
-		? "_content/Moka.Red.StaticFonts/moka-fonts-static.css"
-		: "_content/Moka.Red.Core/moka-fonts.css";
+	private string FontStylesheet => FontFiles == MokaFontFiles.Static ? MokaStylesheets.StaticFonts : MokaStylesheets.Fonts;
 
 	// Set when this provider sits inside another one.
 	[CascadingParameter(Name = ProviderCascadeName)]

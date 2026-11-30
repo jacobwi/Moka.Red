@@ -5,6 +5,14 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.1] - 2026-11-30
+
+### Added
+- `MokaStylesheets` (`Base`, `Fonts`, `StaticFonts`, `Flags`, `Boot`): the paths of the stylesheets Moka.Red ships, for
+  a page that renders without `MokaThemeProvider` (a print layout, an HTML page rendered for a PDF) and links them
+  itself, as in `<link rel="stylesheet" href="@Assets[MokaStylesheets.StaticFonts]" />`. They are properties, so a
+  path that moves in a later version reaches code compiled against this one. The provider links the same values.
+
 ## [0.13.0] - 2026-11-30
 
 ### Changed (breaking)
@@ -14,7 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `FontFiles="MokaFontFiles.Static"` on `MokaThemeProvider` adds the package:
   `dotnet add package Moka.Red.StaticFonts`. The provider now links
   `_content/Moka.Red.StaticFonts/moka-fonts-static.css`; without the package that link finds nothing and the text
-  falls back to the system fonts. Apps on the default variable fonts change nothing and publish 600 KB less.
+  falls back to the system fonts. Apps on the default variable fonts change nothing and publish 600 KB less. A page
+  that links the stylesheet itself, outside the provider (a print layout, an HTML page rendered for a PDF), changes
+  `_content/Moka.Red.Core/moka-fonts-static.css` to `_content/Moka.Red.StaticFonts/moka-fonts-static.css`, or from
+  0.13.1 to `@Assets[MokaStylesheets.StaticFonts]`.
 
 ### Fixed
 - Since 0.10.2 `Moka.Red.Core`'s stylesheets (`moka.css`, `moka-fonts.css`, `moka-flags.css`, `moka-boot.css`) were
