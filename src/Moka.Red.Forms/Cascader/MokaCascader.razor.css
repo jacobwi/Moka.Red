@@ -103,8 +103,11 @@
 }
 
 /* MokaIcon renders the svg, so it carries its own scope and needs ::deep from here. */
+/* The chevron is drawing, not a target: clicks pass to the field under it, and the clear button's hit area beside it
+   keeps its full width. */
 .moka-cascader-actions ::deep .moka-cascader-chevron {
 	flex-shrink: 0;
+	pointer-events: none;
 	opacity: 0.6;
 	transition: transform var(--moka-transition-fast);
 }

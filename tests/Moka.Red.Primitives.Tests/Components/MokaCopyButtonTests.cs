@@ -14,6 +14,17 @@ public class MokaCopyButtonTests : BunitContext
 {
 	private static IElement Button(IRenderedComponent<MokaCopyButton> cut) => cut.Find("button");
 
+	// The button was 22 px tall, and 22 px square when quiet, under the 24 px WCAG 2.2 asks of a target.
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void TheButton_TakesClicksInAtLeastTheTargetSize(bool quiet)
+	{
+		IRenderedComponent<MokaCopyButton> cut = Render<MokaCopyButton>(p => p.Add(x => x.Text, "abc").Add(x => x.Quiet, quiet));
+
+		Assert.Contains("moka-hit-target", Button(cut).ClassList);
+	}
+
 	[Fact]
 	public void TheButton_CarriesItsText_AndLeavesTheClickToTheBrowser()
 	{

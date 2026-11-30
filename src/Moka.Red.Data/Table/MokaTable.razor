@@ -1319,7 +1319,7 @@
 						@SelectionActions(SelectionCopy)
 					}
 				</div>
-				<button type="button" class="moka-table-selection-clear" @onclick="ClearSelection">@Words.Clear</button>
+				<button type="button" class="moka-table-selection-clear moka-hit-target" @onclick="ClearSelection">@Words.Clear</button>
 			</div>
 		}
 		else if (ShowToolbar && (Title is not null || TitleContent is not null || Searchable || ToolbarContent is not null || Exportable || ShowColumnToggle || ShowRefresh || ShowDensityToggle || ShowColumnChooser || ShowViews || CanAddRows || HasControl(MokaTableFilterControls.Builder)))
@@ -1345,7 +1345,7 @@
 						@if (!string.IsNullOrEmpty(_searchTerm))
 						{
 							<MokaTooltip Text="@Words.ClearSearch" Position="MokaTooltipPosition.Bottom" Class="moka-table-search-clear-tip">
-								<button class="moka-table-search-clear" @onclick="ClearSearch" type="button" aria-label="@Words.ClearSearch">
+								<button class="moka-table-search-clear moka-hit-target" @onclick="ClearSearch" type="button" aria-label="@Words.ClearSearch">
 									<MokaIcon Icon="MokaIcons.Navigation.Close" SizeValue="12px"/>
 								</button>
 							</MokaTooltip>

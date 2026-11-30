@@ -3,9 +3,10 @@ using System.Text.RegularExpressions;
 namespace Moka.Red.Feedback.Tests.Conventions;
 
 /// <summary>
-///     A button that closes or dismisses something takes at least a 24 px hit area (WCAG 2.2, 2.5.8) through the
+///     A button that closes, dismisses or clears something takes at least a 24 px hit area (WCAG 2.2, 2.5.8) through the
 ///     <c>moka-hit-target</c> class from moka.css, unless it's listed here with why it doesn't need one. The drawer, alert,
-///     callout, notice, cheatsheet, toast, banner, notification and log viewer closes were 16 to 20 px.
+///     callout, notice, cheatsheet, toast, banner, notification and log viewer closes were 16 to 20 px, and the clear buttons
+///     inside fields, which sit against the input, so the spacing exception can't excuse them, 16 to 18 px.
 /// </summary>
 public sealed partial class DismissTargetTests
 {
@@ -15,6 +16,10 @@ public sealed partial class DismissTargetTests
 		["moka-lightbox-close"] = "drawn at 36 px",
 		["moka-app-shell__close"] = "a 2.25rem bar button",
 		["moka-diag-close"] = "the dev-only diagnostics overlay",
+		["moka-diag-console-clear"] = "the dev-only diagnostics overlay",
+		["moka-diag-log-clear"] = "the dev-only diagnostics overlay",
+		["moka-diag-network-clear"] = "the dev-only diagnostics overlay",
+		["moka-diag-render-clear"] = "the dev-only diagnostics overlay",
 		["moka-tab-close"] = "inside a tab, whose own clicks a bigger hit area would take",
 		["moka-dock-tab__close"] = "inside a tab, whose own clicks a bigger hit area would take",
 		["moka-chip__close"] = "inside a chip, whose own clicks a bigger hit area would take",
@@ -69,7 +74,7 @@ public sealed partial class DismissTargetTests
 		Assert.Contains("--moka-target-min: 24px;", css, StringComparison.Ordinal);
 	}
 
-	[GeneratedRegex("""<button\b[^>]*\bclass="(?<classes>[^"]*(?:close|dismiss)[^"]*)""", RegexOptions.CultureInvariant)]
+	[GeneratedRegex("""<button\b[^>]*\bclass="(?<classes>[^"]*(?:close|dismiss|clear)[^"]*)""", RegexOptions.CultureInvariant)]
 	private static partial Regex DismissButton();
 
 	private static string RepositoryRoot()

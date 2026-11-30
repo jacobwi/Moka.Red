@@ -21,7 +21,7 @@ order: 121
 | `Title` | `string?` | - | The page's name, drawn as its one `h1` |
 | `TitleContent` | `RenderFragment?` | - | Instead of `Title`, for a title with controls beside it. Include the `h1`: any `h1` in here takes the title's look |
 | `Eyebrow` | `string?` | - | The small line above the title. It hides on a phone unless it links back |
-| `EyebrowHref` | `string?` | - | Makes `Eyebrow` a way back, like "Devices" over one device. `javascript:`, `vbscript:` and `data:` addresses are dropped |
+| `EyebrowHref` | `string?` | - | Makes `Eyebrow` a way back, like "Devices" over one device. `javascript:`, `vbscript:` and `data:` addresses are dropped. The link takes clicks in at least 24 px of height, drawn as before |
 | `Said` | `string?` | - | What is so right now, like "12 known, 8 online". It always shows |
 | `SaidMono` | `bool` | `false` | Draws `Said` in the monospace font with figures of one width, for counts and sizes that change in place. See [Counts in mono](#counts-in-mono) |
 | `Lead` | `string?` | - | What the page is for. `MokaTheme.WithDescriptions(false)` hides it |

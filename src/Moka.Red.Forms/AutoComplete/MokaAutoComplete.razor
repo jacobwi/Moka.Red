@@ -41,7 +41,7 @@
 			@* No tooltip while the list is open: it would cover the list's first suggestions. *@
 			<MokaTooltip Text="@(_isOpen ? null : "Clear")" Position="MokaTooltipPosition.BottomEnd" Class="moka-autocomplete-clear-tip">
 				<button type="button"
-				        class="moka-autocomplete-clear"
+				        class="moka-autocomplete-clear moka-hit-target"
 				        @onclick="HandleClear"
 				        tabindex="-1"
 				        aria-label="Clear">

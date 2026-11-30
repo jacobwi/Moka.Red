@@ -1,11 +1,13 @@
 /* Columns is the most per row: the tracks fill what the container gives, up to that many, so a narrow container
    wraps the swatches instead of pushing them out. The cap leaves one gap spare, less than a swatch, so rounding
-   never costs a column. */
+   never costs a column. A swatch under --moka-target-min gets a wider gap, so swatches stand at least that far apart
+   and pass WCAG 2.2's spacing rule (2.5.8). */
 .moka-color-swatch-grid {
+	--_swatch-pitch-gap: max(var(--moka-spacing-xs), calc(var(--moka-target-min) - var(--moka-swatch-size, 24px)));
 	display: grid;
 	grid-template-columns: repeat(auto-fill, var(--moka-swatch-size, 24px));
-	max-width: calc(var(--moka-swatch-columns, 8) * (var(--moka-swatch-size, 24px) + var(--moka-spacing-xs)));
-	gap: var(--moka-spacing-xs);
+	max-width: calc(var(--moka-swatch-columns, 8) * (var(--moka-swatch-size, 24px) + var(--_swatch-pitch-gap)));
+	gap: var(--_swatch-pitch-gap);
 }
 
 /* The faint inner edge keeps a color like the page's own, white on a light card or black on a dark one, visible. */
@@ -194,11 +196,12 @@
    same swatches land in the same rows as the grid's fixed tracks would put them. */
 .moka-color-swatch--look .moka-color-swatch-grid,
 .moka-color-swatch-grid--flow {
+	--_swatch-pitch-gap: max(var(--_swatch-gap), calc(var(--moka-target-min) - var(--moka-swatch-size)));
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--_swatch-gap);
-	max-width: calc(var(--moka-swatch-columns, 8) * (var(--moka-swatch-size) + var(--_swatch-gap)));
+	gap: var(--_swatch-pitch-gap);
+	max-width: calc(var(--moka-swatch-columns, 8) * (var(--moka-swatch-size) + var(--_swatch-pitch-gap)));
 }
 
 .moka-color-swatch .moka-color-swatch-grid--one-row { max-width: none; }
@@ -320,6 +323,7 @@
 
 /* One bar, so Columns doesn't break it; a narrow container still wraps it, with room between the rows. */
 .moka-color-swatch--strip .moka-color-swatch-grid {
+	--_swatch-pitch-gap: 0px;
 	max-width: none;
 	row-gap: var(--moka-spacing-md);
 	padding-bottom: calc(3 * var(--_swatch-line));

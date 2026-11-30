@@ -100,6 +100,17 @@ public class MokaPageHeaderTests : BunitContext
 		Assert.NotNull(link.QuerySelector("svg"));
 	}
 
+	// The link stands alone above the title and was 18 px tall, under the 24 px WCAG 2.2 asks of a target.
+	[Fact]
+	public void TheWayBack_TakesClicksInAtLeastTheTargetSize()
+	{
+		IRenderedComponent<MokaPageHeader> cut = Render<MokaPageHeader>(p => p
+			.Add(x => x.Eyebrow, "Devices")
+			.Add(x => x.EyebrowHref, "/devices"));
+
+		Assert.Contains("moka-hit-target", cut.Find("a.moka-page-header__eyebrow--back").ClassList);
+	}
+
 	[Theory]
 	[InlineData("javascript:alert(1)")]
 	[InlineData("data:text/html,<script>alert(1)</script>")]

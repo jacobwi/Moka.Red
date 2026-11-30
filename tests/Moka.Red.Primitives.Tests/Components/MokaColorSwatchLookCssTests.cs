@@ -36,6 +36,19 @@ public partial class MokaColorSwatchLookCssTests
 		Assert.Equal("var(--moka-swatch-halo, var(--moka-color-primary-ring))", root["--_swatch-halo"]);
 	}
 
+	// A 16 px swatch with a 4 px gap stood 20 px from the next, closer than WCAG 2.2's spacing rule allows a target under
+	// 24 px. The gap now keeps swatches at least --moka-target-min apart; a joined strip keeps none.
+	[Fact]
+	public void SmallSwatches_StandAtLeastTheTargetSizeApart()
+	{
+		Assert.Equal("max(var(--moka-spacing-xs), calc(var(--moka-target-min) - var(--moka-swatch-size, 24px)))",
+			Rule(".moka-color-swatch-grid")["--_swatch-pitch-gap"]);
+		Assert.Equal("var(--_swatch-pitch-gap)", Rule(".moka-color-swatch-grid")["gap"]);
+		Assert.Equal("max(var(--_swatch-gap), calc(var(--moka-target-min) - var(--moka-swatch-size)))",
+			Rule(".moka-color-swatch--look .moka-color-swatch-grid")["--_swatch-pitch-gap"]);
+		Assert.Equal("0px", Rule(".moka-color-swatch--strip .moka-color-swatch-grid")["--_swatch-pitch-gap"]);
+	}
+
 	[Fact]
 	public void TheLooks_Flow_CappedByColumns_UnlessOneRowHoldsThemAll()
 	{
@@ -43,8 +56,8 @@ public partial class MokaColorSwatchLookCssTests
 
 		Assert.Equal("flex", flow["display"]);
 		Assert.Equal("wrap", flow["flex-wrap"]);
-		Assert.Equal("var(--_swatch-gap)", flow["gap"]);
-		Assert.Equal("calc(var(--moka-swatch-columns, 8) * (var(--moka-swatch-size) + var(--_swatch-gap)))", flow["max-width"]);
+		Assert.Equal("var(--_swatch-pitch-gap)", flow["gap"]);
+		Assert.Equal("calc(var(--moka-swatch-columns, 8) * (var(--moka-swatch-size) + var(--_swatch-pitch-gap)))", flow["max-width"]);
 		Assert.Equal(flow, Rule(".moka-color-swatch--look .moka-color-swatch-grid"));
 		Assert.Equal("none", Rule(".moka-color-swatch .moka-color-swatch-grid--one-row")["max-width"]);
 	}

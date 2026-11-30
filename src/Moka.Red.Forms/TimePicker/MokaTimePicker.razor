@@ -97,7 +97,7 @@
 					<button class="moka-timepicker-now" @onclick="SelectNow" type="button">Now</button>
 					@if (ShowClearButton && CurrentValue.HasValue)
 					{
-						<button class="moka-timepicker-clear" @onclick="ClearTime" type="button">Clear</button>
+						<button class="moka-timepicker-clear moka-hit-target" @onclick="ClearTime" type="button">Clear</button>
 					}
 				</div>
 			</div>

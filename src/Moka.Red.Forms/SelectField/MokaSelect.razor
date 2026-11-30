@@ -87,7 +87,7 @@
 				@if (Clearable && (CurrentValue is not null || (Multiple && ShownValues is not null && ShownValues.Count > 0)))
 				{
 					<MokaTooltip Text="@(DropdownOpen ? null : "Clear selection")" Position="MokaTooltipPosition.Bottom">
-						<button class="moka-select-clear" type="button"
+						<button class="moka-select-clear moka-hit-target" type="button"
 						        disabled="@Disabled"
 						        aria-label="Clear selection"
 						        @onclick="HandleClear"

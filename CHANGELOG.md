@@ -5,6 +5,20 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.11] - 2026-11-30
+
+### Fixed
+- Controls under the 24 px target size (WCAG 2.2 2.5.8) now take clicks in at least 24 by 24 px through
+  `moka-hit-target`, drawn as before: `MokaCopyButton` (22 px tall, 22 px square when quiet), the `MokaPageHeader`
+  eyebrow back link (18 px tall), and the clear buttons of the text field, search input, select, autocomplete, tag
+  input, cascader, emoji picker, date, date range and time pickers, signature pad, selection bar and table (16 to 18 px).
+  A clear button sits against its field's input, which is a target too, so the spacing exception couldn't excuse it.
+  The select's and cascader's chevrons no longer take clicks, which go to the field under them as before, so the clear
+  button's area beside them stays whole.
+- `MokaColorSwatch` swatches under 20 px (the standard look at Xs, the Terminal look at Sm and Xs) stood 20 px apart,
+  closer than the spacing exception allows a target under 24 px. Their gap now widens so they stand at least
+  `--moka-target-min` apart. Larger swatches keep their gap; the Strip look stays one joined bar.
+
 ## [0.12.10] - 2026-11-30
 
 ### Added

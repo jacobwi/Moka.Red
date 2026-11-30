@@ -23,7 +23,7 @@
 			@if (Clearable && HasValue)
 			{
 				<MokaTooltip Text="@ClearLabel" Position="MokaTooltipPosition.BottomEnd" Class="moka-emoji-picker__clear-tip">
-					<button type="button" class="moka-emoji-picker__clear" aria-label="@ClearLabel" disabled="@Disabled"
+					<button type="button" class="moka-emoji-picker__clear moka-hit-target" aria-label="@ClearLabel" disabled="@Disabled"
 					        @onclick="Clear">
 						<MokaIcon Icon="MokaIcons.Navigation.Close" SizeValue="14px"/>
 					</button>
@@ -57,7 +57,7 @@
 				@if (Clearable && HasValue)
 				{
 					<MokaTooltip Text="@ClearLabel" Position="MokaTooltipPosition.BottomEnd">
-						<button type="button" class="moka-emoji-picker__clear" aria-label="@ClearLabel" disabled="@Disabled"
+						<button type="button" class="moka-emoji-picker__clear moka-hit-target" aria-label="@ClearLabel" disabled="@Disabled"
 						        @onclick="Clear">
 							<MokaIcon Icon="MokaIcons.Navigation.Close" SizeValue="14px"/>
 						</button>

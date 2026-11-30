@@ -241,8 +241,8 @@ public class MokaColorSwatchTests : BunitContext
 		IReadOnlyDictionary<string, string> grid = ScopedCss.Declarations(Css, ".moka-color-swatch-grid");
 
 		Assert.Equal("repeat(auto-fill, var(--moka-swatch-size, 24px))", grid["grid-template-columns"]);
-		Assert.Equal("calc(var(--moka-swatch-columns, 8) * (var(--moka-swatch-size, 24px) + var(--moka-spacing-xs)))", grid["max-width"]);
-		Assert.Equal("var(--moka-spacing-xs)", grid["gap"]);
+		Assert.Equal("calc(var(--moka-swatch-columns, 8) * (var(--moka-swatch-size, 24px) + var(--_swatch-pitch-gap)))", grid["max-width"]);
+		Assert.Equal("var(--_swatch-pitch-gap)", grid["gap"]);
 	}
 
 	// White under difference blending turned grey on a grey swatch (#808080 drew a #7f7f7f check). Black or white,

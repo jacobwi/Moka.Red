@@ -116,6 +116,7 @@ public partial class MokaCopyButton
 
 	/// <inheritdoc />
 	protected override string CssClass => new CssBuilder(RootClass)
+		.AddClass("moka-hit-target")
 		.AddClass("moka-copy-btn--quiet", Quiet)
 		.AddClass("moka-copy-btn--copied", _copied)
 		.AddClass("moka-copy-btn--failed", _failed)

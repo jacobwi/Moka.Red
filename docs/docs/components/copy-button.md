@@ -113,3 +113,5 @@ Any element can copy the same way. Give it the text in `data-moka-copy`, or a se
 ## Accessibility
 
 The button is a native `<button type="button">`, so Enter and Space copy it like a click. With the default icon content it is named by `aria-label`, the tooltip's text, because the icon is `aria-hidden`; with `ChildContent` the content names it. Up to 0.1.19 the name was a `title`. The switch to `CopiedText` is not announced to screen readers, except by the `Quiet` look, which has a status region.
+
+The button takes clicks and taps in at least 24 by 24 CSS pixels (`--moka-target-min`, WCAG 2.2 2.5.8) centred on it, though it's drawn at its usual size. Up to 0.12.10 the default button was 22 px tall and the quiet one 22 px square.
