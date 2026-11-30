@@ -79,7 +79,7 @@ export function bindActivation(root, selector) {
  * Cancels the browser's default action (page scroll, form submit, a newline) for some keys. The
  * keys are not stopped, so the component's .NET handler still gets them.
  * @param {HTMLElement} root - The component's root element.
- * @param {Array<{selector: ?string, keys: string[], when: ?string, unlessShift: ?boolean, unlessModified: ?boolean, unlessOwned: ?boolean}>} rules
+ * @param {Array<{selector: ?string, keys: string[], when: ?string, unlessShift: ?boolean, unlessModified: ?boolean, unlessOwned: ?boolean, unlessEmpty: ?boolean}>} rules
  *   selector: the targets a rule covers, as descendants of root. Null means root itself.
  *   keys: KeyboardEvent.key values to cancel.
  *   when: a selector that has to match something inside root, for rules that depend on state
@@ -89,6 +89,8 @@ export function bindActivation(root, selector) {
  *     handler ignores those combinations, so that Alt+Left (back) and the like keep working.
  *   unlessOwned: leave the key alone when something else owns it (see keyOwner): a field, a control that uses the
  *     key, or an open modal. For page-level shortcuts, so Space still presses a button in a dialog.
+ *   unlessEmpty: leave the key alone while the target field holds only blanks. For a field whose Enter adds what was
+ *     typed, so Enter on an empty one still submits the form around it.
  */
 export function preventKeys(root, rules) {
 	if (!root) return;
@@ -109,6 +111,7 @@ export function preventKeys(root, rules) {
 			if (rule.unlessShift && e.shiftKey) continue;
 			if (rule.unlessModified && (e.ctrlKey || e.altKey || e.metaKey)) continue;
 			if (rule.unlessOwned && keyOwner(e) !== 0) continue;
+			if (rule.unlessEmpty && !(target.value ?? '').trim()) continue;
 			if (rule.selector ? !target.matches(rule.selector) : target !== root) continue;
 			if (rule.when && !root.querySelector(rule.when)) continue;
 

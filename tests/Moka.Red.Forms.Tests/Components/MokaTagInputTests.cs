@@ -12,6 +12,8 @@ public class MokaTagInputTests : BunitContext
 {
 	private static readonly string[] Initial = ["a"];
 
+	public MokaTagInputTests() => JSInterop.Mode = JSRuntimeMode.Loose;
+
 	[Fact]
 	public async Task AddingATag_ReportsANewList_AndLeavesAnArrayAlone()
 	{
@@ -28,6 +30,21 @@ public class MokaTagInputTests : BunitContext
 		Assert.NotSame(original, reported);
 		Assert.Equal(["a", "b"], reported);
 		Assert.Equal(["a"], original);
+	}
+
+	[Fact]
+	public void EnterThatAddsATag_IsCancelled_WhileTheFieldHoldsText()
+	{
+		BunitJSModuleInterop keys = JSInterop.SetupModule("./_content/Moka.Red.Core/moka-keys.js");
+		keys.SetupVoid("preventKeys", _ => true);
+
+		Render<MokaTagInput>(p => p.Add(x => x.Values, Initial));
+
+		Dictionary<string, object?> rule = Assert.Single(
+			Assert.IsType<Dictionary<string, object?>[]>(keys.VerifyInvoke("preventKeys").Arguments[1]));
+		Assert.Equal("input", rule["selector"]);
+		Assert.Equal(["Enter"], Assert.IsType<string[]>(rule["keys"]));
+		Assert.Equal(true, rule["unlessEmpty"]);
 	}
 
 	[Fact]

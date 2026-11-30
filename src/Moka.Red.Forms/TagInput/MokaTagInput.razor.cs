@@ -14,6 +14,19 @@ namespace Moka.Red.Forms.TagInput;
 public partial class MokaTagInput : MokaVisualComponentBase
 {
 	private const string PopupModule = "./_content/Moka.Red.Core/moka-popup.js";
+	private const string KeysModule = "./_content/Moka.Red.Core/moka-keys.js";
+
+	// Enter in a field holding text adds a tag, and left to the browser it would also submit a form around the input.
+	// An empty field's Enter still submits.
+	private static readonly Dictionary<string, object?>[] EnterAddsATag =
+	[
+		new()
+		{
+			["selector"] = "input",
+			["keys"] = new[] { "Enter" },
+			["unlessEmpty"] = true
+		}
+	];
 
 	private readonly string _generatedId = $"moka-taginput-{Guid.NewGuid():N}";
 	private string _inputText = string.Empty;
@@ -148,6 +161,11 @@ public partial class MokaTagInput : MokaVisualComponentBase
 	/// <inheritdoc />
 	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
+		if (firstRender)
+		{
+			await SafeModuleInvokeVoidAsync(KeysModule, "preventKeys", _root, EnterAddsATag);
+		}
+
 		// The suggestions go to the top layer, out of reach of an ancestor's overflow and of later stacking contexts.
 		bool shown = SuggestionsShown;
 		if (_panelShown != shown)

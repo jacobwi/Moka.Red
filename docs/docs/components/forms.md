@@ -28,7 +28,7 @@ A placeholder too long for its field ends in an ellipsis rather than mid-word, a
 | `MokaTimePicker` | `TimeOnly` | Clock popup |
 | `MokaColorPicker` | `string` | Hue/saturation/lightness + hex |
 | `MokaFileUpload` | `IBrowserFile` | Single/multi, drag-drop |
-| `MokaTagInput` | `IList<string>` | Free-text tags with Enter |
+| `MokaTagInput` | `IList<string>` | Free-text tags with Enter. Enter that adds a tag doesn't submit a form around the input; Enter in an empty box still does |
 | `MokaRadioGroup` | `TValue` | Radio button group. `AriaLabel` names it apart from the visible `Label`. `Cards` draws picture cards, and `Browse` lets people look through them before choosing |
 | `MokaAutoComplete<T>` | `T` | Async/sync suggestions |
 | `MokaSearchInput` | `string` | Debounced search field |

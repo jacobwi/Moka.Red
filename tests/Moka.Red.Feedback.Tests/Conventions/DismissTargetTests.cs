@@ -23,7 +23,6 @@ public sealed partial class DismissTargetTests
 		["moka-tab-close"] = "inside a tab, whose own clicks a bigger hit area would take",
 		["moka-dock-tab__close"] = "inside a tab, whose own clicks a bigger hit area would take",
 		["moka-chip__close"] = "inside a chip, whose own clicks a bigger hit area would take",
-		["moka-taginput-tag-dismiss"] = "inside a tag in a tag input, sized like a chip's",
 		["moka-attr-dismiss"] = "inside an attribute, whose own clicks a bigger hit area would take"
 	};
 

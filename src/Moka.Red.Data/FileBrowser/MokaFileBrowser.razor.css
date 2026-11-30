@@ -1481,3 +1481,17 @@ button.moka-file-browser__heading:focus-visible {
 		display: none;
 	}
 }
+
+/* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
+
+/* A crumb and a column heading are at least --moka-target-min tall to a finger. The new design's breadcrumb row and
+   column head already have the room, so nothing moves. */
+.moka-gate .moka-file-browser__crumb {
+	display: inline-flex;
+	align-items: center;
+	min-height: var(--moka-target-min);
+}
+
+.moka-gate .moka-file-browser__heading {
+	min-height: var(--moka-target-min);
+}

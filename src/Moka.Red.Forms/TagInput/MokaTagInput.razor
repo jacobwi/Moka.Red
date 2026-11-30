@@ -23,7 +23,7 @@
 						string removeName = $"Remove {tag}";
 						<MokaTooltip Text="@removeName" Position="MokaTooltipPosition.Bottom">
 							<button type="button"
-							        class="moka-taginput-tag-dismiss"
+							        class="moka-taginput-tag-dismiss moka-hit-target"
 							        @onclick="() => RemoveTag(index)"
 							        tabindex="-1"
 							        aria-label="@removeName">
