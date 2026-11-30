@@ -1,18 +1,23 @@
 @namespace Moka.Red.Feedback.Drawer
 @inherits MokaComponentBase
 
+@if (_paneQuery is not null)
+{
+	<MokaMediaQuery Query="@_paneQuery" @bind-Matches="_wide"/>
+}
 @if (_open)
 {
-	@if (Overlay)
+	@if (IsModal)
 	{
 		<div class="moka-drawer-backdrop" @onclick="HandleBackdropClick"></div>
 	}
 
-	@* Only a drawer with Overlay is modal: without it the page behind stays usable. Keys stop here,
-	   so the Escape that closes the drawer does not also reach a dialog or drawer around it. *@
+	@* Only a drawer with Overlay is modal: without it the page behind stays usable. From PaneFrom up it's a pane where
+	   its markup sits, never modal. Keys stop here, so the Escape that closes the drawer does not also reach a dialog
+	   or drawer around it. *@
 	<div class="@CssClass" style="@CssStyle" id="@Id"
-	     role="dialog"
-	     aria-modal="@(Overlay ? "true" : null)"
+	     role="@(ShowsPane ? "region" : "dialog")"
+	     aria-modal="@(IsModal ? "true" : null)"
 	     aria-labelledby="@TitleId"
 	     aria-label="@(Title is null ? AriaLabel : null)"
 	     @onkeydown="HandleKeyDown"

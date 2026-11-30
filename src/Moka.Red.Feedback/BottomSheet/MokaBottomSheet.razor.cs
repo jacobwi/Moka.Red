@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Media;
 using Moka.Red.Core.Utilities;
 using Moka.Red.Feedback.Internal;
 
@@ -12,7 +13,7 @@ namespace Moka.Red.Feedback.BottomSheet;
 ///     Common on mobile, useful for actions and forms.
 ///     Supports backdrop close, escape close, dragging the handle down to close, and body scroll lock.
 ///     It is modal: focus moves into the sheet when it opens, Tab stays inside, and focus goes back to
-///     where it was when it closes.
+///     where it was when it closes. With <see cref="PaneFrom" /> it is a side pane on a wide window instead.
 /// </summary>
 public partial class MokaBottomSheet : MokaVisualComponentBase
 {
@@ -35,8 +36,12 @@ public partial class MokaBottomSheet : MokaVisualComponentBase
 	// value cannot reopen a sheet the user closed.
 	private bool _open;
 	private bool _openParameter;
+
+	// The media query PaneFrom turns into, and whether it matches: null until the browser has said.
+	private string? _paneQuery;
 	private bool _scrollLocked;
 	private ElementReference _sheetRef;
+	private bool? _wide;
 
 	// The trap goes through the module this sheet already imports for the scroll lock.
 	/// <summary>Creates the bottom sheet.</summary>
@@ -94,6 +99,22 @@ public partial class MokaBottomSheet : MokaVisualComponentBase
 	[Parameter]
 	public bool PreventScroll { get; set; } = true;
 
+	/// <summary>
+	///     The window width from which the sheet is a side pane instead: drawn where its markup sits, beside the content
+	///     around it, with its header and content, and no backdrop, handle, focus trap or scroll lock, so the page stays
+	///     usable. <see cref="Open" /> still decides whether it shows, and Escape inside it still closes it. Below that
+	///     width it is the modal sheet. A CSS length such as <c>"1000px"</c> or <c>"62.5rem"</c>, a bare number read as
+	///     pixels; null, the default, and anything that isn't a length keep it a sheet at every width. Until the browser
+	///     has said how wide the window is, while prerendering and on a static page, it's drawn as the pane. Moving
+	///     between the two draws the content again, so state the content keeps in its own components starts over.
+	/// </summary>
+	[Parameter]
+	public string? PaneFrom { get; set; }
+
+	/// <summary>The pane's width, once <see cref="PaneFrom" /> applies. Any CSS width. Defaults to "22.5rem".</summary>
+	[Parameter]
+	public string PaneWidth { get; set; } = "22.5rem";
+
 	[Inject] private IJSRuntime JsRuntime { get; set; } = default!;
 
 	/// <inheritdoc />
@@ -102,6 +123,19 @@ public partial class MokaBottomSheet : MokaVisualComponentBase
 	private string SheetCss => new CssBuilder(RootClass)
 		.AddClass("moka-bottom-sheet--fullscreen", FullScreen)
 		.AddClass(Class)
+		.Build();
+
+	// Drawn as the pane while the window is wide enough, and while that isn't known yet.
+	private bool ShowsPane => _paneQuery is not null && _wide != false;
+
+	private string PaneCss => new CssBuilder(RootClass)
+		.AddClass("moka-bottom-sheet--pane")
+		.AddClass(Class)
+		.Build();
+
+	private string? PaneStyle => SpacingStyle()
+		.AddStyle("--_sheet-pane-width", PaneWidth)
+		.AddStyle(Style)
 		.Build();
 
 	// The sheet is the box the user sees, so it takes the margin, padding and radius. A full-screen
@@ -120,6 +154,13 @@ public partial class MokaBottomSheet : MokaVisualComponentBase
 	{
 		await base.OnParametersSetAsync();
 
+		string? paneQuery = MokaMediaQueries.TryReadWidth(PaneFrom, out string? width) ? MokaMediaQueries.MinWidth(width) : null;
+		if (!string.Equals(paneQuery, _paneQuery, StringComparison.Ordinal))
+		{
+			_paneQuery = paneQuery;
+			_wide = null;
+		}
+
 		if (Open == _openParameter)
 		{
 			return;
@@ -132,28 +173,17 @@ public partial class MokaBottomSheet : MokaVisualComponentBase
 		}
 
 		_open = Open;
-		if (_open)
-		{
-			await OnOpenedAsync();
-		}
-		else
-		{
-			await OnClosedAsync();
-		}
+		await SyncScrollLockAsync();
 	}
 
 	/// <inheritdoc />
 	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
 		// Every close path (Escape, the backdrop, the handle, the parent) ends in a render without the
-		// sheet, and the trap hands focus back after it.
-		await _focusTrap.SyncAsync(() => _open, _sheetRef);
-
-		if (firstRender && _open)
-		{
-			await OnOpenedAsync();
-		}
-
+		// sheet, and the trap hands focus back after it. A pane is not modal, so it takes neither the trap nor the lock,
+		// and a window that turns wide or narrow while the sheet is open moves both.
+		await _focusTrap.SyncAsync(() => _open && !ShowsPane, _sheetRef);
+		await SyncScrollLockAsync();
 		await SyncDismissDragAsync();
 	}
 
@@ -172,7 +202,7 @@ public partial class MokaBottomSheet : MokaVisualComponentBase
 	// so only a new handle needs setting up.
 	private async Task SyncDismissDragAsync()
 	{
-		string? handle = _open && ShowHandle ? _handleRef.Id : null;
+		string? handle = _open && ShowHandle && !ShowsPane ? _handleRef.Id : null;
 		if (string.Equals(handle, _dragHandleId, StringComparison.Ordinal))
 		{
 			return;
@@ -212,9 +242,11 @@ public partial class MokaBottomSheet : MokaVisualComponentBase
 
 	// lockBodyScroll is reference counted on the JS side, so every lock this component
 	// takes must be released exactly once - hence the _scrollLocked guard on both sides.
-	private async Task OnOpenedAsync()
+	private Task SyncScrollLockAsync() => _open && PreventScroll && !ShowsPane ? LockScrollAsync() : UnlockScrollAsync();
+
+	private async Task LockScrollAsync()
 	{
-		if (!PreventScroll || _scrollLocked)
+		if (_scrollLocked)
 		{
 			return;
 		}
@@ -232,7 +264,7 @@ public partial class MokaBottomSheet : MokaVisualComponentBase
 		}
 	}
 
-	private async Task OnClosedAsync()
+	private async Task UnlockScrollAsync()
 	{
 		if (!_scrollLocked)
 		{
@@ -268,7 +300,7 @@ public partial class MokaBottomSheet : MokaVisualComponentBase
 		}
 
 		_open = false;
-		await OnClosedAsync();
+		await UnlockScrollAsync();
 
 		if (OpenChanged.HasDelegate)
 		{
@@ -324,7 +356,7 @@ public partial class MokaBottomSheet : MokaVisualComponentBase
 		}
 
 		await _focusTrap.ReleaseAsync();
-		await OnClosedAsync();
+		await UnlockScrollAsync();
 
 		await _jsModule.SafeDisposeAsync();
 		_jsModule = null;

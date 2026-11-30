@@ -66,6 +66,32 @@
 }
 
 /* ============================================================
+   Pane: from PaneFrom up the drawer sits where its markup is, in the page's flow, with a line on the side the content
+   is on. Left and right panes take the row's height; top and bottom ones take its width.
+   ============================================================ */
+
+.moka-drawer.moka-drawer--pane {
+	position: relative;
+	inset: auto;
+	z-index: auto;
+	flex: none;
+	align-self: stretch;
+	max-width: 100%;
+	max-height: none;
+	min-height: 0;
+	box-shadow: none;
+	animation: none;
+}
+
+.moka-drawer--pane.moka-drawer--left { border-right: var(--moka-border-width) solid var(--moka-color-outline-variant); }
+
+.moka-drawer--pane.moka-drawer--right { border-left: var(--moka-border-width) solid var(--moka-color-outline-variant); }
+
+.moka-drawer--pane.moka-drawer--top { border-bottom: var(--moka-border-width) solid var(--moka-color-outline-variant); }
+
+.moka-drawer--pane.moka-drawer--bottom { border-top: var(--moka-border-width) solid var(--moka-color-outline-variant); }
+
+/* ============================================================
    Header
    ============================================================ */
 

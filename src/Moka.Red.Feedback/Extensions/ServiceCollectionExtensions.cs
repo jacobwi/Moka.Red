@@ -17,8 +17,9 @@ public static class ServiceCollectionExtensions
 {
 	/// <summary>
 	///     Registers the Moka.Red Feedback services as scoped services: toasts, dialogs, notifications, the command
-	///     palette and banners, the announcer they speak through, and the browser's storage for dismissed banners unless
-	///     the app registered its own <see cref="IMokaBannerStorage" />.
+	///     palette and banners, the announcer they speak through, the browser's storage for dismissed banners unless
+	///     the app registered its own <see cref="IMokaBannerStorage" />, and the media queries a drawer or bottom sheet
+	///     with <c>PaneFrom</c> watches.
 	/// </summary>
 	/// <param name="services">The service collection.</param>
 	/// <returns>The service collection for chaining.</returns>
@@ -26,6 +27,7 @@ public static class ServiceCollectionExtensions
 	{
 		services.AddOptions();
 		services.AddMokaAnnouncer();
+		services.AddMokaMediaQueries();
 		services.AddScoped<IMokaToastService, MokaToastService>();
 		services.AddScoped<IMokaDialogService, MokaDialogService>();
 		services.AddScoped<IMokaNotificationService, MokaNotificationService>();

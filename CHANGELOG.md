@@ -23,6 +23,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or `Fill` sizes them, a labelled grid scrolls rather than turning on its side, and the table view lists the labels.
   `MokaHeatmapCellContext` carries the cell's row, column, value, written value and label. Without labels the markup is
   unchanged. `MokaChartText.Label` names the table's new column.
+- `IMokaMediaQueryService` and `MokaMediaQuery` (`Moka.Red.Core.Media`): whether a CSS media query matches the browser,
+  and when that flips. The browser keeps one listener per query however many components watch it, and .NET hears only
+  flips. The answer is null until the browser has said, so while prerendering and on a static page. `MokaMediaQueries`
+  writes common queries (`MinWidth`, `MaxWidth`, reduced motion, dark scheme, coarse pointer, hover). `AddMokaRedCore()`,
+  `AddMokaRed()` and `AddMokaFeedback()` register the service through `AddMokaMediaQueries()`, and an app's own
+  registration wins.
+- `MokaBottomSheet.PaneFrom` and `PaneWidth`, and `MokaDrawer.PaneFrom`: from that window width up the sheet or drawer
+  is a side pane where its markup sits, with its header or title and content, and no backdrop, focus trap or scroll
+  lock. `Open` still decides whether it shows. Below that width it's the modal sheet or drawer, and without `PaneFrom`
+  nothing changes. A window that crosses the width while it's open moves the trap and the lock with it.
 
 ## [0.12.11] - 2026-11-30
 

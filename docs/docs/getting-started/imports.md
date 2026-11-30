@@ -27,6 +27,7 @@ If you reference the **Moka.Red** meta-package, copy this block into your `_Impo
 @using Moka.Red.Core.Icons
 @using Moka.Red.Core.Interactions
 @using Moka.Red.Core.Layout
+@using Moka.Red.Core.Media
 @using Moka.Red.Core.PageTitle
 @using Moka.Red.Core.Theming
 @using Moka.Red.Core.Hotkeys

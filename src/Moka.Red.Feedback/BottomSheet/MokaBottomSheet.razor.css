@@ -72,6 +72,20 @@
 	font-size: var(--moka-font-size-sm);
 }
 
+/* The pane: the sheet drawn where its markup sits, from PaneFrom up. It takes its width and the row's height, its
+   body scrolls, and nothing floats or slides. */
+.moka-bottom-sheet--pane {
+	flex: none;
+	align-self: stretch;
+	width: var(--_sheet-pane-width);
+	max-width: 100%;
+	min-height: 0;
+	border: var(--moka-border-width) solid var(--moka-color-outline-variant);
+	border-radius: var(--moka-radius-lg);
+	box-shadow: none;
+	animation: none;
+}
+
 @keyframes moka-bottom-sheet-backdrop-in {
 	from { opacity: 0; }
 	to { opacity: 1; }
@@ -91,6 +105,12 @@
 }
 
 .moka-gate .moka-bottom-sheet--fullscreen { border-radius: 0; }
+
+.moka-gate .moka-bottom-sheet--pane {
+	border: var(--moka-border-width) solid var(--moka-color-outline);
+	border-radius: var(--moka-radius-card);
+	box-shadow: var(--moka-shadow-1);
+}
 
 .moka-gate .moka-bottom-sheet-handle { background: var(--moka-color-outline-strong); }
 

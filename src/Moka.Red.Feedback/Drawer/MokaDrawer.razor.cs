@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Media;
 using Moka.Red.Core.Utilities;
 using Moka.Red.Feedback.Internal;
 
@@ -10,6 +11,7 @@ namespace Moka.Red.Feedback.Drawer;
 ///     A slide-in overlay panel from any screen edge.
 ///     Use for temporary content such as filters, settings, or navigation.
 ///     Unlike <c>MokaSidebar</c>, the drawer floats above page content with an optional backdrop.
+///     With <see cref="PaneFrom" /> it is a side pane on a wide window instead.
 /// </summary>
 public partial class MokaDrawer : MokaComponentBase
 {
@@ -19,7 +21,11 @@ public partial class MokaDrawer : MokaComponentBase
 	private ElementReference _drawerRef;
 	private bool? _lastOpen;
 	private bool _open;
+
+	// The media query PaneFrom turns into, and whether it matches: null until the browser has said.
+	private string? _paneQuery;
 	private bool _scrollLocked;
+	private bool? _wide;
 
 	/// <summary>Creates the drawer.</summary>
 	public MokaDrawer() => _focusTrap = new MokaOverlayFocusTrap(
@@ -90,16 +96,35 @@ public partial class MokaDrawer : MokaComponentBase
 	[Parameter]
 	public bool Overlay { get; set; } = true;
 
+	/// <summary>
+	///     The window width from which the drawer is a side pane instead: drawn where its markup sits, beside the content
+	///     around it, with its title, close button and content, and no backdrop, focus trap or scroll lock, so the page
+	///     stays usable. <see cref="Open" /> still decides whether it shows; <see cref="Width" /> or
+	///     <see cref="Height" /> still size it, and <see cref="Position" /> says which side of it the content is on. Below
+	///     that width it is the drawer it always is. A CSS length such as <c>"1000px"</c> or <c>"62.5rem"</c>, a bare
+	///     number read as pixels; null, the default, and anything that isn't a length keep it a drawer at every width.
+	///     Until the browser has said how wide the window is, while prerendering and on a static page, it's drawn as the
+	///     pane.
+	/// </summary>
+	[Parameter]
+	public string? PaneFrom { get; set; }
+
 	/// <inheritdoc />
 	protected override string RootClass => "moka-drawer";
 
 	private bool IsHorizontal => Position is MokaDrawerPosition.Left or MokaDrawerPosition.Right;
+
+	// Drawn as the pane while the window is wide enough, and while that isn't known yet.
+	private bool ShowsPane => _paneQuery is not null && _wide != false;
+
+	private bool IsModal => Overlay && !ShowsPane;
 
 	private string? TitleId => Title is not null ? _titleId : null;
 
 	/// <inheritdoc />
 	protected override string CssClass => new CssBuilder(RootClass)
 		.AddClass($"moka-drawer--{PositionToKebab(Position)}")
+		.AddClass("moka-drawer--pane", ShowsPane)
 		.AddClass(Class)
 		.Build();
 
@@ -118,6 +143,13 @@ public partial class MokaDrawer : MokaComponentBase
 	{
 		base.OnParametersSet();
 
+		string? paneQuery = MokaMediaQueries.TryReadWidth(PaneFrom, out string? width) ? MokaMediaQueries.MinWidth(width) : null;
+		if (!string.Equals(paneQuery, _paneQuery, StringComparison.Ordinal))
+		{
+			_paneQuery = paneQuery;
+			_wide = null;
+		}
+
 		// Open only seeds the state when the parent passes a new value. Copying it on every parent
 		// render reopened an unbound drawer the user had just closed.
 		if (_lastOpen != Open)
@@ -132,9 +164,9 @@ public partial class MokaDrawer : MokaComponentBase
 	{
 		await base.OnAfterRenderAsync(firstRender);
 
-		// Only a drawer with Overlay is modal and takes focus. Without it the page stays usable,
-		// so focus is left where it is.
-		await _focusTrap.SyncAsync(() => _open && Overlay, _drawerRef);
+		// Only a drawer with Overlay is modal and takes focus, and never as a pane. Without it the page stays usable,
+		// so focus is left where it is. A window that turns wide or narrow while it's open moves the trap and the lock.
+		await _focusTrap.SyncAsync(() => _open && IsModal, _drawerRef);
 		await SyncScrollLockAsync();
 	}
 
@@ -144,7 +176,7 @@ public partial class MokaDrawer : MokaComponentBase
 	// is still out cannot send a second lock. Every close renders or disposes, and both end here.
 	private async Task SyncScrollLockAsync()
 	{
-		bool wanted = _open && Overlay && !_disposed;
+		bool wanted = _open && IsModal && !_disposed;
 		if (wanted == _scrollLocked)
 		{
 			return;

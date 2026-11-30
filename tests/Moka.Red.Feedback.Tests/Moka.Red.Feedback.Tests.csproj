@@ -42,6 +42,7 @@
 	<!-- A clock that moves only when a test moves it, for the components that wait. -->
 	<ItemGroup>
 		<Compile Include="..\Shared\FakeClock.cs" Link="Shared\FakeClock.cs" />
+		<Compile Include="..\Shared\FakeMediaQueries.cs" Link="Shared\FakeMediaQueries.cs" />
 	</ItemGroup>
 
 	<!-- Scoped stylesheets whose rules the tests read as text, since bUnit applies no CSS. -->

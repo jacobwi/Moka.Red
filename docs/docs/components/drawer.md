@@ -24,6 +24,7 @@ order: 31
 | `CloseOnBackdropClick` | `bool` | `true` | Closes the drawer when the backdrop overlay is clicked |
 | `CloseOnEscape` | `bool` | `true` | Closes the drawer when the Escape key is pressed |
 | `Overlay` | `bool` | `true` | Shows a semi-transparent backdrop behind the drawer and makes it modal: it takes focus, holds Tab and stops the page behind it from scrolling |
+| `PaneFrom` | `string?` | -- | The window width from which the drawer is a side pane where its markup sits, not modal. See [Side pane on a wide window](#side-pane-on-a-wide-window) |
 | `ChildContent` | `RenderFragment?` | -- | Content rendered inside the drawer body |
 | `Class` | `string?` | -- | Additional CSS classes |
 | `Style` | `string?` | -- | Additional inline styles |
@@ -113,6 +114,34 @@ Set `Overlay="false"` to allow interaction with the main content while the drawe
     bool progOpen;
 }
 ```
+
+## Side pane on a wide window
+
+With `PaneFrom` the drawer is a side pane from that window width up: drawn where its markup sits, in the page's flow,
+with its title, close button and content, and with no backdrop, focus trap or scroll lock, so the page beside it stays
+usable. It's a `region` named by its title, not a `dialog`. `Width` (or `Height` at the top or bottom) still sizes it,
+and `Position` says which side of it the content is on, which takes a line. Below that width it is the drawer, modal
+when `Overlay` is on.
+
+```blazor-preview
+@code {
+    bool _open = true;
+}
+
+<div style="display: flex; min-height: 14rem; border: 1px solid var(--moka-color-outline-variant);">
+    <div style="flex: 1; padding: var(--moka-spacing-md);">
+        <MokaButton OnClick="() => _open = !_open">@(_open ? "Hide" : "Show") details</MokaButton>
+    </div>
+    <MokaDrawer @bind-Open="_open" Position="MokaDrawerPosition.Right" PaneFrom="1000px" Width="18rem" Title="Details">
+        <MokaText>Beside the page from 1000 px up, and a drawer below that.</MokaText>
+    </MokaDrawer>
+</div>
+```
+
+`PaneFrom` takes a CSS length, a bare number read as pixels; anything else keeps the drawer as it is, as null does.
+The switch waits for the browser through a [media query](/layout/media-query), so the pane is drawn while
+prerendering and on a static page. A window that turns narrow while it's open turns it into the drawer, with the trap
+and the lock, and back again.
 
 ## Keyboard and Focus
 

@@ -1,7 +1,29 @@
 @namespace Moka.Red.Feedback.BottomSheet
 @inherits MokaVisualComponentBase
 
-@if (_open)
+@if (_paneQuery is not null)
+{
+	<MokaMediaQuery Query="@_paneQuery" @bind-Matches="_wide"/>
+}
+@if (_open && ShowsPane)
+{
+	@* From PaneFrom up the sheet is a pane where its markup sits: no backdrop, no trap, no lock, so the page around it
+	   stays usable. Its header names it, or an aria-label among the other attributes. *@
+	<section class="@PaneCss" style="@PaneStyle" id="@Id" aria-labelledby="@(Header is not null ? _headerId : null)"
+	         @onkeydown="HandleKeyDown" @attributes="AdditionalAttributes">
+		@if (Header is not null)
+		{
+			<div class="moka-bottom-sheet-header" id="@_headerId">
+				@Header
+			</div>
+		}
+
+		<div class="moka-bottom-sheet-body">
+			@ChildContent
+		</div>
+	</section>
+}
+else if (_open)
 {
 	<div class="moka-bottom-sheet-wrapper" @onkeydown="HandleKeyDown">
 		@* Inside the wrapper, which covers the page and took every click the backdrop used to wait

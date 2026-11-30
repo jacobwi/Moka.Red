@@ -392,6 +392,8 @@ nav:
         path: /layout/dock-layout-state
       - label: Split Pane
         path: /layout/split-pane
+      - label: Media Query
+        path: /layout/media-query
       - label: Accordion
         path: /layout/accordion
       - label: "Panel & Paper"
@@ -523,6 +525,7 @@ plugins:
         - Moka.Red.Feedback.CookieConsent
         - Moka.Red.Feedback.Onboarding
         - Moka.Red.Core.PageTitle
+        - Moka.Red.Core.Media
         - Moka.Red.Primitives.ChainCheck
         - Moka.Red.Layout.PageHeader
         - Moka.Red.Forms.NativeSelect

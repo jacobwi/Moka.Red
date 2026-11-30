@@ -33,7 +33,20 @@
 	</MokaDrawer>
 </DemoSection>
 
+<DemoSection Id="side-pane-on-a-wide-window" Title="Side pane on a wide window" Description="PaneFrom makes the drawer a pane beside the page from that window width up, with its title and close button and no backdrop, and the drawer below it.">
+	<div style="display: flex; min-height: 14rem; border: 1px solid var(--moka-color-outline-variant); border-radius: var(--moka-radius-md);">
+		<div style="flex: 1; min-width: 0; padding: var(--moka-spacing-md);">
+			<MokaButton OnClick="@(() => _paneDrawerOpen = !_paneDrawerOpen)" Variant="MokaVariant.Outlined">@(_paneDrawerOpen ? "Hide" : "Show") details</MokaButton>
+		</div>
+		<MokaDrawer @bind-Open="_paneDrawerOpen" Position="MokaDrawerPosition.Right" PaneFrom="1000px" Width="18rem" Title="Details">
+			<p>Beside the page from 1000 px up, and a drawer with a backdrop below that.</p>
+		</MokaDrawer>
+	</div>
+</DemoSection>
+
 @code {
+	private bool _paneDrawerOpen = true;
+
 	private bool _leftDrawerOpen;
 
 	private bool _rightDrawerOpen;

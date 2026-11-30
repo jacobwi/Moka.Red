@@ -1,0 +1,39 @@
+<DemoSection Id="the-window-width" Title="The window width" Description="MokaMediaQuery draws its content with whether the query matches, null until the browser has said. Resize the window across 1000 px to see it flip.">
+	<MokaMediaQuery Query="@MokaMediaQueries.MinWidth("1000px")">
+		@if (context is null)
+		{
+			<MokaCaption>Asking the browser...</MokaCaption>
+		}
+		else
+		{
+			<MokaText>This window is @(context.Value ? "at least" : "under") 1000 px wide.</MokaText>
+		}
+	</MokaMediaQuery>
+</DemoSection>
+
+<DemoSection Id="bound-to-a-field" Title="Bound to a field" Description="Binding Matches follows the answer in a field. A page of these on one query keeps one listener in the browser.">
+	<MokaMediaQuery Query="@MokaMediaQueries.ReducedMotion" @bind-Matches="_reducedMotion"/>
+	<MokaMediaQuery Query="@MokaMediaQueries.CoarsePointer" @bind-Matches="_coarsePointer"/>
+	<MokaMediaQuery Query="@MokaMediaQueries.DarkScheme" @bind-Matches="_darkScheme"/>
+	<MokaDataList Items="Answers"/>
+</DemoSection>
+
+@code {
+	private bool? _reducedMotion;
+	private bool? _coarsePointer;
+	private bool? _darkScheme;
+
+	private IReadOnlyList<MokaDataListItem> Answers =>
+	[
+		new("Less motion asked for", Say(_reducedMotion)),
+		new("Touch is the main pointer", Say(_coarsePointer)),
+		new("The system is dark", Say(_darkScheme))
+	];
+
+	private static string Say(bool? answer) => answer switch
+	{
+		true => "Yes",
+		false => "No",
+		null => "Not known yet"
+	};
+}

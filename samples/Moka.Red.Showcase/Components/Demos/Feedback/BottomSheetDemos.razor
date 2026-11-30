@@ -30,8 +30,39 @@
 	</MokaBottomSheet>
 </DemoSection>
 
+<DemoSection Id="side-pane-on-a-wide-window" Title="Side pane on a wide window" Description="PaneFrom makes the sheet a pane beside the list from that window width up, not modal, and the sheet below it. Make the window narrower than 1000 px with a pane open to see it turn into the sheet.">
+	<div style="display: flex; gap: var(--moka-spacing-md); min-height: 14rem;">
+		<MokaList Style="flex: 1; min-width: 0;" Hoverable>
+			@foreach (string app in PaneApps)
+			{
+				<MokaListItem Text="@app" OnClick="@(() => OpenPane(app))"/>
+			}
+		</MokaList>
+		<MokaBottomSheet @bind-Open="_paneOpen" PaneFrom="1000px" PaneWidth="18rem">
+			<Header>
+				<span>@_paneApp</span>
+			</Header>
+			<ChildContent>
+				<p>Details for @_paneApp. From 1000 px up this sits beside the list and the list stays usable; below that it slides up as a sheet.</p>
+			</ChildContent>
+		</MokaBottomSheet>
+	</div>
+</DemoSection>
+
 @code {
+	private static readonly string[] PaneApps = ["home-assistant", "photos", "backup", "media-server"];
+
 	private bool _showBottomSheet;
 
 	private bool _showFullBottomSheet;
+
+	private bool _paneOpen;
+
+	private string _paneApp = "";
+
+	private void OpenPane(string app)
+	{
+		_paneApp = app;
+		_paneOpen = true;
+	}
 }

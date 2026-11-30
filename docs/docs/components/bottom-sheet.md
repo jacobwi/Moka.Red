@@ -22,6 +22,8 @@ order: 101
 | `CloseOnBackdrop` | `bool` | `true` | A click on the backdrop closes the sheet |
 | `CloseOnEscape` | `bool` | `true` | Escape closes the sheet |
 | `PreventScroll` | `bool` | `true` | Locks page scrolling while the sheet is open |
+| `PaneFrom` | `string?` | -- | The window width from which the sheet is a side pane where its markup sits, not modal. See [Side pane on a wide window](#side-pane-on-a-wide-window) |
+| `PaneWidth` | `string` | `"22.5rem"` | The pane's width, once `PaneFrom` applies |
 | `Margin` / `MarginValue` | `MokaSpacingScale?` / `string?` | -- | Space around the sheet panel, so it floats clear of the screen edges. See [Spacing](#spacing) |
 | `Padding` / `PaddingValue` | `MokaSpacingScale?` / `string?` | -- | Padding inside the panel, around the handle, header and body |
 | `Rounded` / `RoundedValue` | `MokaRounding?` / `string?` | -- | Radius of all four corners of the panel. Replaces the rounded top corners |
@@ -125,6 +127,51 @@ With `CloseOnBackdrop` and `CloseOnEscape` off, the sheet stays open until your 
     </ChildContent>
 </MokaBottomSheet>
 ```
+
+## Side pane on a wide window
+
+A details view often belongs beside a list on a wide window and over it on a phone. With `PaneFrom`, from that window
+width up the sheet is a pane: drawn where its markup sits, in the page's flow, with its header and content, and with no
+backdrop, handle, focus trap or scroll lock, so the list beside it stays usable. `Open` still decides whether it shows,
+and Escape inside it still closes it. Below that width it is the modal sheet. Put it next to the list in a row:
+
+```blazor-preview
+@code {
+    bool _open;
+    string _picked = "";
+
+    void Pick(string name)
+    {
+        _picked = name;
+        _open = true;
+    }
+}
+
+<div style="display: flex; gap: var(--moka-spacing-md); min-height: 14rem;">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: var(--moka-spacing-xs);">
+        @foreach (string name in new[] { "home-assistant", "photos", "backup" })
+        {
+            <MokaButton Variant="MokaVariant.Text" OnClick="() => Pick(name)">@name</MokaButton>
+        }
+    </div>
+    <MokaBottomSheet @bind-Open="_open" PaneFrom="1000px" PaneWidth="18rem">
+        <Header>@_picked</Header>
+        <ChildContent>
+            <MokaText>Shown beside the list from 1000 px up, and as a sheet below that.</MokaText>
+        </ChildContent>
+    </MokaBottomSheet>
+</div>
+```
+
+- `PaneFrom` is a CSS length such as `"1000px"` or `"62.5rem"`; a bare number is pixels. Anything else, a percentage
+  included, keeps it a sheet at every width, as null does.
+- The pane takes `PaneWidth` and the height of the row it sits in, and its body scrolls. `Class`, `Style`, `Id` and
+  extra attributes go on the pane as they go on the sheet; `Header` names it, or pass an `aria-label`.
+- The width is read through a [media query](/layout/media-query), so the switch waits for the browser: while
+  prerendering and on a static page the pane is drawn. A window that turns narrow while the pane is open turns it into
+  the sheet, with the trap and the lock, and back again.
+- The pane and the sheet are drawn apart, so moving between them draws the content again, and state the content keeps
+  in its own components starts over.
 
 ## Spacing
 

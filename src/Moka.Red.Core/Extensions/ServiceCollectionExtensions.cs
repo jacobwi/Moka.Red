@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Moka.Red.Core.Announcer;
 using Moka.Red.Core.Files;
 using Moka.Red.Core.Hotkeys;
+using Moka.Red.Core.Media;
 using Moka.Red.Core.PageTitle;
 using Moka.Red.Core.Theming;
 
@@ -16,8 +17,8 @@ namespace Moka.Red.Core.Extensions;
 public static class ServiceCollectionExtensions
 {
 	/// <summary>
-	///     Registers the Moka.Red Core cascading theme value.
-	///     Prefer <c>AddMokaRed()</c> from the <c>Moka.Red.Extensions</c> namespace
+	///     Registers the Moka.Red Core cascading theme value, and <see cref="IMokaMediaQueryService" /> through
+	///     <see cref="AddMokaMediaQueries" />. Prefer <c>AddMokaRed()</c> from the <c>Moka.Red.Extensions</c> namespace
 	///     when using the meta-package, which registers all services.
 	/// </summary>
 	public static IServiceCollection AddMokaRedCore(
@@ -27,6 +28,20 @@ public static class ServiceCollectionExtensions
 		MokaTheme registered = theme ?? MokaTheme.Default;
 		services.AddCascadingValue(_ => registered);
 		services.AddCascadingValue(_ => new MokaThemeSource(registered));
+		services.AddMokaMediaQueries();
+		return services;
+	}
+
+	/// <summary>
+	///     Registers <see cref="IMokaMediaQueryService" />, scoped, unless one is registered already: whether a media
+	///     query matches the browser, and when that flips. <c>AddMokaRedCore()</c>, <c>AddMokaRed()</c> and
+	///     <c>AddMokaFeedback()</c> call this. A <see cref="MokaMediaQuery" /> in an app without it uses a service of its own.
+	/// </summary>
+	/// <param name="services">The service collection.</param>
+	/// <returns>The same collection, for chaining.</returns>
+	public static IServiceCollection AddMokaMediaQueries(this IServiceCollection services)
+	{
+		services.TryAddScoped<IMokaMediaQueryService, MokaMediaQueryService>();
 		return services;
 	}
 
