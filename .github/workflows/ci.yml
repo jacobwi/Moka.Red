@@ -37,11 +37,13 @@ jobs:
       - name: Test
         run: dotnet test Moka.Red.slnx --no-build --configuration Release --report-trx --report-trx-filename test-results.trx
 
-      # Checked here so a release is never tagged with packages that lost their XML docs, which IntelliSense reads.
-      - name: Pack and check the XML docs
+      # Checked here so a release is never tagged with packages that lost their XML docs, which IntelliSense reads, or
+      # that hand consumers files as content of their own.
+      - name: Pack and check the packages
         run: |
           dotnet pack Moka.Red.slnx --no-build --configuration Release --output ./nupkgs
-          bash scripts/check-package-docs.sh ./nupkgs 12
+          bash scripts/check-package-docs.sh ./nupkgs 13
+          bash scripts/check-package-contents.sh ./nupkgs
 
       - name: Upload test results
         uses: actions/upload-artifact@v5

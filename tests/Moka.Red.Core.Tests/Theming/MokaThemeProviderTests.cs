@@ -61,12 +61,13 @@ public class MokaThemeProviderTests : BunitContext
 		Assert.Single(cut.FindAll("link[rel=stylesheet][href='_content/Moka.Red.Core/moka-fonts.css']"));
 	}
 
+	// The static files are a package of their own, so an app that never prints doesn't ship them.
 	[Fact]
-	public void StaticFontFiles_LinkTheStaticStylesheetInstead()
+	public void StaticFontFiles_LinkTheStaticFontsPackagesStylesheetInstead()
 	{
 		IRenderedComponent<MokaThemeProvider> cut = Render<MokaThemeProvider>(p => p.Add(x => x.FontFiles, MokaFontFiles.Static));
 
-		Assert.Single(cut.FindAll("link[rel=stylesheet][href='_content/Moka.Red.Core/moka-fonts-static.css']"));
+		Assert.Single(cut.FindAll("link[rel=stylesheet][href='_content/Moka.Red.StaticFonts/moka-fonts-static.css']"));
 		Assert.Empty(cut.FindAll("link[href='_content/Moka.Red.Core/moka-fonts.css']"));
 		Assert.Single(cut.FindAll("link[href='_content/Moka.Red.Core/moka-flags.css']"));
 	}

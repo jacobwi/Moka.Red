@@ -53,6 +53,7 @@ A package brings the packages it builds on, and their CSS with them:
 | `Moka.Red.Data` | every package but ThemeGen and Diagnostics |
 | `Moka.Red.ThemeGen` | every package but Diagnostics |
 | `Moka.Red.Diagnostics` | Core, Icons, Primitives |
+| `Moka.Red.StaticFonts` | nothing |
 
 So an app with a table or a chart gains little from individual packages. An app of forms, cards and dialogs loads about two thirds of the CSS, and one of cards and dialogs less than half. Then register the services your components need (see [Service Registration](#service-registration) below).
 
@@ -89,6 +90,9 @@ dotnet add package Moka.Red.ThemeGen
 
 # Development-time diagnostics overlay
 dotnet add package Moka.Red.Diagnostics
+
+# The fonts as a file per weight, for an app that prints or saves PDFs (FontFiles="MokaFontFiles.Static")
+dotnet add package Moka.Red.StaticFonts
 ```
 
 ## Service Registration

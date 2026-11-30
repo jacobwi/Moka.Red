@@ -64,6 +64,7 @@ jobs:
             "src/Moka.Red.ContextMenu/Moka.Red.ContextMenu.csproj"
             "src/Moka.Red.Diagnostics/Moka.Red.Diagnostics.csproj"
             "src/Moka.Red.ThemeGen/Moka.Red.ThemeGen.csproj"
+            "src/Moka.Red.StaticFonts/Moka.Red.StaticFonts.csproj"
             "src/Moka.Red/Moka.Red.csproj"
           )
           for proj in "${PROJECTS[@]}"; do
@@ -72,8 +73,10 @@ jobs:
               -o ./nupkgs
           done
 
-      - name: Check the XML docs
-        run: bash scripts/check-package-docs.sh ./nupkgs 12
+      - name: Check the XML docs and package contents
+        run: |
+          bash scripts/check-package-docs.sh ./nupkgs 13
+          bash scripts/check-package-contents.sh ./nupkgs
 
       # Trusted publishing: nuget.org trusts this repository and this workflow file, so no key is stored and
       # nothing expires. Renaming this file means updating the nuget.org policy. The key lasts an hour, so the

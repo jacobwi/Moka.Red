@@ -24,6 +24,7 @@
 		<!-- The rest of the packages, for the convention tests that scan all of them. -->
 		<ProjectReference Include="..\..\src\Moka.Red\Moka.Red.csproj" />
 		<ProjectReference Include="..\..\src\Moka.Red.Diagnostics\Moka.Red.Diagnostics.csproj" />
+		<ProjectReference Include="..\..\src\Moka.Red.StaticFonts\Moka.Red.StaticFonts.csproj" />
 	</ItemGroup>
 
 	<!-- The spacing parameter checks every component test project shares. -->

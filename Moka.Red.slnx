@@ -18,6 +18,7 @@
 		<Project Path="src/Moka.Red.Feedback/Moka.Red.Feedback.csproj" />
 		<Project Path="src/Moka.Red.Navigation/Moka.Red.Navigation.csproj" />
 		<Project Path="src/Moka.Red.Icons/Moka.Red.Icons.csproj" />
+		<Project Path="src/Moka.Red.StaticFonts/Moka.Red.StaticFonts.csproj" />
 		<Project Path="src/Moka.Red.ContextMenu/Moka.Red.ContextMenu.csproj" />
 		<Project Path="src/Moka.Red.ThemeGen/Moka.Red.ThemeGen.csproj" />
 	</Folder>

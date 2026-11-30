@@ -18,6 +18,7 @@ A lightweight, performance-focused Blazor UI component library with 218 componen
 | `Moka.Red.ContextMenu` | Context menu system |
 | `Moka.Red.ThemeGen` | Visual theme editor and JSON/CSS/C# export |
 | `Moka.Red.Diagnostics` | Dev-time diagnostics overlay (not in the meta-package, opt in explicitly) |
+| `Moka.Red.StaticFonts` | The fonts as a file per weight, for apps that print or save PDFs (not in the meta-package) |
 
 ## Installation
 

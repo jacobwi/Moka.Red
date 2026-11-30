@@ -70,6 +70,14 @@
 		</ItemGroup>
 	</Target>
 
+	<!-- The minified copy is the asset, so the source stylesheet is neither packed nor published, as the SDK does for
+	     scoped CSS sources. Set when the project is read, because a pack with NoBuild set runs none of the targets below:
+	     a Content item left packable goes into the package as contentFiles, which every consuming project then takes as
+	     wwwroot files of its own. -->
+	<ItemGroup Condition="'$(MokaMinifyCss)' == 'true'">
+		<Content Update="wwwroot\**\*.css" Pack="false" CopyToPublishDirectory="Never" />
+	</ItemGroup>
+
 	<Target Name="MokaRemoveStaticCssFromContent"
 	        BeforeTargets="ResolveProjectStaticWebAssets"
 	        DependsOnTargets="_MokaCollectStaticCss"

@@ -5,6 +5,23 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.0] - 2026-11-30
+
+### Changed (breaking)
+- The static font files, Inter, Space Grotesk and JetBrains Mono as a file per weight with `moka-fonts-static.css`, move
+  from `Moka.Red.Core` to a new package, `Moka.Red.StaticFonts`. Every app published those 30 files (about 600 KB)
+  whether it used them or not, since a package's static web assets all go out with the app. An app that sets
+  `FontFiles="MokaFontFiles.Static"` on `MokaThemeProvider` adds the package:
+  `dotnet add package Moka.Red.StaticFonts`. The provider now links
+  `_content/Moka.Red.StaticFonts/moka-fonts-static.css`; without the package that link finds nothing and the text
+  falls back to the system fonts. Apps on the default variable fonts change nothing and publish 600 KB less.
+
+### Fixed
+- Since 0.10.2 `Moka.Red.Core`'s stylesheets (`moka.css`, `moka-fonts.css`, `moka-flags.css`, `moka-boot.css`) were
+  also packed as NuGet content files, so every project referencing the package took them as `wwwroot` files of its
+  own: a Razor class library published a second copy under its own `_content/` folder, and an app served one from its
+  root. Only the static web asset copies ship now. CI checks that no package carries content files.
+
 ## [0.12.16] - 2026-11-30
 
 ### Fixed

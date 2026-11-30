@@ -102,8 +102,9 @@ public partial class MokaThemeProvider : ComponentBase, IAsyncDisposable
 	/// <summary>
 	///     Which files of the fonts the outermost provider links while <see cref="LoadFonts" /> is on.
 	///     <see cref="MokaFontFiles.Variable" />, the default, links <c>moka-fonts.css</c>;
-	///     <see cref="MokaFontFiles.Static" /> links <c>moka-fonts-static.css</c>, a file per weight, for an app that prints
-	///     or saves pages as PDFs, since Chromium prints a variable font as Type 3 glyphs.
+	///     <see cref="MokaFontFiles.Static" /> links <c>moka-fonts-static.css</c> from the <c>Moka.Red.StaticFonts</c>
+	///     package, a file per weight, for an app that prints or saves pages as PDFs, since Chromium prints a variable font as
+	///     Type 3 glyphs. The app references that package for it.
 	/// </summary>
 	[Parameter]
 	public MokaFontFiles FontFiles { get; set; }
@@ -119,7 +120,7 @@ public partial class MokaThemeProvider : ComponentBase, IAsyncDisposable
 	public bool LoadFlagFont { get; set; } = true;
 
 	private string FontStylesheet => FontFiles == MokaFontFiles.Static
-		? "_content/Moka.Red.Core/moka-fonts-static.css"
+		? "_content/Moka.Red.StaticFonts/moka-fonts-static.css"
 		: "_content/Moka.Red.Core/moka-fonts.css";
 
 	// Set when this provider sits inside another one.

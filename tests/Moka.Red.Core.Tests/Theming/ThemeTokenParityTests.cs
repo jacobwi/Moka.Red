@@ -136,8 +136,12 @@ public partial class ThemeTokenParityTests
 	[InlineData("inter")]
 	[InlineData("space-grotesk")]
 	[InlineData("jetbrains-mono")]
-	public void EveryFontFamily_ShipsItsLicense(string family) =>
+	public void EveryFontFamily_ShipsItsLicense(string family)
+	{
 		Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, "Css", "fonts", $"{family}.OFL.txt")));
+		Assert.True(File.Exists(Path.Combine(AppContext.BaseDirectory, "Css", "static-fonts", $"{family}.OFL.txt")),
+			"Moka.Red.StaticFonts ships these fonts too, so it carries their license.");
+	}
 
 	// CC BY 4.0 asks for credit, a link to the license and a word on changes wherever the artwork goes.
 	[Fact]

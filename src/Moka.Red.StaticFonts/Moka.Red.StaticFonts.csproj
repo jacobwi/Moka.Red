@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+	<PropertyGroup>
+		<IsPackable>true</IsPackable>
+		<PackageId>Moka.Red.StaticFonts</PackageId>
+		<Description>Inter, Space Grotesk and JetBrains Mono for Moka.Red as a file per weight, for apps that print or save PDFs. MokaThemeProvider links them when FontFiles is Static.</Description>
+		<PackageTags>$(PackageTags);fonts;pdf</PackageTags>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<SupportedPlatform Include="browser" />
+	</ItemGroup>
+
+</Project>
