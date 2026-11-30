@@ -56,4 +56,15 @@ public class MokaTextFoldTests
 		Assert.False(MokaTextFold.StartsWith("Åland Islands", "isl"));
 		Assert.True(MokaTextFold.Contains("Anything", null));
 	}
+
+	[Theory]
+	[InlineData("Port forwarding", "port", true)]
+	[InlineData("Open port", "PORT", true)]
+	[InlineData("Wi-Fi name", "fi", true)]
+	[InlineData("Café hours", "cafe", true)]
+	[InlineData("Support", "port", false)]
+	[InlineData("More popups", "ups", false)]
+	[InlineData("Anything", "", true)]
+	public void StartsAWord_MatchesTheStartOfAWord_NotTheInside(string text, string query, bool starts) =>
+		Assert.Equal(starts, MokaTextFold.StartsAWord(text, query));
 }

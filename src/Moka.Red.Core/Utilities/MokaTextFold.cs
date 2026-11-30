@@ -75,6 +75,38 @@ public static class MokaTextFold
 	public static bool StartsWith(string? text, string? query) =>
 		Fold(text).StartsWith(Fold(query), StringComparison.Ordinal);
 
+	/// <summary>
+	///     Whether a word of <paramref name="text" /> starts with <paramref name="query" />, both folded: "port" starts
+	///     "Port forwarding" and "Open port" but not "Support". A word starts after anything that isn't a letter or digit.
+	/// </summary>
+	/// <param name="text">The text to look in.</param>
+	/// <param name="query">What was typed.</param>
+	/// <returns>True when the folded query starts a word of the folded text.</returns>
+	public static bool StartsAWord(string? text, string? query) => FoldedStartsAWord(Fold(text), Fold(query));
+
+	/// <summary>
+	///     <see cref="StartsAWord" /> for text and a query already folded with <see cref="Fold" />, so a search over many
+	///     texts folds each of them and the query once.
+	/// </summary>
+	/// <param name="foldedText">The text to look in, folded.</param>
+	/// <param name="foldedQuery">What was typed, folded. Empty starts every text.</param>
+	/// <returns>True when the query starts a word of the text.</returns>
+	public static bool FoldedStartsAWord(string foldedText, string foldedQuery)
+	{
+		ArgumentNullException.ThrowIfNull(foldedText);
+		ArgumentNullException.ThrowIfNull(foldedQuery);
+		for (int at = foldedText.IndexOf(foldedQuery, StringComparison.Ordinal); at >= 0;
+		     at = foldedText.IndexOf(foldedQuery, at + 1, StringComparison.Ordinal))
+		{
+			if (at == 0 || !char.IsLetterOrDigit(foldedText[at - 1]))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	private static void AppendOther(StringBuilder folded, char c)
 	{
 		switch (c)

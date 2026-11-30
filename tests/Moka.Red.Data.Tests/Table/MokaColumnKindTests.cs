@@ -161,6 +161,21 @@ public sealed class MokaColumnKindTests : BunitContext
 		Assert.Equal(3, dots.FindAll("tbody .moka-status-dot").Count);
 	}
 
+	// In the phone list a status cut short to its dot and an ellipsis said nothing, so it keeps its width there.
+	[Fact]
+	public void StatusAndYesNoCells_KeepTheirWidth()
+	{
+		IRenderedComponent<MokaTable<Row>> status = Table(b => Kind<MokaStatusColumn<Row>>(b, "State", c =>
+		{
+			c.Status = static r => r.State;
+			c.Look = MokaStatusLook.Dot;
+		}));
+		IRenderedComponent<MokaTable<Row>> yesNo = Table(b => Kind<MokaYesNoColumn<Row>>(b, "Active", c => c.Value = static r => r.Active));
+
+		Assert.Contains("moka-table-cell--whole", FirstCell(status).ClassList);
+		Assert.Contains("moka-table-cell--whole", FirstCell(yesNo).ClassList);
+	}
+
 	[Fact]
 	public void AProgressColumn_DrawsANamedMeter()
 	{

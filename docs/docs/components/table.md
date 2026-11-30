@@ -1675,6 +1675,30 @@ A table stays a table that scrolls sideways until one of its columns names a `Ph
 </MokaTable>
 ```
 
+The second line is one line. When it runs out of room, text is cut with an ellipsis, while a status (`MokaStatusColumn`), a yes or no (`MokaYesNoColumn`) and a figure (`MokaNumberColumn`, `MokaMoneyColumn`, `MokaBytesColumn`, `MokaProgressColumn`) keep their width, since a value cut short means nothing. Up to 0.12.9 every secondary cell gave way alike, so a status beside a long tag could shrink to its dot and an ellipsis.
+
+```blazor-preview
+<div style="max-width: 360px;">
+    <MokaTable TItem="FreeDisk" Items="_disks" ShowPagination="false" Look="MokaTableLook.List" Label="Free disks">
+        <MokaColumn TItem="FreeDisk" Title="Disk" Field="d => d.Device" Phone="MokaColumnPhone.Primary" />
+        <MokaColumn TItem="FreeDisk" Title="On it" Field="d => d.Contents" Phone="MokaColumnPhone.Secondary" />
+        <MokaStatusColumn TItem="FreeDisk" Title="Health" Status="d => d.Health" Tone="d => d.Tone"
+                          Look="MokaStatusLook.Dot" Phone="MokaColumnPhone.Secondary" />
+        <MokaColumn TItem="FreeDisk" Title="Size" Field="d => d.Size" Phone="MokaColumnPhone.Trailing" />
+    </MokaTable>
+</div>
+
+@code {
+    record FreeDisk(string Device, string Contents, string Health, MokaColor Tone, string Size);
+
+    FreeDisk[] _disks =
+    [
+        new("sdb", "NTFS 'Old backup'", "Healthy", MokaColor.Success, "4 TB"),
+        new("nvme1n1", "ext4 'Media library from the old server'", "Failing", MokaColor.Error, "1 TB")
+    ];
+}
+```
+
 The markup is still a `<table>` with one cell per column, so there is one copy of each cell and a change at 720 px costs no render. Once a column names a slot the elements carry explicit table roles, because a browser stops treating a table drawn as a grid as a table, and the header stays readable to a screen reader. A slot shows on a phone even if the column is hidden above 720 px, so someone who hid the name on a desktop doesn't get empty rows. Sorting, the chooser and the handles aren't offered in the list. The filter row and the toolbar stay. Tab starts on the primary cell, and the arrow keys skip cells a phone hides.
 
 ## Accessibility

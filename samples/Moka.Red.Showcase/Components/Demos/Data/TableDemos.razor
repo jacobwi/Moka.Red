@@ -234,6 +234,19 @@
 	</MokaTable>
 </DemoSection>
 
+<DemoSection Id="phone-status" Title="A status in the phone list" Description="Below 720 px a status, a yes or no and a figure on the second line keep their width, and the text beside them is cut first.">
+	<MokaTable TItem="FreeDisk" Items="FreeDisks" ItemKey="d => d.Device" ShowPagination="false" Label="Free disks">
+		<MokaColumn TItem="FreeDisk" Title="Disk" Field="d => d.Device" Phone="MokaColumnPhone.Primary"/>
+		<MokaColumn TItem="FreeDisk" Title="On it" Field="d => d.Contents" Phone="MokaColumnPhone.Secondary">
+			<CellTemplate Context="disk">
+				<MokaTag Text="@disk.Contents" Size="MokaSize.Sm"/>
+			</CellTemplate>
+		</MokaColumn>
+		<MokaStatusColumn TItem="FreeDisk" Title="Health" Status="d => d.Health" Tone="d => d.Tone" Look="MokaStatusLook.Dot" Phone="MokaColumnPhone.Secondary"/>
+		<MokaColumn TItem="FreeDisk" Title="Size" Field="d => d.Size" Align="MokaTextAlign.Right" Phone="MokaColumnPhone.Trailing"/>
+	</MokaTable>
+</DemoSection>
+
 <DemoSection Id="no-header-row" Title="No header row">
 	<MokaTable Items="_people.Take(4)" ItemKey="p => p.Id" ShowHeader="false" ShowPagination="false" Label="People, no header row">
 		<MokaColumn TItem="Person" Title="Name" Field="p => p.Name"/>
@@ -830,6 +843,15 @@
 
 @code {
 	private record Person(int Id, string Name, string Email, string Role, string Status, DateTime JoinDate, decimal Salary);
+
+	private sealed record FreeDisk(string Device, string Contents, string Health, MokaColor Tone, string Size);
+
+	private static readonly FreeDisk[] FreeDisks =
+	[
+		new("sdb", "NTFS 'Old backup'", "Healthy", MokaColor.Success, "4 TB"),
+		new("sdc", "Empty", "Worn", MokaColor.Warning, "2 TB"),
+		new("nvme1n1", "ext4 'Media library from the old server'", "Failing", MokaColor.Error, "1 TB")
+	];
 
 	private static readonly List<Person> _people = Enumerable.Range(1, 247).Select(i => new Person(
 		i,

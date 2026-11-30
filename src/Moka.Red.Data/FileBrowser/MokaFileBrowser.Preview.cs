@@ -170,8 +170,8 @@ public partial class MokaFileBrowser<TItem>
 			return "";
 		}
 
-		DateTime local = TimeZoneInfo.ConvertTime(when, _clock.LocalTimeZone).DateTime;
-		DateTime now = _clock.GetLocalNow().DateTime;
+		DateTime local = TimeZoneInfo.ConvertTime(when, DateZone).DateTime;
+		DateTime now = DateNow().DateTime;
 		string day = local.ToString("MMM", CultureInfo.InvariantCulture) + " " + local.Day.ToString(CultureInfo.InvariantCulture).PadLeft(2);
 		bool recent = local <= now.AddDays(1) && local > now.AddMonths(-6);
 		return recent

@@ -196,10 +196,26 @@ public class MokaTablePhoneTests : BunitContext
 		Assert.All(DataRows(cut), row => Assert.Contains("moka-table-row--phone", row.ClassList));
 		IReadOnlyDictionary<string, string> grid = ScopedCss.Declarations(Css, Row);
 		Assert.Equal("grid", grid["display"]);
-		Assert.Contains("repeat(var(--_phone-secondary)", grid["grid-template-columns"], StringComparison.Ordinal);
+		Assert.Contains("repeat(var(--_phone-secondary), auto)", grid["grid-template-columns"], StringComparison.Ordinal);
 		Assert.Equal("row dense", grid["grid-auto-flow"]);
 		Assert.Equal("0.6875rem 0.875rem", grid["padding"]);
 		Assert.Equal("block", ScopedCss.Declarations(Css, ".moka-table-container > .moka-table--phone > tbody > tr")["display"]);
+	}
+
+	// A status beside long text was cut to its dot and an ellipsis: every secondary track went down to nothing. The
+	// tracks now go down to their cell's min-width, and a status, a yes or no and a figure hold theirs at their content.
+	[Fact]
+	public void AStatusOrFigure_OnTheSecondLine_KeepsItsWidth_AndTextGivesWay()
+	{
+		IReadOnlyDictionary<string, string> whole = ScopedCss.Declarations(
+			Css, Row + " > .moka-table-cell--phone-secondary:is(.moka-table-cell--whole, .moka-table-cell--figures)");
+		IReadOnlyDictionary<string, string> secondary = ScopedCss.Declarations(Css, Row + " > .moka-table-cell--phone-secondary");
+
+		Assert.Equal("max-content !important", whole["min-width"]);
+		Assert.Equal("visible", whole["overflow"]);
+		Assert.Equal("hidden", secondary["overflow"]);
+		Assert.Equal("ellipsis", secondary["text-overflow"]);
+		Assert.Equal("0 !important", ScopedCss.Declarations(Css, Row + " > td")["min-width"]);
 	}
 
 	[Fact]

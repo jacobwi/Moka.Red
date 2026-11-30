@@ -324,6 +324,32 @@ public class MokaSettingsLayoutTests : BunitContext
 		Assert.Equal(["Time zone", "Lookup servers"], ResultLabels(cut));
 	}
 
+	// "ups" found a style page through "popups", and "port" found a licence page through "support".
+	[Fact]
+	public void AWord_HasToStartAWord_NotSitInsideOne()
+	{
+		IReadOnlyList<MokaSettingsEntry> entries =
+		[
+			new("More style", "popups toasts", "style"),
+			new("Add a licence", "support key", "licence"),
+			new("Port forwarding", "nat", "ports"),
+			new("Café hours", "opening", "cafe")
+		];
+		IRenderedComponent<MokaSettingsLayout> cut = Layout(p => p.Add(x => x.Entries, entries));
+
+		Type(cut, "ups");
+		Assert.Empty(ResultLabels(cut));
+
+		Type(cut, "port");
+		Assert.Equal(["Port forwarding"], ResultLabels(cut));
+
+		Type(cut, "pop");
+		Assert.Equal(["More style"], ResultLabels(cut));
+
+		Type(cut, "CAFE open");
+		Assert.Equal(["Café hours"], ResultLabels(cut));
+	}
+
 	[Fact]
 	public void EveryWord_HasToMatch()
 	{

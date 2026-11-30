@@ -1392,10 +1392,12 @@ th:hover .moka-table-sort-icon,
 
 	/* Two tracks for what leads, one per secondary cell, and what's left. What trails makes its own tracks after that.
 	   Secondary cells aren't given a column: each takes the next free one on the second line, in column order, with no
-	   copy of their content and no element around them. dense lets one come after a trailing cell in the DOM. */
+	   copy of their content and no element around them. dense lets one come after a trailing cell in the DOM. A
+	   secondary track goes down to its cell's min-width, which is 0 for text, so text gives way to a cell that keeps
+	   its width (below). */
 	.moka-table-container > .moka-table--phone > tbody > .moka-table-row--phone {
 		display: grid;
-		grid-template-columns: auto auto [text-start] repeat(var(--_phone-secondary), minmax(0, auto)) minmax(0, 1fr) [text-end];
+		grid-template-columns: auto auto [text-start] repeat(var(--_phone-secondary), auto) minmax(0, 1fr) [text-end];
 		grid-auto-flow: row dense;
 		align-items: center;
 		row-gap: 0.125rem;
@@ -1477,6 +1479,13 @@ th:hover .moka-table-sort-icon,
 		content: "\00b7" / "";
 		margin-inline: 0.375em;
 		color: var(--moka-color-on-surface-tertiary);
+	}
+
+	/* A status, a yes or no and a figure mean nothing cut short, so they keep their width and the text beside them is
+	   cut instead. Their track can't go below the min-width. */
+	.moka-table-container > .moka-table--phone > tbody > .moka-table-row--phone > .moka-table-cell--phone-secondary:is(.moka-table-cell--whole, .moka-table-cell--figures) {
+		min-width: max-content !important;
+		overflow: visible;
 	}
 
 	.moka-table-container > .moka-table--phone > tbody > .moka-table-row--phone > .moka-table-cell--phone-trailing {
@@ -1711,7 +1720,7 @@ th:hover .moka-table-sort-icon,
 
 	.moka-table-container > .moka-table--list > tbody > .moka-table-row--phone {
 		display: grid;
-		grid-template-columns: auto auto [text-start] repeat(var(--_phone-secondary), minmax(0, auto)) minmax(0, 1fr) [text-end];
+		grid-template-columns: auto auto [text-start] repeat(var(--_phone-secondary), auto) minmax(0, 1fr) [text-end];
 		grid-auto-flow: row dense;
 		align-items: center;
 		column-gap: var(--moka-spacing-sm);
@@ -1740,6 +1749,10 @@ th:hover .moka-table-sort-icon,
 	.moka-table-container > .moka-table--list > tbody > .moka-table-row--phone > .moka-table-cell--phone-secondary + .moka-table-cell--phone-secondary::before {
 		content: "\00b7";
 		margin-inline-end: var(--moka-spacing-xs);
+	}
+
+	.moka-table-container > .moka-table--list > tbody > .moka-table-row--phone > .moka-table-cell--phone-secondary:is(.moka-table-cell--whole, .moka-table-cell--figures) {
+		min-width: max-content;
 	}
 
 	.moka-table-container > .moka-table--list > tbody > .moka-table-row--phone > .moka-table-cell--phone-trailing {

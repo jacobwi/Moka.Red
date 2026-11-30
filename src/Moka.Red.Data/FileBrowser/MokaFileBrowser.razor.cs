@@ -327,6 +327,26 @@ public partial class MokaFileBrowser<TItem> : MokaVisualComponentBase
 	public Func<double, string>? ByteFormatter { get; set; }
 
 	/// <summary>
+	///     The zone dates are written in, in the Modified column, on cards, in the preview and in the terminal look, and
+	///     whose days decide the date groups. Null uses a registered <see cref="TimeProvider" />'s
+	///     <see cref="TimeProvider.LocalTimeZone" />, else <see cref="TimeZoneInfo.Local" />, which on Blazor Server is the
+	///     server's.
+	/// </summary>
+	[Parameter]
+	public TimeZoneInfo? TimeZone { get; set; }
+
+	/// <summary>
+	///     The format of a date in the Modified column and on cards, once it's over a month old; newer ones read as a time
+	///     ago. Default "d", the culture's short date.
+	/// </summary>
+	[Parameter]
+	public string DateFormat { get; set; } = "d";
+
+	/// <summary>The format of the date and time in the preview. Default "g", the culture's short date and time.</summary>
+	[Parameter]
+	public string DateTimeFormat { get; set; } = "g";
+
+	/// <summary>
 	///     The text a dragged item carries to other apps and to other parts of the page. Null is the row's text. Rows can
 	///     be dragged with this alone, without a <see cref="Move" />.
 	/// </summary>
@@ -669,6 +689,7 @@ public partial class MokaFileBrowser<TItem> : MokaVisualComponentBase
 	{
 		await base.OnParametersSetAsync();
 		ApplyColumnsParameter();
+		ApplyTimeZoneParameter();
 		ApplyViewParameter();
 		ApplyFitWidthsParameter();
 		ApplyColumnWidthsParameter();
@@ -715,6 +736,21 @@ public partial class MokaFileBrowser<TItem> : MokaVisualComponentBase
 		{
 			_lastColumns = Columns;
 			_columns = Columns ?? DefaultColumns;
+			RebuildVisible();
+		}
+	}
+
+	// The date groups follow the zone's days.
+	private void ApplyTimeZoneParameter()
+	{
+		if (ReferenceEquals(TimeZone, _lastTimeZone))
+		{
+			return;
+		}
+
+		_lastTimeZone = TimeZone;
+		if (_groupBy == MokaFileGroupBy.Date)
+		{
 			RebuildVisible();
 		}
 	}

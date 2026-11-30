@@ -70,6 +70,9 @@ Its menus go through `MokaContextMenuHost` when the layout has one. Without one 
 | `FitWidths` | `MokaFileFitWidths?` | Where `Medium` and `Wide` columns start, in rem. Null is 36 and 52 |
 | `ByteUnits` | `MokaByteUnits` | How sizes are counted in the column, the tiles and the status bar. In `Moka.Red.Core.Utilities` |
 | `ByteFormatter` | `Func<double, string>?` | Writes a size, unit included. Wins over `ByteUnits` |
+| `TimeZone` | `TimeZoneInfo?` | The zone dates are written in, in the Modified column, on cards, in the preview and in the terminal look, and whose days decide the date groups. Null uses a registered `TimeProvider`'s zone, else the process's. See [Dates](#dates) |
+| `DateFormat` | `string` | The format of a date over a month old in the Modified column and on cards; newer ones read as a time ago. Default `"d"`, the culture's short date |
+| `DateTimeFormat` | `string` | The format of the date and time in the preview. Default `"g"`, the culture's short date and time |
 | `DragText` | `Func<TItem, string>?` | The text a dragged item carries to other apps and other parts of the page. Null is the row's text |
 | `BoxSelect` | `bool` | Lets a mouse press on the list's empty space draw a box that selects every item it touches, rows that aren't drawn included. Default off |
 | `Views` | `IReadOnlyList<MokaFileViewMode>?` | The views the view switch offers, in its order. Null is List and Tiles. See [Views](#views) |
@@ -560,6 +563,17 @@ While it groups, the toolbar offers Kind and Date. Grouping works in the list, t
 	</Preview>
 </MokaFileBrowser>
 ```
+
+## Dates
+
+Dates are written in `TimeZone`, else in a registered `TimeProvider`'s `LocalTimeZone`, else in the process's own zone, which on Blazor Server is the server's rather than the viewer's. An app that shows every time in one zone, a device's own clock say, passes it here, and the date groups (Today, Yesterday) follow that zone's days too. `DateFormat` writes the dates in the list and on cards once they're over a month old, and `DateTimeFormat` the date and time in the preview; both are .NET format strings in the current culture. The terminal look writes dates as `ls` does, in `TimeZone`.
+
+```razor
+<MokaFileBrowser TItem="DiskFile" Load="LoadAsync" Describe="Describe"
+                 TimeZone="_boxZone" DateFormat="dd.MM.yyyy" DateTimeFormat="dd.MM.yyyy HH:mm" />
+```
+
+Up to 0.12.9 the browser had no zone or formats of its own: it wrote dates in the process's zone, the preview in the culture's 12 or 24 hour time.
 
 ## Size bars
 

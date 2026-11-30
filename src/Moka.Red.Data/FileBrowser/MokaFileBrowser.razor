@@ -642,7 +642,7 @@
 			@if (row.Info.Modified is { } modified)
 			{
 				<span class="moka-file-browser__card-date">
-					<MokaRelativeTime Value="modified" Live="false" ShowTooltip="false" AbsoluteAfter="AbsoluteDatesAfter"/>
+					<MokaRelativeTime Value="modified" Live="false" ShowTooltip="false" AbsoluteAfter="AbsoluteDatesAfter" Format="@DateFormat" TimeZone="TimeZone"/>
 				</span>
 			}
 		</span>
@@ -854,7 +854,7 @@
 			@if (row.Info.Modified is { } modified)
 			{
 				<dt>@Text.PreviewModified</dt>
-				<dd><MokaRelativeTime Value="modified" Live="false" ShowTooltip="false" AbsoluteAfter="TimeSpan.Zero" Format="g"/></dd>
+				<dd><MokaRelativeTime Value="modified" Live="false" ShowTooltip="false" AbsoluteAfter="TimeSpan.Zero" Format="@DateTimeFormat" TimeZone="TimeZone"/></dd>
 			}
 		</dl>
 	</div>;
@@ -1004,7 +1004,7 @@
 		}
 		else if (column.Id == MokaFileSort.Modified && row.Info.Modified is { } modified)
 		{
-			<MokaRelativeTime Value="modified" Live="false" ShowTooltip="false" AbsoluteAfter="AbsoluteDatesAfter"/>
+			<MokaRelativeTime Value="modified" Live="false" ShowTooltip="false" AbsoluteAfter="AbsoluteDatesAfter" Format="@DateFormat" TimeZone="TimeZone"/>
 		}
 	</text>;
 

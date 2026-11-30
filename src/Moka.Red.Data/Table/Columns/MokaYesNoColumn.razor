@@ -77,6 +77,10 @@
 	};
 
 	/// <inheritdoc />
+	/// <remarks>A yes or no cut short says nothing, so in the phone list it keeps its width and the text beside it gives way.</remarks>
+	protected internal override string? KindCellClass => "moka-table-cell--whole";
+
+	/// <inheritdoc />
 	protected override object? KindSettings => Look;
 
 	/// <inheritdoc />

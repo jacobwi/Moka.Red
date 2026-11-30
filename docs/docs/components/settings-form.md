@@ -213,6 +213,8 @@ An advanced setting turns "Show advanced" on first. A group marked `Advanced` is
 
 `/` puts the cursor in the search box, and the arrows and Enter pick a result. The form inside takes the layout's `Entries` and marks its row while edited.
 
+Every word typed has to start a word of an entry's label, keywords or section, so "port" finds "Port forwarding" and "Open port" but not "Support", and "pop" finds "popups". Case, accents and apostrophes don't count. A label that starts with the first word comes first, then one with a word that starts with it. Up to 0.12.9 a word could match anywhere inside another, so "ups" found "popups".
+
 ```razor
 <MokaSettingsLayout Sections="_sections" Entries="_entries" Active="@Section" BackHref="settings">
     <GeneralSettings/>

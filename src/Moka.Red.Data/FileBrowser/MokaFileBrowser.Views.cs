@@ -30,6 +30,8 @@ public partial class MokaFileBrowser<TItem>
 	private MokaFileRowStyle _lastRowStyle;
 	private TimeProvider _clock = TimeProvider.System;
 
+	private TimeZoneInfo? _lastTimeZone;
+
 	private IReadOnlyList<MokaFileViewMode> OfferedViews => Views is { Count: > 0 } views ? views : DefaultViews;
 
 	private bool IsTerminal => RowStyle == MokaFileRowStyle.Terminal;
@@ -169,12 +171,16 @@ public partial class MokaFileBrowser<TItem>
 			return;
 		}
 
-		DateTimeOffset now = _clock.GetLocalNow();
+		DateTimeOffset now = DateNow();
 		foreach (MokaFileRow<TItem> row in rows)
 		{
 			row.Group = _groupBy == MokaFileGroupBy.Kind ? (int)TypeOf(row).Category : (int)DateGroupOf(row.Info.Modified, now);
 		}
 	}
+
+	private TimeZoneInfo DateZone => TimeZone ?? _clock.LocalTimeZone;
+
+	private DateTimeOffset DateNow() => TimeZoneInfo.ConvertTime(_clock.GetUtcNow(), DateZone);
 
 	private MokaFileDateGroup DateGroupOf(DateTimeOffset? modified, DateTimeOffset now)
 	{
@@ -183,7 +189,7 @@ public partial class MokaFileBrowser<TItem>
 			return MokaFileDateGroup.Unknown;
 		}
 
-		DateTime day = TimeZoneInfo.ConvertTime(when, _clock.LocalTimeZone).Date;
+		DateTime day = TimeZoneInfo.ConvertTime(when, DateZone).Date;
 		int daysAgo = (now.Date - day).Days;
 		return daysAgo switch
 		{

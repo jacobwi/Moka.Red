@@ -5,6 +5,25 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.10] - 2026-11-30
+
+### Added
+- `MokaFileBrowser.TimeZone`, `DateFormat` and `DateTimeFormat`: the zone the browser writes dates in (the Modified
+  column, cards, the preview and the terminal look) and whose days decide the date groups, and the formats of the
+  list's and the preview's dates. Null keeps today's zone, a registered `TimeProvider`'s, else the process's.
+- `MokaTextFold.StartsAWord` and `FoldedStartsAWord`: whether a typed word starts a word of a text, folded.
+
+### Changed
+- `MokaSettingsLayout`'s search matches the start of words: every word typed has to start a word of an entry's label,
+  keywords or section, with case, accents and apostrophes folded. A word inside another no longer matches, so "ups"
+  stops finding "popups" and "port" stops finding "support".
+
+### Fixed
+- In `MokaTable`'s phone list, and the `List` look, every cell on the second line gave way alike when the line ran out
+  of room, so a `MokaStatusColumn` beside a long tag could shrink to its dot and an ellipsis. A status, a yes or no
+  (`MokaYesNoColumn`) and a figure (number, money, bytes and progress columns) now keep their width there, and the
+  text beside them is cut first. Text cells are cut as before.
+
 ## [0.12.9] - 2026-11-29
 
 ### Added

@@ -149,20 +149,20 @@ public static partial class MokaCountries
 			return (800, MokaCountryMatchKind.Name, null);
 		}
 
-		if (StartsAWord(shown, query))
+		if (MokaTextFold.FoldedStartsAWord(shown, query))
 		{
 			return (700, MokaCountryMatchKind.Name, null);
 		}
 
 		for (int i = 0; i < folded.Others.Length; i++)
 		{
-			if (StartsAWord(folded.Others[i], query))
+			if (MokaTextFold.FoldedStartsAWord(folded.Others[i], query))
 			{
 				return (600, MokaCountryMatchKind.OtherName, country.OtherNames[i]);
 			}
 		}
 
-		if (ownNames && StartsAWord(folded.Name, query))
+		if (ownNames && MokaTextFold.FoldedStartsAWord(folded.Name, query))
 		{
 			return (580, MokaCountryMatchKind.OtherName, country.Name);
 		}
@@ -191,20 +191,6 @@ public static partial class MokaCountries
 		}
 
 		return (0, MokaCountryMatchKind.Name, null);
-	}
-
-	private static bool StartsAWord(string text, string query)
-	{
-		for (int at = text.IndexOf(query, StringComparison.Ordinal); at >= 0;
-		     at = text.IndexOf(query, at + 1, StringComparison.Ordinal))
-		{
-			if (at == 0 || !char.IsLetterOrDigit(text[at - 1]))
-			{
-				return true;
-			}
-		}
-
-		return false;
 	}
 
 	private static string DialDigits(string text) => string.Concat(text.Where(char.IsAsciiDigit));

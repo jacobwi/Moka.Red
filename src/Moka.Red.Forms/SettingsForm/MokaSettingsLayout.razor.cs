@@ -144,11 +144,12 @@ public partial class MokaSettingsLayout : MokaVisualComponentBase
 		}
 	}
 
-	// Every word typed must appear in the label, the keywords or the section. A label that starts with the first word
-	// comes first, then one that holds it.
+	// Every word typed must start a word of the label, the keywords or the section, as settings search does elsewhere:
+	// "port" finds "Port forwarding" but not "Support". Case, accents and apostrophes don't count. A label that starts
+	// with the first word comes first, then one with a word that starts with it.
 	internal static IReadOnlyList<MokaSettingsEntry> Search(IEnumerable<MokaSettingsEntry> entries, string query, int limit)
 	{
-		string[] words = query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+		string[] words = [.. query.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(MokaTextFold.Fold).Where(static word => word.Length > 0)];
 		if (words.Length == 0)
 		{
 			return [];
@@ -157,17 +158,12 @@ public partial class MokaSettingsLayout : MokaVisualComponentBase
 		return
 		[
 			.. entries
-				.Where(entry => words.All(word =>
-					$"{entry.Label} {entry.Keywords} {entry.Section}".Contains(word, StringComparison.OrdinalIgnoreCase)))
-				.OrderBy(entry =>
-				{
-					if (entry.Label.StartsWith(words[0], StringComparison.OrdinalIgnoreCase))
-					{
-						return 0;
-					}
-
-					return entry.Label.Contains(words[0], StringComparison.OrdinalIgnoreCase) ? 1 : 2;
-				})
+				.Select(entry => (Entry: entry, Label: MokaTextFold.Fold(entry.Label),
+					Text: MokaTextFold.Fold($"{entry.Label} {entry.Keywords} {entry.Section}")))
+				.Where(found => words.All(word => MokaTextFold.FoldedStartsAWord(found.Text, word)))
+				.OrderBy(found => found.Label.StartsWith(words[0], StringComparison.Ordinal) ? 0
+					: MokaTextFold.FoldedStartsAWord(found.Label, words[0]) ? 1 : 2)
+				.Select(static found => found.Entry)
 				.Take(limit)
 		];
 	}
