@@ -441,9 +441,11 @@ public sealed class MokaHeatmapGridTests : BunitContext
 	public void TheStepColors_ReadTheChartTokens_WithTheirMatrixValuesBehind()
 	{
 		Assert.Equal("var(--moka-chart-seq-5, var(--moka-color-primary))",
-			ScopedCss.Declarations(Css, ".moka-heatmap-cell--s5")["background"]);
+			ScopedCss.Declarations(Css, ".moka-heatmap-cell--s5")["--_hm-fill"]);
 		Assert.Equal("var(--moka-chart-zero, var(--moka-color-outline-variant))",
-			ScopedCss.Declarations(Css, ".moka-heatmap-cell--s0")["background"]);
+			ScopedCss.Declarations(Css, ".moka-heatmap-cell--s0")["--_hm-fill"]);
+		Assert.Equal("var(--_hm-fill, var(--moka-color-outline-variant))",
+			ScopedCss.Declarations(Css, ".moka-heatmap-cell")["background"]);
 	}
 }
 

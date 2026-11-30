@@ -23,7 +23,7 @@
 				<div class="@GridViewClass" style="@GridViewStyle">
 					<div class="moka-heatmap__scroller">
 						<div class="moka-heatmap__matrix">
-							@ChartGate.For(GeometryVersion, GridMatrix(ShowScale && ScaleInGrid ? scale : null))
+							@ChartGate.For(CellsVersion, GridMatrix(ShowScale && ScaleInGrid ? scale : null))
 						</div>
 					</div>
 					@if (ShowScale && !ScaleInGrid)
@@ -98,7 +98,14 @@
 				}
 				@foreach (GridCell cell in _gridCells)
 				{
-					<span class="@cell.Class" style="@cell.Style" title="@cell.Title"></span>
+					@if (LabelOf(cell) is { } label)
+					{
+						<span class="@cell.Class" style="@cell.Style" title="@cell.Title">@label</span>
+					}
+					else
+					{
+						<span class="@cell.Class" style="@cell.Style" title="@cell.Title"></span>
+					}
 				}
 				@if (ShowScale && ScaleInGrid)
 				{
@@ -176,10 +183,34 @@
 		}
 		@foreach (GridCell cell in _gridCells)
 		{
-			<span class="@cell.Class" style="@cell.Style" title="@cell.Title" data-i="@cell.Drawn"></span>
+			@if (LabelOf(cell) is { } label)
+			{
+				<span class="@cell.Class" style="@cell.Style" title="@cell.Title" data-i="@cell.Drawn">@label</span>
+			}
+			else
+			{
+				<span class="@cell.Class" style="@cell.Style" title="@cell.Title" data-i="@cell.Drawn"></span>
+			}
 		}
 		@scale
 	</text>;
+
+	// A cell's label, inline rather than a component per cell (rendering.md, "Avoid thousands of component instances" and
+	// "Define reusable RenderFragments in code"): the template when there is one, else the text. Null leaves the cell bare.
+	private RenderFragment? LabelOf(GridCell cell)
+	{
+		if (cell.Context is not { } context)
+		{
+			return null;
+		}
+
+		if (CellTemplate is { } template)
+		{
+			return @<span class="moka-heatmap__label">@template(context)</span>;
+		}
+
+		return context.Label is { } text ? @<span class="moka-heatmap__label">@text</span> : null;
+	}
 
 	private RenderFragment DayCells => _dayCells ??= @<text>
 		@foreach (Cell cell in _cells)

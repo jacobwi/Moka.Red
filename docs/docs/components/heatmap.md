@@ -28,6 +28,9 @@ toward transparent, so the busiest day is always the deepest.
 | `RowLabels`, `ColumnLabels` | `IReadOnlyList<string>?` | -- | A name per row and per column. Column names thin by container query, evenly spaced |
 | `RowFigures` | `IReadOnlyList<string>?` | -- | A figure per row of the grid, such as a day's total: at the end of the name column, under the name when the grid is on its side |
 | `CellText` | `Func<int, int, double, string?>?` | -- | A grid cell's tooltip from its row, column and value, asked for unknown cells too (with `double.NaN`). Null, or a null answer, writes "Tue 04: 412", or the names and `UnknownText` for an unknown cell |
+| `CellLabel` | `Func<int, int, double, string?>?` | -- | Text written inside each grid cell from its row, column and value, asked for unknown cells too (with `double.NaN`); a null answer leaves the cell empty. See [Labels in cells](#labels-in-cells) |
+| `CellTemplate` | `RenderFragment<MokaHeatmapCellContext>?` | -- | Draws what each grid cell holds, and wins over `CellLabel`. `MokaHeatmapCellContext` has `Row`, `Column`, `Value`, `ValueText`, `Label` and `IsKnown` |
+| `LabelInk` | `MokaHeatmapLabelInk` | `Auto` | The color labels are written in: `Auto` (black or white by the cell's color), `Halo` (the theme's text on a halo of the surface), `Light` or `Dark` |
 | `MaxGridValue` | `double?` | -- | The value a grid cell must reach for the deepest step. Null = the largest value |
 | `CellSize` | `string?` | -- | How large a grid cell grows when there is room, a CSS length or a `var()`. Null is 1.125rem (18 px). Ignored with `Fill` |
 | `Fill` | `bool` | `false` | The grid's cells share the heatmap's whole width, staying square, and on its side the columns share it too |
@@ -155,6 +158,54 @@ answer null to keep the default text.
         double.IsNaN(minutes) ? $"{_days[day]}, {hour}:00: later today" : $"{_days[day]}, {hour}:00: {minutes:0} min";
 }
 ```
+
+## Labels in cells
+
+`CellLabel` writes text inside each grid cell, such as a drive's name and its temperature in a map of drive bays, and
+`CellTemplate` draws anything there, from the cell's row, column, value, the value as the heatmap writes it, and its
+label. The template wins over the text. Labels are drawn inline in the heatmap's own markup, never a component per
+cell, so a large grid costs no more than its text.
+
+A labelled cell is a box that centres its label, 2.5rem to 4rem unless `CellSize` or `Fill` sizes it, and a labelled
+grid wider than tall scrolls rather than turning on its side, where its cells would be too short for text. The table
+view lists the labels in a column of their own. The calendar's 12 px day squares hold no labels.
+
+`LabelInk` picks the ink. `Auto`, the default, is black or white, whichever reads better on the color the cell shows,
+worked out by the browser from the cell's color and how much of the page shows through it; where the browser can't
+work colors out, it falls back to `Halo`, the theme's text on a halo of the surface, which reads on any cell. `Light`
+and `Dark` fix white or black ink for a ramp that is dark or light at every step.
+
+```blazor-preview
+<MokaHeatmap Layout="MokaHeatmapLayout.Grid" GridValues="_temperatures" RowLabels="_shelves"
+             ColumnLabels="_bays" MaxGridValue="60" CellLabel="BayLabel" ShowScale
+             LessText="Cool" MoreText="Hot" ScalePlacement="MokaHeatmapScalePlacement.GridEnd" />
+
+@code {
+    IReadOnlyList<string> _shelves = ["Top", "Bottom"];
+    IReadOnlyList<string> _bays = ["Bay 1", "Bay 2", "Bay 3", "Bay 4"];
+    string[] _drives = ["sda", "sdb", "sdc", "", "sdd", "sde", "sdf", "sdg"];
+
+    IReadOnlyList<IReadOnlyList<double>> _temperatures =
+    [
+        new double[] { 31, 34, 38, double.NaN },
+        new double[] { 29, 52, 40, 33 }
+    ];
+
+    string? BayLabel(int shelf, int bay, double celsius) =>
+        double.IsNaN(celsius) ? "Empty" : $"{_drives[shelf * 4 + bay]} {celsius:0}°";
+}
+```
+
+```razor
+<MokaHeatmap Layout="MokaHeatmapLayout.Grid" GridValues="_temperatures" LabelInk="MokaHeatmapLabelInk.Halo">
+    <CellTemplate Context="bay">
+        <strong>@_drives[bay.Row * 4 + bay.Column]</strong>
+        <span>@bay.ValueText</span>
+    </CellTemplate>
+</MokaHeatmap>
+```
+
+Like any template, one handed over again draws the cells again.
 
 ## Where the key sits
 

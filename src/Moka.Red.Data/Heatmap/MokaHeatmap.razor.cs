@@ -22,6 +22,8 @@ public partial class MokaHeatmap : MokaChartBase
 	private const int StepCount = 5;
 	private const double MinCell = 0.625;
 	private const double MaxCell = 1.125;
+	private const double LabelCellMin = 2.5;
+	private const double LabelCellMax = 4;
 	private const double CellGap = 0.125;
 	private const string ValueKey = "value";
 
@@ -57,6 +59,7 @@ public partial class MokaHeatmap : MokaChartBase
 	private bool _classic = true;
 	private bool _built;
 	private bool _nativeTitles = true;
+	private long _cellTemplateSets;
 
 	/// <summary>
 	///     How the cells are arranged: a calendar of days from <see cref="Data" />, or rows by columns from
@@ -88,6 +91,31 @@ public partial class MokaHeatmap : MokaChartBase
 	/// </summary>
 	[Parameter]
 	public Func<int, int, double, string?>? CellText { get; set; }
+
+	/// <summary>
+	///     Text written inside each grid cell, from its row, its column and its value, such as a drive's name and its
+	///     temperature in a map of drive bays. It is asked for unknown cells too, with <c>double.NaN</c>, and a null
+	///     answer leaves the cell empty. Cells that hold labels are larger, 2.5rem to 4rem unless <see cref="CellSize" />
+	///     or <see cref="Fill" /> sets them, they scroll rather than turn on their side, and the table view lists the
+	///     labels. The calendar's day squares hold no labels.
+	/// </summary>
+	[Parameter]
+	public Func<int, int, double, string?>? CellLabel { get; set; }
+
+	/// <summary>
+	///     Draws what each grid cell holds, from its row, column, value and <see cref="CellLabel" />, and wins over
+	///     <see cref="CellLabel" />. Its content sits in the cell's label box, in <see cref="LabelInk" />. Like any template,
+	///     one handed over again draws the cells again.
+	/// </summary>
+	[Parameter]
+	public RenderFragment<MokaHeatmapCellContext>? CellTemplate { get; set; }
+
+	/// <summary>
+	///     The color labels are written in: black or white by the cell's color, the theme's text on a halo, white or
+	///     black. Defaults to <see cref="MokaHeatmapLabelInk.Auto" />.
+	/// </summary>
+	[Parameter]
+	public MokaHeatmapLabelInk LabelInk { get; set; }
 
 	/// <summary>
 	///     How large a grid cell grows when there is room, a CSS length such as <c>1.5rem</c> or a <c>var()</c>. Null is
@@ -279,8 +307,8 @@ public partial class MokaHeatmap : MokaChartBase
 
 	private sealed record WeekdayLabel(string Text);
 
-	/// <summary>A grid cell: its color step, where it sits, its tooltip and its place among the cells.</summary>
-	private sealed record GridCell(string Class, string? Style, string? Title, string Drawn, string Step);
+	/// <summary>A grid cell: its color step, where it sits, its tooltip, its place among the cells, and what its label is drawn from.</summary>
+	private sealed record GridCell(string Class, string? Style, string? Title, string Drawn, string Step, MokaHeatmapCellContext? Context = null);
 
 	/// <summary>A row or column name, with the classes that hide it when the grid runs out of room, and a row's figure.</summary>
 	private sealed record GridLabel(string Text, string Class, string? Style, string? Figure = null);
@@ -330,8 +358,25 @@ public partial class MokaHeatmap : MokaChartBase
 		.AddClass("moka-fill-width")
 		.AddClass(_flipClass)
 		.AddClass("moka-heatmap--figures", _hasFigures)
+		.AddClass(LabelClasses)
 		.AddClass(Class)
 		.Build();
+
+	// Labels go in grid cells only: a calendar's day squares are 12px.
+	private bool HasLabels => Layout == MokaHeatmapLayout.Grid && (CellLabel is not null || CellTemplate is not null);
+
+	private string? LabelClasses => HasLabels
+		? LabelInk switch
+		{
+			MokaHeatmapLabelInk.Halo => "moka-heatmap--labels moka-heatmap--ink-halo",
+			MokaHeatmapLabelInk.Light => "moka-heatmap--labels moka-heatmap--ink-light",
+			MokaHeatmapLabelInk.Dark => "moka-heatmap--labels moka-heatmap--ink-dark",
+			_ => "moka-heatmap--labels moka-heatmap--ink-auto"
+		}
+		: null;
+
+	// The cells, behind their gate, draw again for new geometry and for a template handed over again.
+	private long CellsVersion => GeometryVersion + _cellTemplateSets;
 
 	private string? GridStyle => GridVars(SpacingStyle())
 		.AddStyle(Style)
@@ -343,6 +388,7 @@ public partial class MokaHeatmap : MokaChartBase
 		.AddClass("moka-fill-width")
 		.AddClass(_flipClass)
 		.AddClass("moka-heatmap--figures", _hasFigures)
+		.AddClass(LabelClasses)
 		.Build();
 
 	private string? GridViewStyle => GridVars(new StyleBuilder()).Build();
@@ -371,12 +417,33 @@ public partial class MokaHeatmap : MokaChartBase
 
 			if (ResolvedCellSize is not { } size)
 			{
-				return MaxCell;
+				return HasLabels ? LabelCellMax : MaxCell;
 			}
 
-			return RemOf(size) is { } rem ? Math.Max(rem, 0) : MinCell;
+			return RemOf(size) is { } rem ? Math.Max(rem, 0) : MinCellRem;
 		}
 	}
+
+	// The least a cell shrinks to: a labelled one keeps room for its label.
+	private double MinCellRem => HasLabels ? LabelCellMin : MinCell;
+
+	/// <inheritdoc />
+	/// <remarks>
+	///     A <see cref="CellTemplate" /> can't be compared, so one handed over again draws the cells again, as Blazor
+	///     renders any component that takes a fragment.
+	/// </remarks>
+	public override Task SetParametersAsync(ParameterView parameters)
+	{
+		if (parameters.TryGetValue<RenderFragment<MokaHeatmapCellContext>>(nameof(CellTemplate), out _))
+		{
+			_cellTemplateSets++;
+		}
+
+		return base.SetParametersAsync(parameters);
+	}
+
+	/// <inheritdoc />
+	internal override bool DrawsFragment(string name) => name == nameof(CellTemplate) || base.DrawsFragment(name);
 
 	/// <inheritdoc />
 	/// <remarks>
@@ -600,6 +667,7 @@ public partial class MokaHeatmap : MokaChartBase
 			: values.SelectMany(row => row ?? []).Where(double.IsFinite).DefaultIfEmpty(0).Max();
 
 		HashSet<MokaHeatmapCell> marked = MarkedCells is null ? [] : [.. MarkedCells];
+		bool labels = HasLabels;
 		List<GridCell> cells = [];
 		double[][] data = new double[_gridRows][];
 		for (int r = 0; r < _gridRows; r++)
@@ -622,7 +690,10 @@ public partial class MokaHeatmap : MokaChartBase
 					.AddClass($"moka-heatmap-cell--{step}")
 					.AddClass("moka-heatmap-cell--marked", marked.Count > 0 && marked.Contains(new MokaHeatmapCell(r, c)))
 					.Build();
-				cells.Add(new GridCell(css, place, title, (r * _gridColumns + c).ToString(CultureInfo.InvariantCulture), step));
+				MokaHeatmapCellContext? context = labels
+					? new MokaHeatmapCellContext(r, c, value, double.IsFinite(value) ? WriteValue(value) : UnknownText, CellLabel?.Invoke(r, c, value))
+					: null;
+				cells.Add(new GridCell(css, place, title, (r * _gridColumns + c).ToString(CultureInfo.InvariantCulture), step, context));
 			}
 		}
 
@@ -639,8 +710,11 @@ public partial class MokaHeatmap : MokaChartBase
 		_columnLabels = [.. Enumerable.Range(0, _gridColumns).Select(c => ColumnLabel(c, rowLabelRem))];
 
 		// A grid wider than tall turns on its side once its cells would shrink under 0.75rem, so the long run goes down.
+		// Turned, its cells are wide and short, with no room for labels, so a labelled grid scrolls instead.
 		double needRem = rowLabelRem + 0.5 + _gridColumns * (0.75 + CellGap);
-		_flipClass = _gridRows < _gridColumns ? $"moka-heatmap--flip-w{Snap(needRem, FlipWidths).ToString(CultureInfo.InvariantCulture)}" : null;
+		_flipClass = _gridRows < _gridColumns && !labels
+			? $"moka-heatmap--flip-w{Snap(needRem, FlipWidths).ToString(CultureInfo.InvariantCulture)}"
+			: null;
 	}
 
 	private string GridTitle(int row, int column, double value) =>
@@ -651,9 +725,23 @@ public partial class MokaHeatmap : MokaChartBase
 	private StyleBuilder GridVars(StyleBuilder builder) => builder
 		.AddStyle("--_hm-rows", _gridRows.ToString(CultureInfo.InvariantCulture))
 		.AddStyle("--_hm-cols", _gridColumns.ToString(CultureInfo.InvariantCulture))
-		.AddStyle("--_hm-cell-max", Fill ? "1fr" : ResolvedCellSize)
-		.AddStyle("--_hm-cell-min", Fill || ResolvedCellSize is null ? null : $"min({Rem(MinCell)}, {ResolvedCellSize})")
+		.AddStyle("--_hm-cell-max", Fill ? "1fr" : ResolvedCellSize ?? (HasLabels ? Rem(LabelCellMax) : null))
+		.AddStyle("--_hm-cell-min", CellMinStyle)
 		.AddStyle("--_hm-flip-max", Fill ? "1fr" : null);
+
+	// Unset is the stylesheet's 0.625rem. A labelled cell keeps 2.5rem, or a smaller CellSize, whatever its maximum.
+	private string? CellMinStyle
+	{
+		get
+		{
+			if (ResolvedCellSize is { } size && !Fill)
+			{
+				return $"min({Rem(MinCellRem)}, {size})";
+			}
+
+			return HasLabels ? Rem(LabelCellMin) : null;
+		}
+	}
 
 	// A column's name shows once a cell, times its stride, is as wide as the name. Strides run in a chain where each
 	// divides the next (1, 3, 6, 12 for a count of columns three divides, such as hours or months; 1, 2, 4, 8
@@ -669,7 +757,7 @@ public partial class MokaHeatmap : MokaChartBase
 		double need = rowLabelRem + 0.5 + _gridColumns * (perCell + CellGap);
 		string? width = perCell > cap || need > Widths[^1]
 			? "moka-heatmap__col--hide"
-			: perCell <= Math.Min(MinCell, cap)
+			: perCell <= Math.Min(MinCellRem, cap)
 				? null
 				: $"moka-heatmap__col--w{Snap(need, Widths).ToString(CultureInfo.InvariantCulture)}";
 		string css = new CssBuilder("moka-heatmap__col")
@@ -786,13 +874,21 @@ public partial class MokaHeatmap : MokaChartBase
 		_ => "--moka-chart-color: var(--moka-chart-zero, var(--moka-color-outline-variant))"
 	};
 
+	// A cell's text and its label each take a column after the value, when there are any.
 	private ChartTableModel GridTable()
 	{
 		int columns = Math.Max(1, _gridColumns);
-		bool detail = CellText is not null;
-		IReadOnlyList<string> headers = detail
-			? [Words.Row, Words.Column, Words.Value, Words.Detail]
-			: [Words.Row, Words.Column, Words.Value];
+		List<string> headers = [Words.Row, Words.Column, Words.Value];
+		if (CellText is not null)
+		{
+			headers.Add(Words.Detail);
+		}
+
+		if (CellLabel is not null)
+		{
+			headers.Add(Words.Label);
+		}
+
 		return new ChartTableModel(headers, _gridCells.Count,
 			(index, column) => GridCellText(index / columns, index % columns, column, false),
 			(index, column) => GridCellText(index / columns, index % columns, column, true));
@@ -808,7 +904,8 @@ public partial class MokaHeatmap : MokaChartBase
 			2 => double.IsFinite(value)
 				? raw ? value.ToString(CultureInfo.InvariantCulture) : WriteValue(value)
 				: raw ? string.Empty : UnknownText,
-			_ => CellText?.Invoke(row, column, value) ?? string.Empty
+			3 when CellText is not null => CellText(row, column, value) ?? string.Empty,
+			_ => CellLabel?.Invoke(row, column, value) ?? string.Empty
 		};
 	}
 

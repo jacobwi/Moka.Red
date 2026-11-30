@@ -24,6 +24,23 @@
 	             Label="Blocked connections by hour and weekday" CellText="BlockedText"/>
 </DemoSection>
 
+<DemoSection Id="labels-in-cells" Title="Labels in cells" Description="CellLabel writes text in each grid cell, here a drive and its temperature in a map of drive bays; CellTemplate draws anything there. LabelInk picks the ink: black or white by the cell's color, the theme's text on a halo, white or black.">
+	<DemoChoice TValue="MokaHeatmapLabelInk" Label="Ink" Options="LabelInks" @bind-Value="_labelInk"/>
+	<MokaHeatmap Layout="MokaHeatmapLayout.Grid" GridValues="@BayTemperatures" RowLabels="@Shelves" ColumnLabels="@BayNames"
+	             MaxGridValue="60" CellLabel="BayLabel" LabelInk="_labelInk" UnknownText="Empty" ShowScale="true"
+	             ScalePlacement="MokaHeatmapScalePlacement.GridEnd" LessText="Cool" MoreText="Hot" Label="Drive bays by temperature"/>
+	<MokaHeatmap Layout="MokaHeatmapLayout.Grid" GridValues="@BayTemperatures" RowLabels="@Shelves" ColumnLabels="@BayNames"
+	             MaxGridValue="60" LabelInk="_labelInk" UnknownText="Empty" Title="With a template" Label="Drive bays, drawn by a template">
+		<CellTemplate Context="bay">
+			<strong>@(bay.IsKnown ? Drives[bay.Row * 4 + bay.Column] : "Empty")</strong>
+			@if (bay.IsKnown)
+			{
+				<span>@bay.ValueText°</span>
+			}
+		</CellTemplate>
+	</MokaHeatmap>
+</DemoSection>
+
 <DemoSection Id="in-a-centred-flex-parent" Title="In a centred flex parent">
 	<div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--moka-spacing-md);">
 		<MokaHeatmap Layout="MokaHeatmapLayout.Grid" GridValues="@Presence" RowLabels="@PresenceDays" RowFigures="@PresenceTotals"
@@ -119,6 +136,25 @@
 	}
 
 	private static readonly IReadOnlyList<string> Days = MokaHeatmap.WeekdayNames(CultureInfo.InvariantCulture);
+
+	private static readonly IReadOnlyList<string> Shelves = ["Top", "Bottom"];
+
+	private static readonly IReadOnlyList<string> BayNames = ["Bay 1", "Bay 2", "Bay 3", "Bay 4"];
+
+	private static readonly string[] Drives = ["sda", "sdb", "sdc", "", "sdd", "sde", "sdf", "sdg"];
+
+	private static readonly IReadOnlyList<IReadOnlyList<double>> BayTemperatures =
+	[
+		[31, 34, 38, double.NaN],
+		[29, 52, 40, 33]
+	];
+
+	private static readonly IReadOnlyList<MokaHeatmapLabelInk> LabelInks = Enum.GetValues<MokaHeatmapLabelInk>();
+
+	private MokaHeatmapLabelInk _labelInk;
+
+	private static string? BayLabel(int shelf, int bay, double celsius) =>
+		double.IsNaN(celsius) ? "Empty" : $"{Drives[shelf * 4 + bay]} {celsius.ToString("0", CultureInfo.InvariantCulture)}°";
 
 	private static readonly IReadOnlyList<IReadOnlyList<double>> Blocked =
 	[

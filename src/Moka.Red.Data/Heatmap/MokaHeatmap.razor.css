@@ -115,9 +115,10 @@
 	gap: 2px;
 }
 
+/* A step's color is --_hm-fill, which a cell's label ink is worked out from. */
 .moka-heatmap-cell {
 	border-radius: 2px;
-	background: var(--moka-color-outline-variant);
+	background: var(--_hm-fill, var(--moka-color-outline-variant));
 	opacity: 0.5;
 }
 
@@ -136,19 +137,19 @@
 
 /* The color scale: the theme's primary, mixed toward transparent a step at a time, so the busiest
    day is always the deepest no matter the theme */
-.moka-heatmap-cell--l1 { background: color-mix(in srgb, var(--moka-color-primary) 25%, transparent); opacity: 1; }
-.moka-heatmap-cell--l2 { background: color-mix(in srgb, var(--moka-color-primary) 50%, transparent); opacity: 1; }
-.moka-heatmap-cell--l3 { background: color-mix(in srgb, var(--moka-color-primary) 75%, transparent); opacity: 1; }
-.moka-heatmap-cell--l4 { background: var(--moka-color-primary); opacity: 1; }
+.moka-heatmap-cell--l1 { --_hm-fill: color-mix(in srgb, var(--moka-color-primary) 25%, transparent); opacity: 1; }
+.moka-heatmap-cell--l2 { --_hm-fill: color-mix(in srgb, var(--moka-color-primary) 50%, transparent); opacity: 1; }
+.moka-heatmap-cell--l3 { --_hm-fill: color-mix(in srgb, var(--moka-color-primary) 75%, transparent); opacity: 1; }
+.moka-heatmap-cell--l4 { --_hm-fill: var(--moka-color-primary); opacity: 1; }
 
 /* The five-step ramp: solid shades of one hue from the chart tokens, so a cell's step reads the same on any surface.
    An empty cell is a quiet square of its own color. */
-.moka-heatmap-cell--s0 { background: var(--moka-chart-zero, var(--moka-color-outline-variant)); opacity: 1; }
-.moka-heatmap-cell--s1 { background: var(--moka-chart-seq-1, color-mix(in srgb, var(--moka-color-primary) 20%, transparent)); opacity: 1; }
-.moka-heatmap-cell--s2 { background: var(--moka-chart-seq-2, color-mix(in srgb, var(--moka-color-primary) 40%, transparent)); opacity: 1; }
-.moka-heatmap-cell--s3 { background: var(--moka-chart-seq-3, color-mix(in srgb, var(--moka-color-primary) 60%, transparent)); opacity: 1; }
-.moka-heatmap-cell--s4 { background: var(--moka-chart-seq-4, color-mix(in srgb, var(--moka-color-primary) 80%, transparent)); opacity: 1; }
-.moka-heatmap-cell--s5 { background: var(--moka-chart-seq-5, var(--moka-color-primary)); opacity: 1; }
+.moka-heatmap-cell--s0 { --_hm-fill: var(--moka-chart-zero, var(--moka-color-outline-variant)); opacity: 1; }
+.moka-heatmap-cell--s1 { --_hm-fill: var(--moka-chart-seq-1, color-mix(in srgb, var(--moka-color-primary) 20%, transparent)); opacity: 1; }
+.moka-heatmap-cell--s2 { --_hm-fill: var(--moka-chart-seq-2, color-mix(in srgb, var(--moka-color-primary) 40%, transparent)); opacity: 1; }
+.moka-heatmap-cell--s3 { --_hm-fill: var(--moka-chart-seq-3, color-mix(in srgb, var(--moka-color-primary) 60%, transparent)); opacity: 1; }
+.moka-heatmap-cell--s4 { --_hm-fill: var(--moka-chart-seq-4, color-mix(in srgb, var(--moka-color-primary) 80%, transparent)); opacity: 1; }
+.moka-heatmap-cell--s5 { --_hm-fill: var(--moka-chart-seq-5, var(--moka-color-primary)); opacity: 1; }
 
 /* The key under the cells, little to most. */
 .moka-heatmap__scale {
@@ -235,6 +236,79 @@
 		inset 0 0 0 var(--moka-border-width) var(--moka-color-on-surface-quaternary),
 		0 0 0 var(--moka-border-width) var(--moka-color-surface),
 		0 0 0 calc(var(--moka-border-width) * 3) var(--moka-color-on-surface);
+}
+
+/* ============================================================
+   Labels: text or a template inside each grid cell. The cell is a box that centres its label, 2.5rem to 4rem unless
+   CellSize or Fill sizes it (the C# writes --_hm-cell-min and --_hm-cell-max), and a labelled grid never turns.
+   ============================================================ */
+
+.moka-heatmap--labels {
+	/* The page under the cells as a CIE lightness, for a cell whose color lets it show through. */
+	--_hm-under-l: 97;
+}
+
+.moka-dark .moka-heatmap--labels {
+	--_hm-under-l: 12;
+}
+
+@media (prefers-color-scheme: dark) {
+	.moka-scheme-auto .moka-heatmap--labels {
+		--_hm-under-l: 12;
+	}
+}
+
+.moka-heatmap--labels .moka-heatmap-cell {
+	display: grid;
+	place-items: center;
+	min-width: 0;
+	padding: var(--moka-spacing-xxs);
+	overflow: hidden;
+	font-size: var(--moka-font-size-xs);
+	line-height: var(--moka-line-height-tight);
+	font-variant-numeric: tabular-nums;
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+/* A bare empty step dims the whole cell; a labelled one dims only its color, so the label keeps its full strength. */
+.moka-heatmap--labels .moka-heatmap-cell--l0 {
+	--_hm-fill: color-mix(in srgb, var(--moka-color-outline-variant) 50%, transparent);
+	opacity: 1;
+}
+
+.moka-heatmap__label {
+	min-width: 0;
+	max-width: 100%;
+}
+
+/* Auto: black or white, whichever reads better on the color the cell shows. That is the fill's own lightness, moved
+   toward the page's by as much of the page as shows through it. CIE lightness 49.4 is where black and white have the
+   same WCAG contrast, as on MokaAvatar. Where the browser can't work colors out, and under Halo, the theme's text on a
+   halo of the surface reads on any cell. */
+.moka-heatmap--ink-auto .moka-heatmap-cell,
+.moka-heatmap--ink-halo .moka-heatmap-cell {
+	color: var(--moka-color-on-surface);
+	text-shadow:
+		0 0 var(--moka-spacing-xxs) var(--moka-color-surface),
+		0 0 var(--moka-spacing-xxs) var(--moka-color-surface),
+		0 0 var(--moka-spacing-xs) var(--moka-color-surface);
+}
+
+@supports (color: lab(from red calc(l * alpha) 0 0 / 1)) {
+	.moka-heatmap--ink-auto .moka-heatmap-cell {
+		color: lab(from var(--_hm-fill, var(--moka-color-surface))
+			clamp(0, (49.4 - (l * alpha + var(--_hm-under-l) * (1 - alpha))) * 1000, 100) 0 0 / 1);
+		text-shadow: none;
+	}
+}
+
+.moka-heatmap--ink-light .moka-heatmap-cell {
+	color: white;
+}
+
+.moka-heatmap--ink-dark .moka-heatmap-cell {
+	color: black;
 }
 
 .moka-heatmap__corner {

@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   wrapping down to its longest word before the text is cut; `Share` cuts both in proportion to their widths.
 - `MokaPageHeader.TitleSize` (`MokaTitleSize?`): this header's title size, `Display` or `Compact` (a dialog title's
   size), for a header used as a status line inside a page. Null keeps the theme's. Works on both designs.
+- `MokaHeatmap.CellLabel`, `CellTemplate` and `LabelInk`: text or a template inside each grid cell, such as a drive's
+  name and temperature in a map of drive bays, in black or white ink by the cell's color (`Auto`, the default), the
+  theme's text on a halo (`Halo`), or fixed `Light` or `Dark` ink. Labelled cells are 2.5rem to 4rem unless `CellSize`
+  or `Fill` sizes them, a labelled grid scrolls rather than turning on its side, and the table view lists the labels.
+  `MokaHeatmapCellContext` carries the cell's row, column, value, written value and label. Without labels the markup is
+  unchanged. `MokaChartText.Label` names the table's new column.
 
 ## [0.12.11] - 2026-11-30
 

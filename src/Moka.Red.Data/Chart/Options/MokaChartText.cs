@@ -189,6 +189,9 @@ public sealed record MokaChartText
 	/// <summary>The table view's heading for what the app wrote about a value, such as a heatmap cell's text. Defaults to "Detail".</summary>
 	public string Detail { get; init; } = "Detail";
 
+	/// <summary>The table view's heading for what a chart writes in its marks, such as a heatmap cell's label. Defaults to "Label".</summary>
+	public string Label { get; init; } = "Label";
+
 	/// <summary>The table view's heading for the bottom of a series' band: the series' name. Defaults to "LAN low".</summary>
 	public Func<string, string> Low { get; init; } = name => $"{name} low";
 
