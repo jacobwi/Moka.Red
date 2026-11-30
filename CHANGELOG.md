@@ -5,6 +5,17 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.5] - 2026-11-30
+
+### Added
+- `MokaSchemaForm.Layout` (`MokaSchemaFormLayout`): `Settings`, the default, is today's settings section; `Fields` draws
+  only the fields, for a host form such as a dialog that sends an action's input once. It has no header, group title,
+  Save footer, Unsaved tag, Put back or prompt before leaving, and shows a refusal above the fields.
+- `MokaSchemaForm.SubmitAsync()`: checks every field, raises `OnSave` and reads back `Problems` and `Refusal`, as Save
+  does, and returns whether the values went through, so a dialog's submit can call it and close.
+- `MokaSchemaFormText.Fields`: the fields layout's words, which speak of fields rather than settings.
+- `MokaSettingsGroup.Title` is optional: a group without one draws no heading.
+
 ## [0.13.4] - 2026-11-30
 
 ### Added

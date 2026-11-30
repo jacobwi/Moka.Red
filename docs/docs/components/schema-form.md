@@ -82,6 +82,7 @@ Read the schema once and keep it. A schema read again from the same JSON counts 
 | `HeaderActions` | `RenderFragment?` | - | Controls at the end of the header, such as a button that tests a connection |
 | `Appearance` | `MokaSettingsAppearance` | `Plain` | `Cards` draws the header and each group as a card |
 | `Columns` | `int` | `2` | The most columns of fields a group has. A column is never narrower than 16rem of the group's width |
+| `Layout` | `MokaSchemaFormLayout` | `Settings` | `Settings` is a settings section with its own header and Save footer. `Fields` draws only the fields, for a host form such as a dialog's: see [Fields in a dialog](#fields-in-a-dialog) |
 | `Text` | `MokaSchemaFormText?` | - | Every word the form writes, and the problems it reports |
 | `Disabled` | `bool` | `false` | Shows the settings and lets nothing change: no Save, no Change or Clear |
 | `Id` | `string?` | - | The form's id. Each field's input gets `{Id}-{n}`, `n` its place in the schema |
@@ -89,6 +90,8 @@ Read the schema once and keep it. A schema read again from the same JSON counts 
 | `Style` | `string?` | - | Additional inline styles on the form |
 
 `Margin` and `Rounded` land on the form, and `Padding` on its body, as on `MokaSettingsForm`.
+
+`SubmitAsync()` checks every field and, when none has a problem, raises `OnSave` and reads back `Problems` and `Refusal`. It returns true when the values went through. Save calls it; a host form calls it through a reference.
 
 ### MokaFormSchema
 
@@ -203,6 +206,54 @@ private async Task SaveAsync(MokaSchemaFormSave save)
 }
 ```
 
+## Fields in a dialog
+
+An action's input is sent once, not saved, and the dialog around it already has a title and a button. `Layout="MokaSchemaFormLayout.Fields"` draws the fields alone: no header, no "General" heading, no Save footer, Unsaved tag, Put back or prompt before leaving. A refusal, or the count of fields to check, shows above the fields. The words come from `MokaSchemaFormText.Fields`, which speaks of fields rather than settings.
+
+The dialog owns the submit: with `OnSubmit` its body and footer are one form, so the button and Enter in a field both submit, and `Busy` holds it while the action runs. Its handler calls `SubmitAsync` and closes when that returns true.
+
+```razor
+<MokaDialog @bind-Open="_open" Title="Pair a device" OnSubmit="SubmitAsync" Busy="_busy">
+    <ChildContent>
+        <MokaSchemaForm @ref="_form" Layout="MokaSchemaFormLayout.Fields" Schema="_schema"
+                        OnSave="PairAsync" Refusal="@_refusal" Disabled="_busy" Columns="1" />
+    </ChildContent>
+    <Actions>
+        <MokaButton Variant="MokaVariant.Text" Disabled="_busy" OnClick="@(() => _open = false)">Cancel</MokaButton>
+        <MokaButton Type="submit" Loading="_busy">Pair</MokaButton>
+    </Actions>
+</MokaDialog>
+
+@code {
+    private MokaSchemaForm? _form;
+    private bool _open, _busy;
+    private string? _refusal;
+
+    private async Task SubmitAsync()
+    {
+        _busy = true;
+        try
+        {
+            if (await _form!.SubmitAsync())
+            {
+                _open = false;
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task PairAsync(MokaSchemaFormSave input)
+    {
+        _refusal = await Devices.PairAsync(input.Values);
+    }
+}
+```
+
+`OnSave` gets the same `MokaSchemaFormSave` as in a settings form: the values with defaults filled in, and the write-only fields as secret changes.
+
 ## Checks and the save flow
 
 A switch or a choice is checked as it changes. Text and numbers are checked once the field is left, and on every change after that, so a half-typed value isn't called wrong. Each problem shows on the field's own helper line, tied to it with `aria-describedby`.
@@ -249,7 +300,7 @@ A repeated property name is refused too, rather than the last one quietly winnin
 
 ## Words
 
-`MokaSchemaFormText` holds every word: the group headings ("General", "More settings"), the secret buttons, the footer's, and the problems, which are functions of the setting's title (and the limit, written in the current culture).
+`MokaSchemaFormText` holds every word: the group headings ("General", "More settings"), the secret buttons, the footer's, and the problems, which are functions of the setting's title (and the limit, written in the current culture). `MokaSchemaFormText.Default` is the settings layout's and `MokaSchemaFormText.Fields` the fields layout's, which speaks of fields; start your own from the one your layout uses, with `with`.
 
 Text that fits none of an `anyOf`'s formats gets `NotAnyFormat`, which takes the title and each format's name (`HostNameFormatName`, `Ipv4FormatName`, `Ipv6FormatName`, `EmailFormatName`, `FullAddressFormatName`, `UuidFormatName`) in the schema's order, so a translation decides how the list reads.
 

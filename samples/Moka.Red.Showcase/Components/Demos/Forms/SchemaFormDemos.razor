@@ -16,6 +16,25 @@
 	                Icon="MokaIcons.File.Archive" OnSave="SaveBackupAsync"/>
 </DemoSection>
 
+<DemoSection Id="fields-in-a-dialog" Title="Fields in a dialog" Description="An action's input, sent once: Layout Fields draws only the fields, and the dialog owns the title, the button and Enter. Its submit calls SubmitAsync, which checks every field, hands the values to OnSave and says whether they went through. Send 000000 as the code to see a refusal.">
+	<MokaButton OnClick="@(() => _pairOpen = true)" StartIcon="MokaIcons.Action.Add">Pair a device</MokaButton>
+	@if (!string.IsNullOrEmpty(_paired))
+	{
+		<p style="font-size: var(--moka-font-size-sm); margin-top: var(--moka-spacing-sm);">Paired: <strong>@_paired</strong></p>
+	}
+
+	<MokaDialog @bind-Open="_pairOpen" Title="Pair a device" DialogSize="MokaDialogSize.Small" OnSubmit="SubmitPairingAsync" Busy="_pairing">
+		<ChildContent>
+			<MokaSchemaForm @ref="_pairForm" Layout="MokaSchemaFormLayout.Fields" Schema="_pairSchema" OnSave="PairAsync"
+			                Refusal="@_pairRefusal" Disabled="_pairing" Columns="1"/>
+		</ChildContent>
+		<Actions>
+			<MokaButton Variant="MokaVariant.Text" Size="MokaSize.Sm" Disabled="_pairing" OnClick="@(() => _pairOpen = false)">Cancel</MokaButton>
+			<MokaButton Type="submit" Size="MokaSize.Sm" Loading="_pairing">Pair</MokaButton>
+		</Actions>
+	</MokaDialog>
+</DemoSection>
+
 <DemoSection Id="a-schema-the-form-cant-show" Title="A schema the form can't show" Description="Parse never throws on a bad schema. It names every problem, and gives no schema at all, so no setting is quietly dropped.">
 	<MokaCallout Title="This schema was refused" Type="MokaCalloutType.Warning">
 		<ul>
@@ -28,6 +47,18 @@
 </DemoSection>
 
 @code {
+	private const string PairingSchema = """
+		{
+			"type": "object",
+			"title": "Pair a device",
+			"required": ["name", "code"],
+			"properties": {
+				"name": { "type": "string", "title": "Name", "description": "What this device is called in the list.", "examples": ["Office laptop"] },
+				"code": { "type": "string", "title": "Pairing code", "pattern": "^[0-9]{6}$", "description": "Six digits, shown on the device.", "x-always-show-description": true }
+			}
+		}
+		""";
+
 	private const string MailServerSchema = """
 		{
 			"type": "object",
@@ -105,6 +136,12 @@
 	private readonly MokaFormSchema _relaySchema = MokaFormSchema.Parse(MailRelaySchema).Schema!;
 	private readonly MokaFormSchema _backupSchema = MokaFormSchema.Parse(BackupJobSchema).Schema!;
 	private readonly MokaSchemaParseResult _refused = MokaFormSchema.Parse(RefusedSchema);
+	private readonly MokaFormSchema _pairSchema = MokaFormSchema.Parse(PairingSchema).Schema!;
+	private MokaSchemaForm? _pairForm;
+	private bool _pairOpen;
+	private bool _pairing;
+	private string? _pairRefusal;
+	private string? _paired;
 
 	private JsonObject _mail = new() { ["host"] = "mail.example.com", ["from"] = "reports@example.com", ["user"] = "reports" };
 	private HashSet<string> _mailSecrets = ["password"];
@@ -141,6 +178,35 @@
 
 		_mailSecrets = secrets;
 		_mail = save.Values;
+	}
+
+	private async Task SubmitPairingAsync()
+	{
+		_pairing = true;
+		try
+		{
+			if (await _pairForm!.SubmitAsync())
+			{
+				_pairOpen = false;
+			}
+		}
+		finally
+		{
+			_pairing = false;
+		}
+	}
+
+	private async Task PairAsync(MokaSchemaFormSave save)
+	{
+		_pairRefusal = null;
+		await Task.Delay(400);
+		if (save.Values["code"]?.GetValue<string>() == "000000")
+		{
+			_pairRefusal = "That code has expired. Show a new one on the device.";
+			return;
+		}
+
+		_paired = save.Values["name"]?.GetValue<string>();
 	}
 
 	private async Task SaveRelayAsync(MokaSchemaFormSave save)

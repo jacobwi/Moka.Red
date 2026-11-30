@@ -145,7 +145,18 @@ public partial class MokaSchemaForm : MokaVisualComponentBase
 	[Parameter]
 	public int Columns { get; set; } = 2;
 
-	/// <summary>The words the form writes. Null takes <see cref="MokaSchemaFormText.Default" />.</summary>
+	/// <summary>
+	///     What the form draws around its fields. <see cref="MokaSchemaFormLayout.Settings" />, the default, is a settings
+	///     section with its own header and Save footer. <see cref="MokaSchemaFormLayout.Fields" /> draws only the fields,
+	///     for a host form such as a dialog's that sends them once through <see cref="SubmitAsync" />.
+	/// </summary>
+	[Parameter]
+	public MokaSchemaFormLayout Layout { get; set; }
+
+	/// <summary>
+	///     The words the form writes. Null takes <see cref="MokaSchemaFormText.Default" />, or <see cref="MokaSchemaFormText.Fields" />
+	///     in the fields layout.
+	/// </summary>
 	[Parameter]
 	public MokaSchemaFormText? Text { get; set; }
 
@@ -154,10 +165,11 @@ public partial class MokaSchemaForm : MokaVisualComponentBase
 
 	/// <inheritdoc />
 	protected override string CssClass => new CssBuilder(RootClass)
+		.AddClass("moka-schema-form--fields", Layout == MokaSchemaFormLayout.Fields)
 		.AddClass(Class)
 		.Build();
 
-	private MokaSchemaFormText Words => Text ?? MokaSchemaFormText.Default;
+	private MokaSchemaFormText Words => Text ?? (Layout == MokaSchemaFormLayout.Fields ? MokaSchemaFormText.Fields : MokaSchemaFormText.Default);
 
 	private string ResolvedTitle => Title ?? _schema?.Title ?? Words.Title;
 
@@ -546,11 +558,21 @@ public partial class MokaSchemaForm : MokaVisualComponentBase
 		}
 	}
 
-	private async Task SaveAsync()
+	/// <summary>
+	///     Checks every field and, when none has a problem, raises <see cref="OnSave" /> with the values and the secrets,
+	///     then reads back <see cref="Problems" /> and <see cref="Refusal" />. Save does this in the settings layout; a host
+	///     form calls it from its own submit, as a dialog does with <see cref="MokaSchemaFormLayout.Fields" />. The first
+	///     field with a problem takes focus.
+	/// </summary>
+	/// <returns>
+	///     True when the values were handed over and came back with no refusal or problem, so a dialog can close; false
+	///     when a field has a problem, the form is disabled or a submit is already running.
+	/// </returns>
+	public async Task<bool> SubmitAsync()
 	{
 		if (Disabled || _saving)
 		{
-			return;
+			return false;
 		}
 
 		foreach (FieldSlot slot in _slots)
@@ -563,7 +585,8 @@ public partial class MokaSchemaForm : MokaVisualComponentBase
 		if (_slots.FirstOrDefault(HasProblem) is { } first)
 		{
 			Reveal(first);
-			return;
+			StateHasChanged();
+			return false;
 		}
 
 		_showSummary = false;
@@ -594,10 +617,13 @@ public partial class MokaSchemaForm : MokaVisualComponentBase
 				Reveal(refused);
 			}
 
-			return;
+			StateHasChanged();
+			return false;
 		}
 
 		Commit(snapshot, save.Secrets, edits);
+		StateHasChanged();
+		return true;
 	}
 
 	// A handler that finishes at once, inside the click's render batch, has only queued its parent's render. Yielding lets

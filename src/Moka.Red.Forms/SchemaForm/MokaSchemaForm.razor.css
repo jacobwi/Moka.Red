@@ -3,3 +3,27 @@
 	color: var(--moka-color-on-surface-variant);
 	font-size: var(--moka-font-size-sm);
 }
+
+/* The fields alone, in a host form: the groups and a refusal above them, spaced as a settings section spaces its groups. */
+.moka-schema-form--fields {
+	display: flex;
+	flex-direction: column;
+	gap: var(--moka-spacing-lg);
+	min-width: 0;
+}
+
+.moka-schema-form__message {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--moka-spacing-md);
+	padding: var(--moka-panel-padding);
+	border: var(--moka-border-width) solid var(--moka-color-error-line);
+	border-radius: var(--moka-radius-md);
+	background: var(--moka-color-error-bg);
+	color: var(--moka-color-error-text);
+}
+
+.moka-schema-form__message-text {
+	min-width: 0;
+	white-space: pre-line;
+}

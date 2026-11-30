@@ -34,6 +34,7 @@
 	<ItemGroup>
 		<Compile Include="..\Shared\ScopedCss.cs" Link="Shared\ScopedCss.cs" />
 		<None Include="..\..\src\Moka.Red.Forms\SearchInput\MokaSearchInput.razor.css" Link="Css\MokaSearchInput.razor.css" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\..\src\Moka.Red.Forms\SchemaForm\MokaSchemaForm.razor.css" Link="Css\MokaSchemaForm.razor.css" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="..\..\src\Moka.Red.Forms\RadioGroup\MokaRadioSection.razor.css" Link="Css\MokaRadioSection.razor.css" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="..\..\src\Moka.Red.Forms\TextField\MokaTextField.razor.css" Link="Css\MokaTextField.razor.css" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="..\..\src\Moka.Red.Forms\PasswordField\MokaPasswordField.razor.css" Link="Css\MokaPasswordField.razor.css" CopyToOutputDirectory="PreserveNewest" />

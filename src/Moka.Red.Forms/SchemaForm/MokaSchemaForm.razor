@@ -10,45 +10,65 @@
 @using Moka.Red.Forms.TextField
 @using Moka.Red.Primitives.Button
 
-<MokaSettingsForm Title="@ResolvedTitle"
-                  Lead="@(Lead ?? _schema?.Description)"
-                  Icon="Icon"
-                  Status="Status"
-                  HeaderActions="HeaderActions"
-                  Appearance="Appearance"
-                  Dirty="_dirty"
-                  CanSave="!Disabled"
-                  Saving="_saving"
-                  Refusal="@FormMessage"
-                  OnSave="SaveAsync"
-                  OnReset="PutBackAsync"
-                  ShowAdvanced="_showAdvanced"
-                  ShowAdvancedChanged="AdvancedShown"
-                  UnsavedText="@Words.Unsaved"
-                  DirtyText="@Words.Dirty"
-                  ResetText="@Words.Reset"
-                  SaveText="@Words.Save"
-                  SavingText="@Words.Saving"
-                  ShowAdvancedText="@Words.ShowAdvanced"
-                  HideAdvancedText="@Words.HideAdvanced"
-                  Id="@Id"
-                  Class="@CssClass"
-                  Style="@Style"
-                  Margin="Margin"
-                  MarginValue="@MarginValue"
-                  Padding="Padding"
-                  PaddingValue="@PaddingValue"
-                  Rounded="Rounded"
-                  RoundedValue="@RoundedValue"
-                  @attributes="AdditionalAttributes">
-	<CascadingValue TValue="EditContext" Value="_fieldContext" IsFixed="true">
+@if (Layout == MokaSchemaFormLayout.Fields)
+{
+	<div class="@CssClass" style="@CssStyle" id="@Id" @attributes="AdditionalAttributes">
+		@if (FormMessage is { } message)
+		{
+			<div class="moka-schema-form__message" role="alert">
+				<MokaIcon Icon="MokaIcons.Status.Warning" SizeValue="16px"/>
+				<span class="moka-schema-form__message-text">@message</span>
+			</div>
+		}
+		@Groups(string.Empty)
+	</div>
+}
+else
+{
+	<MokaSettingsForm Title="@ResolvedTitle"
+	                  Lead="@(Lead ?? _schema?.Description)"
+	                  Icon="Icon"
+	                  Status="Status"
+	                  HeaderActions="HeaderActions"
+	                  Appearance="Appearance"
+	                  Dirty="_dirty"
+	                  CanSave="!Disabled"
+	                  Saving="_saving"
+	                  Refusal="@FormMessage"
+	                  OnSave="SubmitAsync"
+	                  OnReset="PutBackAsync"
+	                  ShowAdvanced="_showAdvanced"
+	                  ShowAdvancedChanged="AdvancedShown"
+	                  UnsavedText="@Words.Unsaved"
+	                  DirtyText="@Words.Dirty"
+	                  ResetText="@Words.Reset"
+	                  SaveText="@Words.Save"
+	                  SavingText="@Words.Saving"
+	                  ShowAdvancedText="@Words.ShowAdvanced"
+	                  HideAdvancedText="@Words.HideAdvanced"
+	                  Id="@Id"
+	                  Class="@CssClass"
+	                  Style="@Style"
+	                  Margin="Margin"
+	                  MarginValue="@MarginValue"
+	                  Padding="Padding"
+	                  PaddingValue="@PaddingValue"
+	                  Rounded="Rounded"
+	                  RoundedValue="@RoundedValue"
+	                  @attributes="AdditionalAttributes">
+		@Groups(Words.GroupTitle)
+	</MokaSettingsForm>
+}
+
+@code {
+	private RenderFragment Groups(string mainTitle) => @<CascadingValue TValue="EditContext" Value="_fieldContext" IsFixed="true">
 		@if (_slots.Count == 0)
 		{
 			<p class="moka-schema-form__empty">@Words.Empty</p>
 		}
 		@if (_main.Count > 0)
 		{
-			<MokaSettingsGroup Title="@Words.GroupTitle" Columns="Columns">
+			<MokaSettingsGroup Title="@mainTitle" Columns="Columns">
 				@foreach (FieldSlot slot in _main)
 				{
 					@Field(slot)
@@ -64,10 +84,8 @@
 				}
 			</MokaSettingsGroup>
 		}
-	</CascadingValue>
-</MokaSettingsForm>
+	</CascadingValue>;
 
-@code {
 	private RenderFragment Field(FieldSlot slot) => slot.Field switch
 	{
 		{ WriteOnly: true } => SecretField(slot),

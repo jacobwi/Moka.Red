@@ -449,6 +449,9 @@ public class MokaSchemaFormTests : BunitContext
 		[Parameter]
 		public Func<MokaSchemaFormSave, (string?, IReadOnlyDictionary<string, string>?)>? Answer { get; set; }
 
+		[Parameter]
+		public MokaSchemaFormLayout Layout { get; set; }
+
 		public List<MokaSchemaFormSave> Saves { get; } = [];
 
 		protected override void BuildRenderTree(RenderTreeBuilder builder)
@@ -462,6 +465,7 @@ public class MokaSchemaFormTests : BunitContext
 			builder.AddComponentParameter(6, nameof(MokaSchemaForm.OnSave),
 				EventCallback.Factory.Create<MokaSchemaFormSave>(this, Save));
 			builder.AddComponentParameter(7, nameof(MokaSchemaForm.Id), "cfg");
+			builder.AddComponentParameter(8, nameof(MokaSchemaForm.Layout), Layout);
 			builder.CloseComponent();
 		}
 

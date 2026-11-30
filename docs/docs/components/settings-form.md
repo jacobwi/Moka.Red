@@ -63,7 +63,7 @@ It keeps none of your save logic. You say whether it's `Dirty`, you hear `OnSave
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
 | `Id` | `string?` | - | The anchor a deep link lands on, and what the heading links to |
-| `Title` | `string` | **required** | The group's name |
+| `Title` | `string` | - | The group's name, drawn as its heading. Empty draws no heading |
 | `Help` | `string?` | - | What the group is for. `MokaTheme.WithDescriptions(false)` hides it |
 | `Advanced` | `bool` | `false` | Hides the group until the form's "Show advanced" is on |
 | `Tag` | `string?` | - | A short word beside the title, like "New" |

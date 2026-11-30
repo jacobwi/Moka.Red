@@ -6,8 +6,21 @@ namespace Moka.Red.Forms.SchemaForm;
 /// </summary>
 public sealed record MokaSchemaFormText
 {
-	/// <summary>The words a form uses unless it is given others.</summary>
+	/// <summary>The words a form in the settings layout uses unless it is given others.</summary>
 	public static MokaSchemaFormText Default { get; } = new();
+
+	/// <summary>
+	///     The words a form in the <see cref="MokaSchemaFormLayout.Fields" /> layout uses unless it is given others: its values
+	///     are sent once rather than saved, so it speaks of fields. Start an app's own words from it with <c>with</c>.
+	/// </summary>
+	public static MokaSchemaFormText Fields { get; } = new()
+	{
+		AdvancedGroupTitle = "More",
+		Empty = "There's nothing to fill in.",
+		SecretHint = "It isn't shown again.",
+		CheckMarked = count => count == 1 ? "Check the field marked above." : $"Check the {count} fields marked above.",
+		NotAllowed = name => $"There's no field called {name}."
+	};
 
 	/// <summary>The form's title when neither the form nor the schema names one.</summary>
 	public string Title { get; init; } = "Settings";

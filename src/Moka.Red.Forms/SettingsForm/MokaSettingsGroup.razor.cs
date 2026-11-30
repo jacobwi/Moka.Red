@@ -18,9 +18,8 @@ public partial class MokaSettingsGroup : MokaVisualComponentBase
 	[CascadingParameter]
 	private MokaSettingsForm? Form { get; set; }
 
-	/// <summary>The group's name.</summary>
+	/// <summary>The group's name, drawn as its heading. Empty draws no heading, for fields that need none.</summary>
 	[Parameter]
-	[EditorRequired]
 	public string Title { get; set; } = string.Empty;
 
 	/// <summary>What the group is for. <c>MokaTheme.WithDescriptions(false)</c> hides it.</summary>
