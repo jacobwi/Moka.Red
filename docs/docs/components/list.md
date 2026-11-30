@@ -18,15 +18,17 @@ order: 87
 | `Hoverable` | `bool` | `true` | Highlights rows on hover |
 | `RowStyle` | `MokaListRowStyle` | `Standard` | `Tree` sizes the rows like `MokaTree`'s, for a list that sits with a tree in one sidebar. See [Rows that match a tree](#rows-that-match-a-tree) |
 | `EndFit` | `MokaListEndFit` | `Keep` | Who gives way in a narrow row: `Keep` cuts the text, `Wrap` puts the text first and `Share` cuts both. See [Text first](#text-first) |
+| `WrapSecondaryText` | `bool` | `false` | Every row's `SecondaryText` wraps onto more lines rather than ending in an ellipsis. A row's own `WrapSecondaryText` wins. See [Descriptions that wrap](#descriptions-that-wrap) |
 
 ## MokaListItem Parameters
 
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
 | `Text` | `string?` | -- | Primary line |
-| `SecondaryText` | `string?` | -- | Smaller second line |
+| `SecondaryText` | `string?` | -- | Smaller second line, one line ending in an ellipsis unless it wraps |
+| `WrapSecondaryText` | `bool?` | `null` | `true` wraps `SecondaryText` onto more lines, `false` keeps it to one; null follows the list's `WrapSecondaryText` |
 | `Icon` | `MokaIconDefinition?` | -- | Leading icon |
-| `IconContent` | `RenderFragment?` | -- | Anything in the leading icon's place, such as an emoji, a small picture or a `MokaIdenticon`, in the icon's box and spacing. Wins over `Icon`; hidden from screen readers like the icon |
+| `IconContent` | `RenderFragment?` | -- | Anything in the leading icon's place, such as an emoji, a small picture or a `MokaIdenticon`, in the icon's box and spacing; something bigger, such as an avatar, widens the box. Wins over `Icon`; hidden from screen readers like the icon |
 | `IconColor` | `string?` | -- | The leading icon's color: hex, a keyword or a color function such as `var()` |
 | `Label` | `MokaLabelColor?` | -- | A color someone gave the item. By default the icon, or `IconContent`, takes it, and an item with no icon gets a dot before its name. `IconColor` wins on the icon |
 | `LabelMark` | `MokaLabelMark` | `Icon` | How `Label` shows: `Icon`, `TintedIcon` (also a soft fill inside an outline icon) or `Dot` (a dot before the name, the icon keeps its color) |
@@ -70,7 +72,12 @@ order: 87
 ## Anything Where the Icon Sits
 
 `IconContent` takes the leading icon's place at the same size and spacing, for an emoji, a small picture or a
-`MokaIdenticon`.
+`MokaIdenticon`. A picture or an `svg` fills the icon's box, and text, with the `span` or `i` an emoji or an icon font
+comes in, is set at the icon's size there. A box bigger than the icon, such as a `MokaAvatar`, widens the icon's box to
+its own size rather than spilling over the text, so that row's text starts further along; a box the icon's size or
+smaller keeps the icon's box, so mixed rows stay aligned. Give a component that has a size of its own, such as
+`MokaIdenticon`, the icon's size (`SizeValue="16px"`, 14px under `RowStyle="Tree"`) to keep its row in line with the
+others.
 
 ```razor
 <MokaList>
@@ -79,9 +86,28 @@ order: 87
         <IconContent>&#x1F331;</IconContent>
     </MokaListItem>
     <MokaListItem Text="Dana Kim" SecondaryText="dana@example.com">
-        <IconContent><MokaIdenticon Value="dana@example.com" IdenticonSize="16" /></IconContent>
+        <IconContent><MokaIdenticon Value="dana@example.com" SizeValue="16px" /></IconContent>
+    </MokaListItem>
+    <MokaListItem Text="Sam Lee" SecondaryText="Can edit">
+        <IconContent><MokaAvatar Initials="SL" Size="MokaSize.Sm" /></IconContent>
     </MokaListItem>
 </MokaList>
+```
+
+## Descriptions That Wrap
+
+`SecondaryText` stays on one line and ends in an ellipsis. `WrapSecondaryText` lets it take as many lines as it needs,
+a word longer than the row, such as a path, breaking inside it. Set it on `MokaList` for every row, or on a row; a row's
+own setting wins either way, so `WrapSecondaryText="false"` keeps one row to a line in a list that wraps.
+
+```blazor-preview
+<div style="max-width: 18rem;">
+    <MokaList Bordered WrapSecondaryText>
+        <MokaListItem Text="Nightly backup" Icon="MokaIcons.File.DatabaseBackup"
+                      SecondaryText="Copied 1,204 files to the backup server in 3 minutes, 2 skipped" />
+        <MokaListItem Text="Share" Icon="MokaIcons.File.Folder" SecondaryText="/mnt/storage/shares/projects/quarterly-reports" />
+    </MokaList>
+</div>
 ```
 
 ## Label Colors

@@ -1,12 +1,12 @@
 ---
 title: Sortable
-description: Drag-to-reorder list with vertical/horizontal orientation, drag handles, and disabled items.
+description: A list people reorder by dragging or from the keyboard, in a column or a row, with drag handles and disabled items.
 order: 12
 ---
 
 # Sortable
 
-`MokaSortable<TItem>` provides drag-and-drop list reordering powered by a lightweight JS module. It works with any `IList<TItem>` and automatically mutates the list in-place on a successful drop. An `OnReorder` callback fires with old and new indices for external state synchronisation.
+`MokaSortable<TItem>` is a list people reorder by dragging an item, or its handle, or from the keyboard. It works with any `IList<TItem>` and moves the item in the list itself on a drop, then raises `OnReorder` once with the old and new indices so you can save the order.
 
 ## Parameters
 
@@ -15,10 +15,13 @@ order: 12
 | `Items` | `IList<TItem>` | **required** | The mutable list to render and reorder |
 | `ItemTemplate` | `RenderFragment<TItem>?` | - | Custom item renderer |
 | `OnReorder` | `EventCallback<(int OldIndex, int NewIndex)>` | - | Fired after a successful reorder |
-| `DragHandle` | `bool` | `false` | Only the grip handle initiates drag |
-| `Horizontal` | `bool` | `false` | Horizontal flex layout |
-| `IsItemDisabled` | `Func<TItem, bool>?` | - | Per-item disabled predicate |
+| `DragHandle` | `bool` | `false` | Only the grip handle starts a drag. The grip is 14 px with a 24 px hit area. Keyboard moves start from the item either way |
+| `Horizontal` | `bool` | `false` | Lays the items out in a row that wraps. From the keyboard Left and Right move an item (swapped right to left), and Up and Down in a column |
+| `IsItemDisabled` | `Func<TItem, bool>?` | - | Per-item disabled predicate. A disabled item can't be dragged, picked up or reached with Tab |
 | `ItemKey` | `Func<TItem, object>?` | - | Identifies an item across renders, so a moved item keeps its DOM and state. Without it the item itself is the key. Items that share a key render unkeyed instead of throwing |
+| `ItemLabel` | `Func<TItem, string?>?` | - | An item's name for screen readers when it shows more than its name, such as a task's title. Unset, the item's text names it |
+| `Text` | `MokaSortableText?` | - | The words a screen reader hears while an item moves. English unless set. See [Keyboard](#keyboard) |
+| `Disabled` | `bool` | `false` | Stops items from moving: no dragging and no keyboard moves, and the items leave the tab order |
 | `Class` | `string?` | - | Additional CSS classes on the container |
 | `Style` | `string?` | - | Additional inline styles |
 
@@ -54,12 +57,12 @@ order: 12
 
 ## Drag Handle
 
-When `DragHandle` is true only the `.moka-sortable-handle` element initiates drag. The rest of the item receives normal pointer events.
+When `DragHandle` is true the list draws a grip at the start of each item, and only the grip starts a drag. The rest of the item takes the pointer as usual, so text can be selected and controls inside it clicked. The grip is 14 px, with a 24 px hit area around it (WCAG 2.2, 2.5.8) that doesn't move the layout.
 
 ```blazor-preview
 @code {
-    record Task(string Id, string Title);
-    List<Task> _tasks = [
+    record TaskItem(string Id, string Title);
+    List<TaskItem> _tasks = [
         new("1", "Design system audit"),
         new("2", "Update dependencies"),
         new("3", "Write release notes"),
@@ -67,15 +70,46 @@ When `DragHandle` is true only the `.moka-sortable-handle` element initiates dra
     ];
 }
 
-<MokaSortable Items="_tasks" DragHandle ItemKey="t => t.Id">
+<MokaSortable Items="_tasks" DragHandle ItemKey="t => t.Id" ItemLabel="t => t.Title">
     <ItemTemplate Context="task">
-        <div style="display:flex;align-items:center;gap:8px;padding:8px;
-                    border:1px solid var(--moka-border-color);border-radius:4px">
-            <span class="moka-sortable-handle" style="cursor:grab;color:var(--moka-color-text-secondary)">
-                <MokaIcon Icon="MokaIcons.Content.Sort" Size="MokaSize.Sm" />
-            </span>
-            @task.Title
-        </div>
+        <span>@task.Title</span>
+    </ItemTemplate>
+</MokaSortable>
+```
+
+## Keyboard
+
+Every item is a tab stop, described to screen readers by `MokaSortableText.Instructions`. A disabled item isn't.
+
+| Key | Action |
+|-----|--------|
+| Space | Pick the focused item up. It stays in place, raised, and a bar shows where it would land |
+| Up / Down | Move where it would land, in a column |
+| Left / Right | Move where it would land, in a row (`Horizontal`). Right to left, Left moves it on |
+| Home / End | Move it to the start or the end |
+| Space / Enter | Drop it there. Focus follows it to its new place |
+| Escape / Tab | Put it back where it was |
+
+Keys pressed on a control inside an item are the control's, and keys with Ctrl, Alt or Cmd are left to the page. While an item moves nothing reaches .NET: the browser moves the bar and speaks each step through a status region. Only the drop calls .NET, which moves the item in `Items` and raises `OnReorder` once, as a drag does.
+
+`Text` holds what a screen reader hears. Its announcements are templates: `{item}` is the item's `aria-label` (from `ItemLabel`), else its text, `{position}` the place counted from 1, and `{count}` how many items the list holds.
+
+```blazor-preview
+@code {
+    List<string> _files = ["report.pdf", "photo.jpg", "notes.txt"];
+    MokaSortableText _words = new()
+    {
+        Instructions = "Space picks the file up, the arrows move it, Space drops it, Escape puts it back.",
+        PickedUp = "{item} picked up, {position} of {count}.",
+        Moving = "{position} of {count}.",
+        Dropped = "{item} dropped, {position} of {count}.",
+        Cancelled = "{item} back at {position}."
+    };
+}
+
+<MokaSortable Items="_files" Text="_words">
+    <ItemTemplate Context="file">
+        <span>@file</span>
     </ItemTemplate>
 </MokaSortable>
 ```

@@ -10,8 +10,14 @@ namespace Moka.Red.Primitives.Typography;
 ///     Renders a semantic &lt;a&gt; element, or a &lt;button&gt; drawn as a link when it has an
 ///     <see cref="OnClick" /> and no <see cref="Href" />.
 /// </summary>
+/// <remarks>
+///     A link sits in running text, so it takes the size of the text around it unless the page passes <c>Size</c> or
+///     <c>SizeValue</c>.
+/// </remarks>
 public partial class MokaLink
 {
+	private bool _sizeGiven;
+
 	/// <summary>Content to render inside the link.</summary>
 	[Parameter]
 	public RenderFragment? ChildContent { get; set; }
@@ -68,11 +74,13 @@ public partial class MokaLink
 
 	/// <inheritdoc />
 	protected override string? CssStyle => SpacingStyle()
-		.AddStyle("font-size", SizeValue ?? MokaEnumHelpers.ToFontSize(Size))
+		.AddStyle("font-size", FontSize)
 		.AddStyle("font-weight", Weight.HasValue ? MokaEnumHelpers.ToCssValue(Weight.Value) : null)
 		.AddStyle("color", Color.HasValue ? $"var(--moka-color-{ColorToKebab(Color.Value)})" : null)
 		.AddStyle(Style)
 		.Build();
+
+	private string? FontSize => SizeValue ?? (_sizeGiven ? MokaEnumHelpers.ToFontSize(Size) : null);
 
 	/// <inheritdoc />
 	protected override string CssClass => new CssBuilder(RootClass)
@@ -80,6 +88,15 @@ public partial class MokaLink
 		.AddClass("moka-link--button", IsButton)
 		.AddClass(Class)
 		.Build();
+
+	/// <summary>Notes whether the page set <c>Size</c>, which has a default and so can't say so itself.</summary>
+	/// <param name="parameters">The parameters the page passed, with the cascaded values.</param>
+	/// <returns>The task of the base class.</returns>
+	public override Task SetParametersAsync(ParameterView parameters)
+	{
+		_sizeGiven = parameters.TryGetValue<MokaSize>(nameof(Size), out _);
+		return base.SetParametersAsync(parameters);
+	}
 
 	private Task HandleClickAsync(MouseEventArgs args) =>
 		IsButton && Disabled ? Task.CompletedTask : OnClick.InvokeAsync(args);

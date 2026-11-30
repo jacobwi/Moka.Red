@@ -264,8 +264,12 @@ public partial class MokaContextMenu : ComponentBase, IAsyncDisposable
 	// row of its own from one of a sub-menu's and ignore the latter.
 	private int HoverIndexBase => ParentMenu is null ? 0 : ParentMenu.HoverIndexBase + ParentMenu.GetActionItems().Count;
 
+	// Whether the last render drew the menu. Closed, it draws nothing, so new parameters while it stays closed (a trigger
+	// with no host passes its items on every render) need no render; the render that closes it still runs.
+	private bool _drawnOpen;
+
 	/// <inheritdoc />
-	protected override bool ShouldRender() => true;
+	protected override bool ShouldRender() => Visible || _drawnOpen;
 
 	/// <inheritdoc />
 	protected override void OnParametersSet()

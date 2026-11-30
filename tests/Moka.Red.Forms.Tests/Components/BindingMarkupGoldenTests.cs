@@ -80,7 +80,8 @@ public sealed class BindingMarkupGoldenTests : BunitContext
 	[MemberData(nameof(Bound))]
 	public void TypedTimePicker(bool bound) => Golden("time-picker-typed", bound, () => Render<MokaTimePicker>(p =>
 	{
-		p.Add(x => x.Id, "probe").Add(x => x.Label, "Starts").Add(x => x.Typed, true).Add(x => x.Value, new TimeSpan(9, 30, 0));
+		p.Add(x => x.Id, "probe").Add(x => x.Label, "Starts").Add(x => x.Typed, true).Add(x => x.Hour12, false)
+			.Add(x => x.Value, new TimeSpan(9, 30, 0));
 		if (bound)
 		{
 			p.Add(x => x.ValueChanged, v => _fields.Time = v).Add(x => x.ValueExpression, Expr(() => _fields.Time));

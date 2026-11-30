@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Moka.Red.Data.Common;
 using Moka.Red.Data.Table;
+using Moka.Red.Tests.Shared;
 using Moka.Red.Primitives.SegmentedControl;
 using static Moka.Red.Data.Tests.Components.TableKit;
 
@@ -516,6 +517,22 @@ public class MokaTablePhaseThreeTests : BunitContext
 		});
 
 		cut.WaitForAssertion(() => Assert.Equal(["25", "15"], cut.FindAll(".moka-table-facet-count").Select(static e => e.TextContent)));
+	}
+
+	// The narrow layout's stacking rule named the query container itself, which a container query can't style, so the
+	// facet panel stayed beside the rows however narrow the table got.
+	[Fact]
+	public void TheFacetPanel_StacksOverTheRows_InANarrowTable()
+	{
+		IRenderedComponent<MokaTable<Person>> cut = Render<MokaTable<Person>>(p => p
+			.Add(t => t.FilterControls, MokaTableFilterControls.Facets)
+			.Add(t => t.ChildContent, Columns(Name, Team with { Filterable = true, FilterType = MokaColumnFilterType.Select }))
+			.Add(t => t.Items, People));
+
+		Assert.NotNull(cut.Find(".moka-table-faceted > .moka-table-faceted-row > .moka-table-facets"));
+		Assert.Equal("moka-table-faceted / inline-size", ScopedCss.Declarations("MokaTable.razor.css", ".moka-table-faceted")["container"]);
+		Assert.False(ScopedCss.Declarations("MokaTable.razor.css", ".moka-table-faceted").ContainsKey("flex-direction"));
+		Assert.Equal("column", ScopedCss.Declarations("MokaTable.razor.css", ".moka-table-faceted-row")["flex-direction"]);
 	}
 
 	[Fact]

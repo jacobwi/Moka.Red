@@ -263,6 +263,27 @@ public class MokaContextMenuTriggerTests : BunitContext
 		Assert.Empty(cut.FindAll("[role=menu]"));
 	}
 
+	[Fact]
+	public async Task AClosedMenu_DoesNotRenderForNewItems_ButOpensAndClosesAsBefore()
+	{
+		IRenderedComponent<MokaContextMenuTrigger> cut = RenderTrigger(MokaContextMenuTriggerType.RightClick);
+		IRenderedComponent<MokaContextMenu> menu = cut.FindComponent<MokaContextMenu>();
+		int closedRenders = menu.RenderCount;
+
+		for (int i = 0; i < 3; i++)
+		{
+			cut.Render(p => p.Add(x => x.Items, [new MokaContextMenuItem { Text = $"Item {i}" }]));
+		}
+
+		Assert.Equal(closedRenders, menu.RenderCount);
+
+		await cut.Find(".moka-ctx-trigger").ContextMenuAsync(new MouseEventArgs { ClientX = 10, ClientY = 10, Button = 2 });
+		Assert.Equal(["Item 2"], Rows(cut.Find("[role=menu]")).Select(Text));
+
+		await cut.Find("[role=menu]").KeyDownAsync(new KeyboardEventArgs { Key = "Escape" });
+		cut.WaitForAssertion(() => Assert.Empty(cut.FindAll("[role=menu]")));
+	}
+
 	private IRenderedComponent<MokaContextMenuTrigger> RenderTrigger(MokaContextMenuTriggerType trigger, bool disabled = false) =>
 		Render<MokaContextMenuTrigger>(p => p
 			.Add(x => x.Items, Items)

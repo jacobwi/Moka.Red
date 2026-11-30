@@ -95,7 +95,7 @@ export function bind(root, ref, options) {
 		inside: false,
 		focused: false,
 		holding: false,
-		pointerDownAt: 0,
+		pointerDownAt: -Infinity,
 		wheelBound: false,
 		measured: null,
 		bucket: 0,
@@ -624,7 +624,7 @@ function panelState(state, panel, surface) {
 	if (!ps) {
 		ps = {
 			panel, surface: null, overlay: null, parts: {}, geo: null, geoVersion: NaN, pulling: false, missing: false,
-			active: null, pin: -1, lastPointer: null, wasActive: -1, gesture: null, preview: null, touches: new Map(),
+			active: null, lastLit: null, pin: -1, lastPointer: null, wasActive: -1, gesture: null, preview: null, touches: new Map(),
 			commitTimer: 0, previewTimer: 0, hintTimer: 0, swallowClick: false, clickWaiting: null, lifted: [], syncWant: undefined,
 			rowsObserver: null, layout: null, layoutVersion: NaN, layoutPulling: false, layoutMissing: false, keyWaiting: null
 		};
@@ -1102,20 +1102,37 @@ function click(state, e) {
 		return;
 	}
 	const touched = e.pointerType === 'touch' || (e.pointerType === '' && touching.has(state));
+
+	// A part that is a button or a link does what it does; it doesn't also pin.
+	if (state.options.hit && e.target instanceof Element && e.target.closest('[data-i]')?.closest('button, a')) return;
+
+	pointAt(state, ps, e);
 	const a = ps.active;
 	if (!a) {
 		if (ps.pulling) ps.clickWaiting = { touched };
 		return;
 	}
-
-	// A part that is a button or a link does what it does; it doesn't also pin.
-	if (state.options.hit && e.target instanceof Element && e.target.closest('[data-i]')?.closest('button, a')) return;
 	act(state, ps, a, touched);
 }
 
+// A click finds the point it landed on the way the pointer does, so a first tap, or a click no move came before, acts on
+// that point rather than on nothing. A click with no position, as a key or assistive technology sends, keeps the point
+// already lit, unless it landed on a part.
+function pointAt(state, ps, e) {
+	if (!(e.detail > 0) && !(state.options.hit && markOf(ps, e.target))) return;
+	ps.lastPointer = { x: e.clientX, y: e.clientY, target: e.target };
+	hover(state, ps, e.clientX, e.clientY, e.target);
+}
+
 function act(state, ps, a, touched) {
+	remember(ps, a.series, a.drawn);
 	if (state.options.pin && (!touched || ps.wasActive === a.drawn)) togglePin(state, ps, a.drawn);
 	if (state.options.select) call(state, 'OnSelect', ps.panel, a.series, a.drawn);
+}
+
+// The point the keys or a click last lit, which the keyboard grid lights again when the focus comes back.
+function remember(ps, seriesIndex, drawn) {
+	ps.lastLit = { series: seriesIndex, drawn, version: version(ps) };
 }
 
 function doubleClick(state, e) {
@@ -1131,6 +1148,7 @@ function setActive(state, ps, seriesIndex, drawn, via, at) {
 	const before = ps.active;
 	ps.active = { series: seriesIndex, drawn, via, py: at ? at.py : null, px: at ? at.px : null };
 	const moved = !before || before.drawn !== drawn || before.series !== seriesIndex;
+	if (via === 'key') remember(ps, seriesIndex, drawn);
 
 	state.root.toggleAttribute('data-moka-pick', !!state.options.select && via === 'pointer');
 	if (moved || before.via !== via) paint(state, ps);
@@ -1665,9 +1683,11 @@ function focusIn(state, e) {
 	focusFirst(state, ps);
 }
 
+// The keyboard grid always has a part lit while it has the focus, as the WAI-ARIA grid pattern asks: the one lit already,
+// else the one the keys or a click last lit, else the first (a line's newest point, a bar chart's last column).
 function focusFirst(state, ps) {
 	// A listed layout is pulled as the keys arrive, so the first arrow rarely waits for it.
-	if (state.options.hit) layoutOf(state, ps);
+	const layout = state.options.hit ? layoutOf(state, ps) : null;
 	if (ps.active && ps.active.via !== 'sync') {
 		setActive(state, ps, ps.active.series, ps.active.drawn, 'key');
 		return;
@@ -1676,13 +1696,29 @@ function focusFirst(state, ps) {
 		ps.pendingFocus = true;
 		return;
 	}
-	const first = visibleSeries(ps)[0];
 	const rows = state.options.orientation === 'rows';
 	const columns = state.options.find === 'column' || rows;
-	const seriesIndex = columns ? -1 : first ? first.index : 0;
-	const drawn = rows || state.options.hit ? Math.min(0, count(ps) - 1) : columns ? count(ps) - 1 : latest(ps, seriesIndex);
-	if (drawn >= 0) setActive(state, ps, seriesIndex, drawn, 'key');
-	if (rows && drawn >= 0) reveal(ps, drawn, count(ps));
+	const again = litBefore(state, ps);
+	const first = visibleSeries(ps)[0];
+	// A point a click picked on a line names no series; the keys walk one, the first visible.
+	const seriesIndex = columns ? -1 : again?.series >= 0 ? again.series : first ? first.index : 0;
+	const drawn = again ? again.drawn
+		: rows || state.options.hit ? Math.min(0, count(ps) - 1) : columns ? count(ps) - 1 : latest(ps, seriesIndex);
+	if (drawn < 0) return;
+	setActive(state, ps, seriesIndex, drawn, 'key');
+	if (rows) reveal(ps, drawn, count(ps));
+	else if (layout) revealPart(state, ps, layout, drawn);
+}
+
+// The part lit last, while it is still there to light: cells and rows keep their places when the data changes, points
+// along a line may not, so a line's is kept only for the data it was lit in.
+function litBefore(state, ps) {
+	const last = ps.lastLit;
+	if (!last || last.drawn >= count(ps)) return null;
+	const places = state.options.hit || state.options.orientation === 'rows';
+	if (!places && last.version !== version(ps)) return null;
+	if (last.series >= 0 && !visibleSeries(ps).some(s => s.index === last.series)) return null;
+	return last;
 }
 
 // Points along lines need where they are drawn; bars in even slots and rows don't, since a slot is its index. Bars at
@@ -1788,8 +1824,15 @@ function keyDown(state, e) {
 		}
 		case 'Enter':
 		case ' ':
-			if (!a || (!o.pin && !o.select)) return;
+			if (!o.pin && !o.select) return;
 			e.preventDefault();
+			// Nothing lit, as after a click focused the grid and the pointer left: the key lights the part the focus would,
+			// and the next press acts on what is shown.
+			if (!a) {
+				focusFirst(state, ps);
+				return;
+			}
+			remember(ps, a.series, a.drawn);
 			if (o.pin) togglePin(state, ps, a.drawn);
 			if (o.select && e.key === 'Enter') call(state, 'OnSelect', ps.panel, a.series, a.drawn);
 			return;

@@ -41,6 +41,17 @@
 	</MokaHeatmap>
 </DemoSection>
 
+<DemoSection Id="a-narrow-band" Title="A narrow band" Description="Disk temperatures from 29 to 52 degrees on a ramp from zero crowd the deepest steps. MinGridValue starts the ramp at 25, so they use every step; a value at or below the floor takes the lightest. The key, the tooltip, the table and the labels follow. MinValue does the same for a calendar's counts, keeping a day with nothing empty.">
+	<DemoToggle Label="Start the ramp at 25" @bind-Value="_floored"/>
+	<MokaHeatmap Layout="MokaHeatmapLayout.Grid" GridValues="@BayTemperatures" RowLabels="@Shelves" ColumnLabels="@BayNames"
+	             MinGridValue="@(_floored ? 25 : null)" MaxGridValue="55" CellLabel="BayLabel" UnknownText="Empty" ShowScale="true"
+	             ScalePlacement="MokaHeatmapScalePlacement.GridEnd" LessText="@(_floored ? "25°" : "0°")" MoreText="55°"
+	             Title="Drive bays" Tooltip="MokaChartTooltip.Auto" Keyboard="true" Controls="MokaChartControls.View"
+	             Label="Drive bays by temperature"/>
+	<MokaHeatmap Data="@Builds" Weeks="12" MinValue="@(_floored ? 40 : null)" MaxValue="60" Ramp="MokaHeatmapRamp.Steps"
+	             ShowScale="true" Label="Builds a day"/>
+</DemoSection>
+
 <DemoSection Id="in-a-centred-flex-parent" Title="In a centred flex parent">
 	<div style="display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: var(--moka-spacing-md);">
 		<MokaHeatmap Layout="MokaHeatmapLayout.Grid" GridValues="@Presence" RowLabels="@PresenceDays" RowFigures="@PresenceTotals"
@@ -152,6 +163,13 @@
 	private static readonly IReadOnlyList<MokaHeatmapLabelInk> LabelInks = Enum.GetValues<MokaHeatmapLabelInk>();
 
 	private MokaHeatmapLabelInk _labelInk;
+
+	private bool _floored = true;
+
+	private static readonly Dictionary<DateTime, int> Builds = Enumerable.Range(0, 84)
+		.Select(i => DateTime.Today.AddDays(-i))
+		.Where(day => day.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))
+		.ToDictionary(day => day, day => 40 + (day.DayOfYear * 7) % 21);
 
 	private static string? BayLabel(int shelf, int bay, double celsius) =>
 		double.IsNaN(celsius) ? "Empty" : $"{Drives[shelf * 4 + bay]} {celsius.ToString("0", CultureInfo.InvariantCulture)}°";

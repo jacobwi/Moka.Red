@@ -42,6 +42,44 @@
 	<p>Last activated: <code id="list-last-activated">@(_lastListClick ?? "nothing yet")</code></p>
 </DemoSection>
 
+<DemoSection Id="wrapping-descriptions" Title="Descriptions that wrap"
+             Description="WrapSecondaryText lets a row's second line wrap rather than end in an ellipsis, a word longer than the row breaking inside it. Set it on the list for every row, or on a row, either way.">
+	<div style="display: grid; gap: var(--moka-spacing-md); max-width: 18rem;">
+		<MokaList Bordered aria-label="One line">
+			<MokaListItem Text="Nightly backup" Icon="MokaIcons.File.DatabaseBackup"
+			              SecondaryText="Copied 1,204 files to the backup server in 3 minutes, 2 skipped"/>
+		</MokaList>
+		<MokaList Bordered WrapSecondaryText aria-label="Wrapped">
+			<MokaListItem Text="Nightly backup" Icon="MokaIcons.File.DatabaseBackup"
+			              SecondaryText="Copied 1,204 files to the backup server in 3 minutes, 2 skipped"/>
+			<MokaListItem Text="Share" Icon="MokaIcons.File.Folder" SecondaryText="/mnt/storage/shares/projects/quarterly-reports"/>
+			<MokaListItem Text="Kept on one line" Icon="MokaIcons.File.Document" WrapSecondaryText="false"
+			              SecondaryText="This row asks for one line though the list wraps"/>
+		</MokaList>
+	</div>
+</DemoSection>
+
+<DemoSection Id="bigger-than-an-icon" Title="Bigger than an icon"
+             Description="IconContent bigger than the icon, such as an avatar, widens the icon's box rather than spilling over the text. An icon, a picture, an emoji or an identicon the icon's size keeps the icon's box.">
+	<div style="width: 320px;">
+		<MokaList Bordered>
+			<MokaListItem Text="Dana Kim" SecondaryText="Owner">
+				<IconContent><MokaAvatar Initials="DK" Size="MokaSize.Sm"/></IconContent>
+			</MokaListItem>
+			<MokaListItem Text="Sam Lee" SecondaryText="Can edit">
+				<IconContent><MokaAvatar Initials="SL" Size="MokaSize.Sm"/></IconContent>
+			</MokaListItem>
+			<MokaListItem Text="Build server" SecondaryText="Read only" Icon="MokaIcons.Content.Server"/>
+			<MokaListItem Text="Trip to Oslo">
+				<IconContent>&#x2708;&#xFE0F;</IconContent>
+			</MokaListItem>
+			<MokaListItem Text="Shared with Dana">
+				<IconContent><MokaIdenticon Value="dana@example.com" SizeValue="16px"/></IconContent>
+			</MokaListItem>
+		</MokaList>
+	</div>
+</DemoSection>
+
 <DemoSection Id="end-fit" Title="Text first in a narrow row" Description="EndFit decides who gives way in a narrow row: Keep (the default) cuts the text, Wrap wraps the end content first and Share cuts both alike.">
 	<div style="display: grid; gap: var(--moka-spacing-md); max-width: 15rem;">
 		@foreach (MokaListEndFit fit in Enum.GetValues<MokaListEndFit>())

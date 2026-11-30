@@ -38,8 +38,8 @@ public partial class MokaStat
 
 	/// <summary>
 	///     Anything drawn in the icon's place, such as an emoji, a small picture or a <c>MokaIdenticon</c>, in the same
-	///     box as <see cref="Icon" />, which it wins over. Pictures and SVG fill the box; text is set at the box's size.
-	///     Hidden from screen readers like the icon.
+	///     box as <see cref="Icon" />, which it wins over. Pictures and SVG fill the box; text is set at the box's size; a
+	///     box bigger than the icon, such as an avatar, widens it. Hidden from screen readers like the icon.
 	/// </summary>
 	[Parameter]
 	public RenderFragment? IconContent { get; set; }

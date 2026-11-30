@@ -25,6 +25,7 @@ order: 31
 | `CloseOnEscape` | `bool` | `true` | Closes the drawer when the Escape key is pressed |
 | `Overlay` | `bool` | `true` | Shows a semi-transparent backdrop behind the drawer and makes it modal: it takes focus, holds Tab and stops the page behind it from scrolling |
 | `PaneFrom` | `string?` | -- | The window width from which the drawer is a side pane where its markup sits, not modal. See [Side pane on a wide window](#side-pane-on-a-wide-window) |
+| `PanePlacement` | `MokaPanePlacement` | `Stretch` | How a left or right pane sits in its row: as tall as the row, as tall as its content, or kept in view. See [Keeping the pane in view](#keeping-the-pane-in-view) |
 | `ChildContent` | `RenderFragment?` | -- | Content rendered inside the drawer body |
 | `Class` | `string?` | -- | Additional CSS classes |
 | `Style` | `string?` | -- | Additional inline styles |
@@ -142,6 +143,26 @@ when `Overlay` is on.
 The switch waits for the browser through a [media query](/layout/media-query), so the pane is drawn while
 prerendering and on a static page. A window that turns narrow while it's open turns it into the drawer, with the trap
 and the lock, and back again.
+
+### Keeping the pane in view
+
+By default the pane is as tall as the row it sits in, so beside a long list its header and content scroll out of view
+with the page. `PanePlacement` changes that:
+
+| Value | The pane |
+|-------|----------|
+| `Stretch` | As tall as the row (the default) |
+| `Start` | As tall as its content, at the top of the row, scrolling with the page |
+| `Sticky` | At the top of the row and kept in view while the page scrolls, below a fixed app bar and above an action bar, never taller than the window; its content scrolls inside it |
+
+```razor
+<MokaDrawer @bind-Open="_open" Position="MokaDrawerPosition.Right" PaneFrom="1000px" PanePlacement="MokaPanePlacement.Sticky">
+    ...
+</MokaDrawer>
+```
+
+It applies to left and right panes; a top or bottom pane takes the row's width whatever it says. `Start` and `Sticky` need the row not to stretch its items past them, which a flex or grid row allows, and `Sticky`
+needs no scrolling box between the pane and the window.
 
 ## Keyboard and Focus
 

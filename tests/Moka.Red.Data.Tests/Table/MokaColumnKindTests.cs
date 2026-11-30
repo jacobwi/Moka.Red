@@ -8,6 +8,7 @@ using Moka.Red.Core.Icons;
 using Moka.Red.Core.Utilities;
 using Moka.Red.Data.Table;
 using Moka.Red.Icons;
+using Moka.Red.Tests.Shared;
 
 #pragma warning disable BL0005, CA2000 // The value, text and export tests read a kind's own hooks on an instance made for them, never mounted.
 
@@ -248,6 +249,21 @@ public sealed class MokaColumnKindTests : BunitContext
 
 		Assert.True(menu.Visible);
 		Assert.Equal("Edit Ada Lovelace", Assert.Single(menu.Items).Text);
+	}
+
+	// The button is 20 px. moka-hit-target centres a 24 px hit area on it (WCAG 2.2, 2.5.8), inside the cell's padding,
+	// and needs the button to keep its own position.
+	[Fact]
+	public void ARowMenuButton_HasATwentyFourPixelHitArea()
+	{
+		Services.AddSingleton<IMokaContextMenuService>(new MokaContextMenuService());
+		IRenderedComponent<MokaTable<Row>> cut = Table(b => Kind<MokaRowMenuColumn<Row>>(b, null, c =>
+			c.Items = static r => [new MokaContextMenuItem { Text = $"Edit {r.Name}" }]));
+
+		Assert.All(cut.FindAll("tbody .moka-row-menu-cell"), button => Assert.Contains("moka-hit-target", button.ClassList));
+		IReadOnlyDictionary<string, string> button = ScopedCss.Declarations("MokaRowMenuColumn.razor.css", ".moka-row-menu-cell");
+		Assert.DoesNotContain("position", button.Keys);
+		Assert.DoesNotContain("overflow", button.Keys);
 	}
 
 	[Fact]

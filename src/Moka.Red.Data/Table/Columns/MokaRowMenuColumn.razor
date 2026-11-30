@@ -37,7 +37,7 @@
 	{
 		string label = Words.RowMenu(ItemName?.Invoke(item));
 		return @<MokaTooltip Text="@label" Position="MokaTooltipPosition.Left">
-			<button type="button" class="moka-row-menu-cell" aria-label="@label" aria-haspopup="menu"
+			<button type="button" class="moka-row-menu-cell moka-hit-target" aria-label="@label" aria-haspopup="menu"
 			        data-moka-act="@ActionAttribute(OpenAction)">
 				<MokaIcon Icon="MokaIcons.Navigation.MoreVertical" SizeValue="16px"/>
 			</button>

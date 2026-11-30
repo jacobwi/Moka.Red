@@ -84,7 +84,22 @@ One of an item's `Values`, `new MokaDataListValue(text, note)`.
 
 ## Horizontal Layout
 
-Each term is at least 8rem wide. When there isn't 8rem left beside it, the value moves under its term, so a narrow card never cuts it off. A long value with no spaces, such as a key, breaks wherever it has to.
+Each term is at least 8rem wide. When there isn't 8rem left beside it, the value moves under its term, so a narrow card never cuts it off. A value also moves under its term when a run it can't break at a space, such as a path, a key or an address, doesn't fit beside the term, rather than breaking that run a few characters at a time beside it. Under the term the value takes the row, and a run longer than the row breaks wherever it has to. Words in a sentence still wrap beside the term.
+
+```blazor-preview
+<div style="width: 310px">
+    <MokaDataList Items="mounts" Orientation="MokaDirection.Row" />
+</div>
+
+@code {
+    IReadOnlyList<MokaDataListItem> mounts = new[]
+    {
+        new MokaDataListItem("Share", "backups") { Mono = true, Copyable = true },
+        new MokaDataListItem("Data", "/mnt/fast/appdata/files") { Mono = true, Copyable = true },
+        new MokaDataListItem("Status", "Mounted, read and write, last checked a minute ago")
+    };
+}
+```
 
 ```blazor-preview
 <MokaDataList Items="serverInfo" Orientation="MokaDirection.Row" />

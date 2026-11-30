@@ -34,6 +34,23 @@ public partial class MokaDataListCssTests
 		Assert.Equal("1 1 8rem", ScopedCss.Declarations(Css, ".moka-data-list--row ::deep > div > dd")["flex"]);
 	}
 
+	// A path or a key in a Row list broke a character at a time beside its term: anywhere let the value's minimum be one
+	// character. break-word leaves its longest run whole, so the value's automatic minimum is that run, and a value whose
+	// run doesn't fit beside the term moves under it, where it's capped at the row and a longer run still breaks.
+	[Fact]
+	public void InARow_AValueWhoseLongestRunDoesntFitBesideTheTerm_MovesUnderIt()
+	{
+		IReadOnlyDictionary<string, string> value = ScopedCss.Declarations(Css, ".moka-data-list--row ::deep > div > dd");
+		Assert.Equal("auto", value["min-width"]);
+		Assert.Equal("100%", value["max-width"]);
+		Assert.Equal("break-word", value["overflow-wrap"]);
+
+		Assert.Equal("break-word", ScopedCss.Declarations(Css,
+			".moka-data-list--row ::deep > div > dd .moka-copyable--wrap > .moka-copyable__value")["overflow-wrap"]);
+		Assert.Equal("break-word", ScopedCss.Declarations(Css,
+			".moka-data-list--row.moka-data-list--copy-value ::deep > div > dd > .moka-tooltip-trigger > .moka-data-list-copy-value")["overflow-wrap"]);
+	}
+
 	[Fact]
 	public void Striped_PadsEveryRow_SoTheTermsLineUp()
 	{

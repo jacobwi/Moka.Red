@@ -89,9 +89,7 @@ public class MokaLinkTests : BunitContext
 
 		IElement button = cut.Find("button");
 		Assert.Equal("moka-link moka-link--underline-always moka-link--button mine", button.ClassName);
-		Assert.Equal(
-			"font-size: var(--moka-font-size-base); font-weight: var(--moka-font-weight-semibold); color: var(--moka-color-error)",
-			button.GetAttribute("style"));
+		Assert.Equal("font-weight: var(--moka-font-weight-semibold); color: var(--moka-color-error)", button.GetAttribute("style"));
 		Assert.Equal("hint", button.GetAttribute("aria-describedby"));
 	}
 
@@ -151,5 +149,41 @@ public class MokaLinkTests : BunitContext
 		Assert.Equal("not-allowed", disabled["cursor"]);
 		Assert.Equal("var(--moka-color-primary-dark)",
 			ScopedCss.Declarations(Css, ".moka-link--button:hover:not(:disabled)")["color"]);
+	}
+
+	// A link sits in running text, so it takes the size of the text around it, a heading's or a caption's, as MUI's Link
+	// does by default. It wrote the base size before, whatever text it sat in.
+	[Fact]
+	public void ByDefault_TheLinkTakesTheSizeOfTheTextAroundIt()
+	{
+		IRenderedComponent<MokaLink> link = Render<MokaLink>(p => p.Add(x => x.Href, "/docs"));
+		IRenderedComponent<MokaLink> button = Render<MokaLink>(p => p.Add(x => x.OnClick, () => { }));
+
+		Assert.False(link.Find("a").HasAttribute("style"));
+		Assert.False(button.Find("button").HasAttribute("style"));
+	}
+
+	[Theory]
+	[InlineData(MokaSize.Md, "font-size: var(--moka-font-size-base)")]
+	[InlineData(MokaSize.Sm, "font-size: var(--moka-font-size-sm)")]
+	[InlineData(MokaSize.Lg, "font-size: var(--moka-font-size-lg)")]
+	public void ASizeThePagePasses_IsWritten_TheDefaultOneToo(MokaSize size, string style)
+	{
+		IRenderedComponent<MokaLink> cut = Render<MokaLink>(p => p
+			.Add(x => x.Href, "/docs")
+			.Add(x => x.Size, size));
+
+		Assert.Equal(style, cut.Find("a").GetAttribute("style"));
+	}
+
+	[Fact]
+	public void SizeValue_IsWritten_AndWinsOverSize()
+	{
+		IRenderedComponent<MokaLink> cut = Render<MokaLink>(p => p
+			.Add(x => x.Href, "/docs")
+			.Add(x => x.Size, MokaSize.Sm)
+			.Add(x => x.SizeValue, "1.25rem"));
+
+		Assert.Equal("font-size: 1.25rem", cut.Find("a").GetAttribute("style"));
 	}
 }

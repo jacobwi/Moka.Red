@@ -63,6 +63,21 @@ public partial class MokaSparkline : MokaVisualComponentBase
 	public string? Height { get; set; }
 
 	/// <summary>
+	///     The width of the box, as a CSS length such as <c>200px</c> or <c>100%</c>, or a <c>calc()</c>, <c>var()</c>,
+	///     <c>min()</c>, <c>max()</c> or <c>clamp()</c> of lengths. Wins over <see cref="FullWidth" />. Null or anything
+	///     else leaves it to <c>Size</c>.
+	/// </summary>
+	[Parameter]
+	public string? Width { get; set; }
+
+	/// <summary>
+	///     Whether the box fills the width of its container, such as a grid cell or a card, with any margin kept inside
+	///     it. The height still comes from <c>Size</c> or <see cref="Height" />.
+	/// </summary>
+	[Parameter]
+	public bool FullWidth { get; set; }
+
+	/// <summary>
 	///     What the line, area and dot are drawn in: a CSS color, or a token such as
 	///     <c>var(--moka-color-success)</c>. Wins over <c>Color</c>. Anything that isn't a color is ignored.
 	/// </summary>
@@ -107,11 +122,13 @@ public partial class MokaSparkline : MokaVisualComponentBase
 		.AddClass($"moka-sparkline--{SizeToKebab(Size)}")
 		.AddClass(Color.HasValue ? $"moka-chart-color-{ColorToKebab(Color.Value)}" : null)
 		.AddClass("moka-sparkline--muted", Muted)
+		.AddClass("moka-fill-width", FullWidth)
 		.AddClass(Class)
 		.Build();
 
 	/// <inheritdoc />
 	protected override string? CssStyle => SpacingStyle()
+		.AddStyle("width", CssValues.IsLengthExpression(Width) ? CssValues.WithPixels(Width.Trim()) : null)
 		.AddStyle("height", CssValues.IsLengthExpression(Height) ? CssValues.WithPixels(Height.Trim()) : null)
 		.AddStyle("--moka-chart-color", CssValues.IsColor(ColorValue) ? ColorValue.Trim() : null)
 		.AddStyle(Style)

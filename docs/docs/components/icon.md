@@ -89,7 +89,23 @@ Each name below is a field on its group, as in `MokaIcons.Action.Save` or `MokaI
 
 ### Status
 
-`Check`, `CheckCircle`, `Warning`, `Error`, `AlertCircle`, `Info`, `HelpCircle`, `Clock`, `Loading`, `Bell`, `BadgeCheck`, `Ban`, `Activity`, `Gauge`, `TrendingUp`, `TrendingDown`, `Shield`, `ShieldCheck`, `ShieldAlert`, `ShieldOff`, `ShieldX`, `ShieldBan`, `ShieldPlus`, `ShieldQuestion`, `Wifi`, `WifiOff`, `Signal`, `CloudOff`, `ServerOff`, `ServerCrash`, `Hourglass`, `Timer`, `TimerOff`, `AlarmClock`
+`Check`, `CheckCircle`, `Warning`, `Error`, `AlertCircle`, `Info`, `HelpCircle`, `Clock`, `Loading`, `Bell`, `BadgeCheck`, `Ban`, `Activity`, `Gauge`, `TrendingUp`, `TrendingDown`, `Shield`, `ShieldCheck`, `ShieldAlert`, `ShieldOff`, `ShieldX`, `ShieldBan`, `ShieldPlus`, `ShieldQuestion`, `Wifi`, `WifiHigh`, `WifiLow`, `WifiZero`, `WifiOff`, `Signal`, `SignalFull`, `SignalHigh`, `SignalMedium`, `SignalLow`, `SignalZero`, `CloudOff`, `ServerOff`, `ServerCrash`, `Hourglass`, `Timer`, `TimerOff`, `AlarmClock`
+
+`WifiZero`, `WifiLow`, `WifiHigh` and `Wifi`, and `SignalZero` to `SignalFull`, are strength scales: each step draws the one before it and one more mark, so a status that swaps icons as the signal changes keeps its shape. `Signal` is a plain four-bar mark, not a step of the scale.
+
+```blazor-preview
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+    <MokaIcon Icon="MokaIcons.Status.WifiZero" />
+    <MokaIcon Icon="MokaIcons.Status.WifiLow" />
+    <MokaIcon Icon="MokaIcons.Status.WifiHigh" />
+    <MokaIcon Icon="MokaIcons.Status.Wifi" />
+    <MokaIcon Icon="MokaIcons.Status.SignalZero" />
+    <MokaIcon Icon="MokaIcons.Status.SignalLow" />
+    <MokaIcon Icon="MokaIcons.Status.SignalMedium" />
+    <MokaIcon Icon="MokaIcons.Status.SignalHigh" />
+    <MokaIcon Icon="MokaIcons.Status.SignalFull" />
+</div>
+```
 
 ### Content
 

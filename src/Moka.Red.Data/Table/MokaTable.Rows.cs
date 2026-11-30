@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Moka.Red.Core.Icons;
 using Moka.Red.Core.Interactions;
+using Moka.Red.Core.Theming;
 using Moka.Red.Core.Utilities;
 
 namespace Moka.Red.Data.Table;
@@ -180,9 +181,20 @@ public partial class MokaTable<TItem>
 	[Parameter]
 	public bool BulkClearIcon { get; set; }
 
+	/// <summary>
+	///     Whose width turns the table into its phone list below 720 px: the window's (the default) or, with
+	///     <see cref="MokaTablePhoneListBy.Container" />, the table's own, so a table in a narrow panel of a wide window is a
+	///     list too. It only matters once a column names a <see cref="MokaColumn{TItem}.Phone" /> slot or the look is
+	///     <see cref="MokaTableLook.List" />. Under Container the table fills the width it is given.
+	/// </summary>
+	[Parameter]
+	public MokaTablePhoneListBy PhoneListBy { get; set; }
+
 	// ── Phone ──
 
 	private bool IsPhoneList => _phoneSlots is not null;
+
+	private bool PhoneListByContainer => PhoneListBy == MokaTablePhoneListBy.Container;
 
 	// Roles only once rows can stop being table rows: a table drawn with display: grid loses what it means to a
 	// screen reader, and an explicit role brings it back. A table with no slots stays as it always was.

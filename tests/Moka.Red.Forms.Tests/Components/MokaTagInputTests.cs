@@ -48,6 +48,52 @@ public class MokaTagInputTests : BunitContext
 	}
 
 	[Fact]
+	public async Task TypedText_StaysUnadded_OnBlur_ByDefault()
+	{
+		IList<string>? reported = null;
+		IRenderedComponent<MokaTagInput> cut = Render<MokaTagInput>(p => p
+			.Add(x => x.Values, Initial)
+			.Add(x => x.ValuesChanged, values => reported = values));
+
+		await TypeAsync(cut, "pool.ntp.org");
+		await cut.Find("input").BlurAsync(new FocusEventArgs());
+
+		Assert.Null(reported);
+		Assert.Equal("pool.ntp.org", cut.Find("input").GetAttribute("value"));
+	}
+
+	[Fact]
+	public async Task WithAddOnBlur_TheTypedTextBecomesATag_OnBlur()
+	{
+		IList<string>? reported = null;
+		IRenderedComponent<MokaTagInput> cut = Render<MokaTagInput>(p => p
+			.Add(x => x.Values, Initial)
+			.Add(x => x.AddOnBlur, true)
+			.Add(x => x.ValuesChanged, values => reported = values));
+
+		await TypeAsync(cut, " pool.ntp.org ");
+		await cut.Find("input").BlurAsync(new FocusEventArgs());
+
+		Assert.Equal(["a", "pool.ntp.org"], reported);
+		Assert.Equal("", cut.Find("input").GetAttribute("value"));
+	}
+
+	[Fact]
+	public async Task WithAddOnBlur_BlankTextAddsNothing_OnBlur()
+	{
+		IList<string>? reported = null;
+		IRenderedComponent<MokaTagInput> cut = Render<MokaTagInput>(p => p
+			.Add(x => x.Values, Initial)
+			.Add(x => x.AddOnBlur, true)
+			.Add(x => x.ValuesChanged, values => reported = values));
+
+		await TypeAsync(cut, "   ");
+		await cut.Find("input").BlurAsync(new FocusEventArgs());
+
+		Assert.Null(reported);
+	}
+
+	[Fact]
 	public async Task RemovingATag_WorksOnAReadOnlyList()
 	{
 		IList<string>? reported = null;

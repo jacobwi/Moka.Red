@@ -6,6 +6,20 @@
 	</MokaFlexbox>
 </DemoSection>
 
+<DemoSection Id="width" Title="Filling a cell" Description="FullWidth fills the cell, with any margin kept inside; Width sets a width of your own, as Height does the height. Size keeps its own 7.5rem otherwise.">
+	<MokaGrid MinColumn="min(100%, 18rem)" Style="gap: var(--moka-grid-gap);">
+		<MokaCard Title="Disk reads" Subtitle="FullWidth">
+			<MokaSparkline Values="_sparkValues" FullWidth="true" Height="48px" Label="Disk reads"/>
+		</MokaCard>
+		<MokaCard Title="Disk writes" Subtitle="Width 200px">
+			<MokaSparkline Values="_sparkValues2" Width="200px" Color="MokaColor.Success" Label="Disk writes"/>
+		</MokaCard>
+		<MokaCard Title="Disk queue" Subtitle="Size Md, 7.5rem">
+			<MokaSparkline Values="_sparkValues" Color="MokaColor.Warning" Label="Disk queue"/>
+		</MokaCard>
+	</MokaGrid>
+</DemoSection>
+
 @code {
 	private static readonly double[] _sparkValues = [3, 7, 4, 8, 5, 9, 6, 11, 8, 12];
 

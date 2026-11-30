@@ -22,7 +22,7 @@ public class MokaTimePickerTypedTests : BunitContext
 	[Fact]
 	public void TypedOff_TheInputReadsAsItDid()
 	{
-		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p
+		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p.Add(x => x.Hour12, false)
 			.Add(x => x.Id, "f")
 			.Add(x => x.Value, NineThirtyPm));
 
@@ -35,7 +35,7 @@ public class MokaTimePickerTypedTests : BunitContext
 	[Fact]
 	public void TypedOff_AClickOnTheInputOpensThePopup()
 	{
-		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>();
+		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p.Add(x => x.Hour12, false));
 
 		cut.Find("input").Click();
 
@@ -45,7 +45,7 @@ public class MokaTimePickerTypedTests : BunitContext
 	[Fact]
 	public async Task TypedOff_SpaceOnTheInputOpensThePopup()
 	{
-		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>();
+		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p.Add(x => x.Hour12, false));
 
 		await cut.Find("input").KeyDownAsync(new KeyboardEventArgs { Key = " " });
 
@@ -55,7 +55,7 @@ public class MokaTimePickerTypedTests : BunitContext
 	[Fact]
 	public void Typed_TheInputTakesText()
 	{
-		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p.Add(x => x.Typed, true));
+		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p.Add(x => x.Hour12, false).Add(x => x.Typed, true));
 
 		IElement input = cut.Find("input");
 		Assert.False(input.HasAttribute("readonly"));
@@ -69,7 +69,7 @@ public class MokaTimePickerTypedTests : BunitContext
 	[Fact]
 	public void Typed_ReadOnlyStaysReadOnly()
 	{
-		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p
+		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p.Add(x => x.Hour12, false)
 			.Add(x => x.Typed, true)
 			.Add(x => x.ReadOnly, true));
 
@@ -83,7 +83,7 @@ public class MokaTimePickerTypedTests : BunitContext
 	{
 		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p
 			.Add(x => x.Typed, true)
-			.Add(x => x.Format24, format24));
+			.Add(x => x.Hour12, !format24));
 
 		Assert.Equal(expected, cut.Find("input").GetAttribute("placeholder"));
 	}
@@ -91,7 +91,7 @@ public class MokaTimePickerTypedTests : BunitContext
 	[Fact]
 	public void Typed_APlaceholderYouPassedIsKept()
 	{
-		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p
+		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p.Add(x => x.Hour12, false)
 			.Add(x => x.Typed, true)
 			.Add(x => x.Placeholder, "Start"));
 
@@ -101,7 +101,7 @@ public class MokaTimePickerTypedTests : BunitContext
 	[Fact]
 	public void Typed_AClickOnTheInputPutsTheCaretThere_AndTheButtonOpensThePopup()
 	{
-		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p.Add(x => x.Typed, true));
+		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p.Add(x => x.Hour12, false).Add(x => x.Typed, true));
 
 		Assert.False(cut.Find("input").HasAttribute("blazor:onclick"));
 
@@ -113,7 +113,7 @@ public class MokaTimePickerTypedTests : BunitContext
 	[Fact]
 	public async Task Typed_SpaceIsTyped_AndArrowDownStillOpensThePopup()
 	{
-		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p.Add(x => x.Typed, true));
+		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p.Add(x => x.Hour12, false).Add(x => x.Typed, true));
 
 		await cut.Find("input").KeyDownAsync(new KeyboardEventArgs { Key = " " });
 		Assert.Empty(cut.FindAll(".moka-timepicker-dropdown"));
@@ -320,7 +320,7 @@ public class MokaTimePickerTypedTests : BunitContext
 	[InlineData(null, 17, "18:00", "At most 17:00.")]
 	public async Task Typed_OneLimit_IsNamedOnItsOwn(int? min, int? max, string text, string message)
 	{
-		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p
+		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p.Add(x => x.Hour12, false)
 			.Add(x => x.Typed, true)
 			.Add(x => x.Min, min is { } low ? new TimeSpan(low, 0, 0) : null)
 			.Add(x => x.Max, max is { } high ? new TimeSpan(high, 0, 0) : null));
@@ -357,7 +357,7 @@ public class MokaTimePickerTypedTests : BunitContext
 	[Fact]
 	public void Typed_ErrorTextMarksTheInput()
 	{
-		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p
+		IRenderedComponent<MokaTimePicker> cut = Render<MokaTimePicker>(p => p.Add(x => x.Hour12, false)
 			.Add(x => x.Typed, true)
 			.Add(x => x.ErrorText, "Too late"));
 
@@ -423,7 +423,7 @@ public class MokaTimePickerTypedTests : BunitContext
 		IRenderedComponent<MokaTimePicker>? cut = null;
 		cut = Render<MokaTimePicker>(p =>
 		{
-			p.Add(x => x.Typed, true).Add(x => x.Format24, format24).Add(x => x.Value, value)
+			p.Add(x => x.Typed, true).Add(x => x.Hour12, !format24).Add(x => x.Value, value)
 				.Add(x => x.ValueChanged, EventCallback.Factory.Create<TimeSpan?>(this, time =>
 				{
 					changes?.Add(time);
@@ -444,6 +444,7 @@ public class MokaTimePickerTypedTests : BunitContext
 			builder.CloseComponent();
 			builder.OpenComponent<MokaTimePicker>(1);
 			builder.AddAttribute(2, nameof(MokaTimePicker.Typed), true);
+			builder.AddAttribute(2, nameof(MokaTimePicker.Hour12), false);
 			builder.AddAttribute(3, nameof(MokaTimePicker.Value), shift.Start);
 			builder.AddAttribute(4, nameof(MokaTimePicker.ValueChanged),
 				EventCallback.Factory.Create<TimeSpan?>(this, value => shift.Start = value));

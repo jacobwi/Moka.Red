@@ -29,7 +29,8 @@ public class MokaToastHostOffsetTests : BunitContext
 		{ MokaToastPosition.BottomCenter, ".moka-toast-host--bottom-center", ["bottom", "left", "right"] }
 	};
 
-	// Each edge the position sits against reads its own offset, 0 when nothing sets it; the other edges stay free.
+	// Each edge the position sits against reads its own offset, 0 when nothing sets it; the other edges stay free. The
+	// bottom edge also rises by what a MokaActionBar covers, so a toast never sits over its buttons.
 	[Theory]
 	[MemberData(nameof(Edges))]
 	public void EachOffset_MovesOnlyTheEdgeItNames(MokaToastPosition position, string selector, string[] edges)
@@ -40,7 +41,11 @@ public class MokaToastHostOffsetTests : BunitContext
 		IReadOnlyDictionary<string, string> rules = ScopedCss.Declarations(Css, selector);
 		foreach (string edge in new[] { "top", "right", "bottom", "left" })
 		{
-			if (edges.Contains(edge))
+			if (edge == "bottom" && edges.Contains(edge))
+			{
+				Assert.Equal("calc(var(--moka-toast-offset-bottom, 0px) + var(--moka-action-bar-space, 0px))", rules[edge]);
+			}
+			else if (edges.Contains(edge))
 			{
 				Assert.Equal($"var(--moka-toast-offset-{edge}, 0px)", rules[edge]);
 			}

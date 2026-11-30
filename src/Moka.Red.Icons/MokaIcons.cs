@@ -491,15 +491,47 @@ public static class MokaIcons
 
 		/// <summary>Wi-Fi arcs / connected icon.</summary>
 		public static readonly MokaIconDefinition Wifi = new("wifi",
-			"M12 20h.01 M2 8.82a15 15 0 0 1 20 0 M5 12.86a10 10 0 0 1 14 0 M8.5 16.43a5 5 0 0 1 7 0");
+			"M12 20h.01 M2 8.82a15 15 0 0 1 20 0 M5 12.859a10 10 0 0 1 14 0 M8.5 16.429a5 5 0 0 1 7 0");
 
 		/// <summary>Struck-through Wi-Fi arcs / offline icon.</summary>
 		public static readonly MokaIconDefinition WifiOff = new("wifi-off",
 			"M12 20h.01 M8.5 16.43a5 5 0 0 1 7 0 M2 8.82a15 15 0 0 1 4.17-2.65 M10.66 5c4.01-.36 8.14.9 11.34 3.76 M16.85 11.25a10 10 0 0 1 2.22 1.68 M5 13a10 10 0 0 1 5.24-2.76 M2 2l20 20");
 
+		/// <summary>Wi-Fi with no arcs, just its dot / no signal. With <see cref="WifiLow" />, <see cref="WifiHigh" /> and <see cref="Wifi" />, a strength scale.</summary>
+		public static readonly MokaIconDefinition WifiZero = new("wifi-zero",
+			"M12 20h.01");
+
+		/// <summary>Wi-Fi with one arc / weak signal.</summary>
+		public static readonly MokaIconDefinition WifiLow = new("wifi-low",
+			"M12 20h.01 M8.5 16.429a5 5 0 0 1 7 0");
+
+		/// <summary>Wi-Fi with two arcs / good signal. <see cref="Wifi" /> is the full signal.</summary>
+		public static readonly MokaIconDefinition WifiHigh = new("wifi-high",
+			"M12 20h.01 M5 12.859a10 10 0 0 1 14 0 M8.5 16.429a5 5 0 0 1 7 0");
+
 		/// <summary>Four rising bars / signal strength.</summary>
 		public static readonly MokaIconDefinition Signal = new("signal",
 			"M4 20v-3M9 20v-7M14 20V9M19 20V4");
+
+		/// <summary>Signal bars with none lit, just the base dot / no signal. With <see cref="SignalLow" /> to <see cref="SignalFull" />, a strength scale.</summary>
+		public static readonly MokaIconDefinition SignalZero = new("signal-zero",
+			"M2 20h.01");
+
+		/// <summary>Signal bars, one of four / weak signal.</summary>
+		public static readonly MokaIconDefinition SignalLow = new("signal-low",
+			"M2 20h.01 M7 20v-4");
+
+		/// <summary>Signal bars, two of four / fair signal.</summary>
+		public static readonly MokaIconDefinition SignalMedium = new("signal-medium",
+			"M2 20h.01 M7 20v-4 M12 20v-8");
+
+		/// <summary>Signal bars, three of four / good signal.</summary>
+		public static readonly MokaIconDefinition SignalHigh = new("signal-high",
+			"M2 20h.01 M7 20v-4 M12 20v-8 M17 20V8");
+
+		/// <summary>Signal bars, all four / full signal, the top of <see cref="SignalZero" /> to <see cref="SignalHigh" />.</summary>
+		public static readonly MokaIconDefinition SignalFull = new("signal-full",
+			"M2 20h.01 M7 20v-4 M12 20v-8 M17 20V8 M22 4v16");
 
 		/// <summary>Struck-through cloud / cloud unreachable.</summary>
 		public static readonly MokaIconDefinition CloudOff = new("cloud-off",

@@ -114,6 +114,20 @@
 	white-space: nowrap;
 }
 
+/* WrapSecondaryText: the description takes as many lines as it needs, a word longer than the row breaking inside it.
+   The list's class sets every row; a row's own class, either way, wins. */
+.moka-list--wrap-secondary ::deep .moka-list-item__secondary,
+.moka-list ::deep .moka-list-item--wrap-secondary .moka-list-item__secondary {
+	overflow: visible;
+	white-space: normal;
+	overflow-wrap: break-word;
+}
+
+.moka-list ::deep .moka-list-item--one-line-secondary .moka-list-item__secondary {
+	overflow: hidden;
+	white-space: nowrap;
+}
+
 /* A link that opens another tab. */
 .moka-list ::deep .moka-list-item__external {
 	display: inline-flex;

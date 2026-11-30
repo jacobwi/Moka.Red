@@ -64,6 +64,7 @@ order: 80
 | `Source` | `string?` | Optional source/category name |
 | `Exception` | `string?` | Init only. The exception logged with the entry as text, usually `exception.ToString()` |
 | `Properties` | `IReadOnlyCollection<KeyValuePair<string, string>>?` | Init only. The entry's named values, shown in the order given |
+| `Key` | `object?` | Init only. Identifies the entry, such as its sequence number or the id the log store gave it. Its row's `@key`; null keys the row by its timestamp, level, source and message. See [Rows Keep Their Place](#rows-keep-their-place) |
 | `HasDetail` | `bool` | Whether the entry has an `Exception` or `Properties`, so its row can be opened |
 
 `Exception` and `Properties` are what structured loggers record beside the message: `Microsoft.Extensions.Logging` passes an exception and the message template's named values, OpenTelemetry a log record's exception and attributes, Serilog an exception and properties. Put an event id, a trace id or a scope's values in `Properties`. The exception is text rather than an `Exception` object, so an entry read back from a log store or sent to a browser carries it too.
@@ -160,7 +161,7 @@ order: 80
 
 ## Row Detail
 
-A row whose entry has an `Exception` or `Properties` gets a button at its end that opens the detail under the row: the exception in the mono font, then the properties as a list of names and values. `DetailTemplate` draws something else in their place.
+A row whose entry has an `Exception` or `Properties` gets a button at its end that opens the detail under the row: the exception in the mono font, then the properties as a list of names and values. `DetailTemplate` draws something else in their place. The button is drawn at the row's line height, and like the search button under `OnSubmit` it takes clicks over a 24 px square (`.moka-hit-target`, `--moka-target-min`), so the target meets WCAG 2.2's minimum without making the row taller.
 
 ```blazor-preview
 <MokaLogViewer Entries="@_entries" MaxHeight="300px" />
@@ -228,6 +229,38 @@ For a log kept on a server, give `ItemsProvider` in place of `Entries`. It's ask
     }
 
     private Task OnNewEntries() => InvokeAsync(_log.RefreshDataAsync);
+}
+```
+
+## Rows Keep Their Place
+
+Each row is keyed by its entry, so when a line arrives Blazor adds one row and moves the rest with their elements, rather than writing every row in view again with the text of the row beside it. That holds for the plain list, under `Virtualize` and with `ItemsProvider`, in either `Order`, and when `MaxEntries` drops the oldest line. A row's key is its entry's `Key` when set, else its timestamp, level, source and message, which also finds the row when a provider builds its entries again for every answer. Rows in view that share a key go unkeyed, since Blazor throws on two siblings with one key; give entries a `Key`, such as a sequence number, when the same line can be logged twice in the same millisecond.
+
+```blazor-preview
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+
+<MokaLogViewer @ref="_log" ItemsProvider="LoadAsync" Order="MokaLogOrder.NewestFirst" MaxHeight="220px" />
+<MokaButton Variant="MokaVariant.Outlined" Size="MokaSize.Sm" OnClick="AddAsync">Add a line</MokaButton>
+
+@code {
+    private MokaLogViewer _log = default!;
+    private readonly List<MokaLogEntry> _lines = Enumerable.Range(0, 50).Select(Line).ToList();
+
+    private static MokaLogEntry Line(int i) =>
+        new(DateTime.Today.AddSeconds(i), MokaLogLevel.Info, $"Synced file {i}", "Sync") { Key = i };
+
+    private ValueTask<ItemsProviderResult<MokaLogEntry>> LoadAsync(ItemsProviderRequest request)
+    {
+        int count = Math.Max(0, Math.Min(request.Count, _lines.Count - request.StartIndex));
+        var rows = Enumerable.Range(request.StartIndex, count).Select(i => _lines[_lines.Count - 1 - i]).ToList();
+        return ValueTask.FromResult(new ItemsProviderResult<MokaLogEntry>(rows, _lines.Count));
+    }
+
+    private async Task AddAsync()
+    {
+        _lines.Add(Line(_lines.Count));
+        await _log.RefreshDataAsync();
+    }
 }
 ```
 

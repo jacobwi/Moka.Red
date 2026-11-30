@@ -93,9 +93,9 @@ public sealed class MokaLogViewerPagingTests : BunitContext
 			.Add(x => x.Order, MokaLogOrder.NewestFirst)
 			.Add(x => x.Virtualize, true));
 
-		ICollection<MokaLogEntry> items = cut.FindComponent<Virtualize<MokaLogEntry>>().Instance.Items!;
-		Assert.Equal("Line 999", items.First().Message);
-		Assert.Equal("Line 0", items.Last().Message);
+		IReadOnlyList<MokaLogEntry> items = LogViewerVirtualRows.Entries(cut);
+		Assert.Equal("Line 999", items[0].Message);
+		Assert.Equal("Line 0", items[^1].Message);
 	}
 
 	[Fact]

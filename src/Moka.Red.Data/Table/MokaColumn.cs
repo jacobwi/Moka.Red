@@ -137,7 +137,7 @@ public class MokaColumn<TItem> : ComponentBase, IDisposable, ITableField<TItem>,
 	public bool HideOnMobile { get; set; }
 
 	/// <summary>
-	///     Where the cell goes when the table is a list below 720 px. Null, the default, names no slot, and a table
+	///     Where the cell goes when the table is a list below 720 px (see <see cref="MokaTable{TItem}.PhoneListBy" />). Null, the default, names no slot, and a table
 	///     where no column names one stays a scrolling table on a phone. Once any column names a slot, a column
 	///     without one is hidden in the list, except that the first column is the primary line when no column claims
 	///     it. A slot shows on a phone even if the column is hidden above 720 px.

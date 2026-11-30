@@ -22,8 +22,19 @@
              Description="Only the rows in view are drawn. An opened row shows in a pane under the list.">
 	<MokaLogViewer Entries="_streamed" Virtualize="true" MaxHeight="320px"/>
 	<div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--moka-spacing-md);">
+		<MokaButton Variant="MokaVariant.Outlined" Color="MokaColor.Secondary" Size="MokaSize.Sm" OnClick="() => Append(1)">Add a line</MokaButton>
 		<MokaButton Variant="MokaVariant.Outlined" Color="MokaColor.Secondary" Size="MokaSize.Sm" OnClick="() => Append(50)">Add 50 lines</MokaButton>
 		<span>@_streamed.Count.ToString("N0", CultureInfo.CurrentCulture) lines. Scrolled to the bottom, the list follows new lines; scrolled up, it stays put.</span>
+	</div>
+</DemoSection>
+
+<DemoSection Id="rows-keep-their-place" Title="Rows keep their place"
+             Description="A provider's log, newest first. Each line adds one row and moves the others, since rows are keyed by entry, here by Key, the line's sequence number. RefreshDataAsync asks the provider again after each line.">
+	<MokaLogViewer @ref="_syncLog" ItemsProvider="LoadSyncLines" Order="MokaLogOrder.NewestFirst" MaxHeight="260px"/>
+	<div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--moka-spacing-md);">
+		<MokaButton Variant="MokaVariant.Outlined" Color="MokaColor.Secondary" Size="MokaSize.Sm" OnClick="() => AddSyncLinesAsync(1)">Add a line</MokaButton>
+		<MokaButton Variant="MokaVariant.Outlined" Color="MokaColor.Secondary" Size="MokaSize.Sm" OnClick="() => AddSyncLinesAsync(10)">Add 10 lines</MokaButton>
+		<span>@_syncLines.Count.ToString("N0", CultureInfo.CurrentCulture) lines.</span>
 	</div>
 </DemoSection>
 
@@ -145,6 +156,10 @@
 
 	private readonly List<MokaLogEntry> _paged = [.. Enumerable.Range(180, 20).Select(PagedLine)];
 
+	private readonly List<MokaLogEntry> _syncLines = [.. Enumerable.Range(0, 500).Select(SyncLine)];
+
+	private MokaLogViewer? _syncLog;
+
 	private bool _twelveHour;
 
 	private bool _inUtc = true;
@@ -196,6 +211,32 @@
 	}
 
 	private void AddPagedLine() => _paged.Add(PagedLine(++_newestPaged));
+
+	private static MokaLogEntry SyncLine(int i) =>
+		new(DateTime.Today.AddSeconds(i), i % 23 == 0 ? MokaLogLevel.Warning : MokaLogLevel.Info,
+			$"Synced file {i:N0} to the backup server", Sources[i % Sources.Length])
+		{
+			Key = i,
+			Properties = i % 23 == 0 ? [new("Attempt", "2")] : null
+		};
+
+	// Newest first: row 0 is the last line.
+	private ValueTask<ItemsProviderResult<MokaLogEntry>> LoadSyncLines(ItemsProviderRequest request)
+	{
+		int count = Math.Max(0, Math.Min(request.Count, _syncLines.Count - request.StartIndex));
+		MokaLogEntry[] rows = [.. Enumerable.Range(request.StartIndex, count).Select(i => _syncLines[_syncLines.Count - 1 - i])];
+		return ValueTask.FromResult(new ItemsProviderResult<MokaLogEntry>(rows, _syncLines.Count));
+	}
+
+	private async Task AddSyncLinesAsync(int count)
+	{
+		int start = _syncLines.Count;
+		_syncLines.AddRange(Enumerable.Range(start, count).Select(SyncLine));
+		if (_syncLog is not null)
+		{
+			await _syncLog.RefreshDataAsync();
+		}
+	}
 
 	private void Append(int count)
 	{

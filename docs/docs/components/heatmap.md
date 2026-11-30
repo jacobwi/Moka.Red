@@ -18,6 +18,7 @@ toward transparent, so the busiest day is always the deepest.
 | `Weeks` | `int` | `53` | Number of week columns to show |
 | `EndDate` | `DateTime?` | -- | The last day shown. Defaults to today. The grid still ends on that week's Sunday |
 | `MaxValue` | `int?` | -- | The count a day must reach for the deepest color. Null = the largest count in `Data` |
+| `MinValue` | `int?` | -- | Where a calendar's ramp starts, so counts in a narrow band use every step. A day with more than nothing but no more than this takes the lightest step; a day with nothing stays empty. Null, zero or less starts at zero. See [A narrow band](#a-narrow-band) |
 | `ShowMonthLabels` | `bool` | `true` | Whether month names run along the top |
 | `ShowWeekdayLabels` | `bool` | `true` | Whether weekday names run down the side |
 | `Label` | `string?` | -- | What the heatmap shows, for assistive technology |
@@ -32,6 +33,7 @@ toward transparent, so the busiest day is always the deepest.
 | `CellTemplate` | `RenderFragment<MokaHeatmapCellContext>?` | -- | Draws what each grid cell holds, and wins over `CellLabel`. `MokaHeatmapCellContext` has `Row`, `Column`, `Value`, `ValueText`, `Label` and `IsKnown` |
 | `LabelInk` | `MokaHeatmapLabelInk` | `Auto` | The color labels are written in: `Auto` (black or white by the cell's color), `Halo` (the theme's text on a halo of the surface), `Light` or `Dark` |
 | `MaxGridValue` | `double?` | -- | The value a grid cell must reach for the deepest step. Null = the largest value |
+| `MinGridValue` | `double?` | -- | Where a grid's ramp starts, so values in a narrow band use every step. Every known value then takes a step, the lightest at or below it. Null starts at zero and draws zero and below as empty cells. See [A narrow band](#a-narrow-band) |
 | `CellSize` | `string?` | -- | How large a grid cell grows when there is room, a CSS length or a `var()`. Null is 1.125rem (18 px). Ignored with `Fill` |
 | `Fill` | `bool` | `false` | The grid's cells share the heatmap's whole width, staying square, and on its side the columns share it too |
 | `MarkedRows` | `IReadOnlyCollection<int>?` | -- | Grid rows to mark, such as today: the name in full color and weight with an accent bar beside it |
@@ -84,6 +86,26 @@ heatmaps beside each other read on the same one:
 The grid runs Monday to Sunday and always includes the whole week the end day sits in. Days past
 the end are drawn faint and carry no count, and every cell carries a native tooltip with its
 count and date. Month and weekday names follow the current culture.
+
+## A narrow band
+
+The ramp starts at zero, so values that sit in a narrow band far from it crowd the deepest steps: disk temperatures
+of 28, 33, 37 and 45 degrees on a scale to 50 take steps 3, 4, 4 and 5 of five. `MinGridValue` moves the start of a
+grid's ramp, so the same disks on a ramp from 25 take steps 1, 2, 3 and 4. A value at or below the floor takes the
+lightest step, so with a floor every known value is drawn in a color; without one, zero and below are empty cells.
+The key, the tooltip's key, the table view and the cell labels follow the same steps.
+
+```razor
+<MokaHeatmap Layout="MokaHeatmapLayout.Grid" GridValues="_temperatures" RowLabels="_shelves" ColumnLabels="_bays"
+             MinGridValue="25" MaxGridValue="50" CellLabel="BayLabel" ShowScale LessText="25°" MoreText="50°" />
+```
+
+`MinValue` does the same for a calendar of counts, such as 40 to 60 builds a day. A day with nothing stays empty, as a
+calendar's quiet days always are, and a day with more than nothing but no more than the floor takes the lightest step.
+
+```razor
+<MokaHeatmap Data="_builds" Weeks="12" MinValue="40" MaxValue="60" Ramp="MokaHeatmapRamp.Steps" ShowScale />
+```
 
 ## Days without data
 
@@ -265,7 +287,9 @@ written, `Category` the row and column names or the date, `Row` and `Column` the
 Home and End go to the ends of the row and Control with Home or End to the first and last cell; Page Up and Page Down go
 a tenth of the row. Turned on its side, the arrows follow what is drawn: Right is the next row. On a calendar Up and
 Down move a day, running on into the next week, and Left and Right move a week. Screen readers hear the cell's row and
-column with what the tooltip says.
+column with what the tooltip says. Tabbing in lights the cell the keys or a click last lit, else the first, so Enter
+raises `OnPointClick` for what is shown at once. A click or a tap on a cell raises it for that cell, whether or not
+anything was pointed at before, so the first tap on a phone picks.
 
 ```razor
 <MokaHeatmap Data="_commits" Weeks="26" Title="Commits" Keyboard="true" Tooltip="MokaChartTooltip.Auto"

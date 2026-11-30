@@ -78,8 +78,8 @@ public partial class MokaBentoItem : MokaVisualComponentBase
 	/// <summary>
 	///     Anything drawn in the icon's place in the head, such as a small picture, an identicon or an emoji, in the same
 	///     box and spacing as <see cref="Icon" />, which it wins over. Pictures and SVG fill the box; text is set at the
-	///     box's size. Hidden from screen readers like the icon, since the title names the item. Like <see cref="Icon" />,
-	///     it gives the item a head.
+	///     box's size; a box bigger than the icon, such as an avatar, widens it. Hidden from screen readers like the icon,
+	///     since the title names the item. Like <see cref="Icon" />, it gives the item a head.
 	/// </summary>
 	[Parameter]
 	public RenderFragment? IconContent { get; set; }

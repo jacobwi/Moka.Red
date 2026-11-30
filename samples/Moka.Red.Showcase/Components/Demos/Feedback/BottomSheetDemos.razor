@@ -49,7 +49,45 @@
 	</div>
 </DemoSection>
 
+<DemoSection Id="keeping-the-pane-in-view" Title="Keeping the pane in view" Description="PanePlacement decides how the pane sits beside a long list: as tall as the row, as tall as its content, or kept in view while the page scrolls. Pick Sticky, open a file and scroll the page.">
+	<MokaSegmentedControl TValue="MokaPanePlacement" @bind-Value="_placement" AriaLabel="Pane placement">
+		<MokaSegment Value="MokaPanePlacement.Stretch" Text="Stretch"/>
+		<MokaSegment Value="MokaPanePlacement.Start" Text="Start"/>
+		<MokaSegment Value="MokaPanePlacement.Sticky" Text="Sticky"/>
+	</MokaSegmentedControl>
+	<div style="display: flex; gap: var(--moka-spacing-md); margin-top: var(--moka-spacing-md);">
+		<MokaList Style="flex: 1; min-width: 0;" Hoverable>
+			@for (int i = 1; i <= 40; i++)
+			{
+				string file = $"report-{i:D2}.pdf";
+				<MokaListItem Text="@file" OnClick="@(() => OpenPlacedPane(file))"/>
+			}
+		</MokaList>
+		<MokaBottomSheet @bind-Open="_placedOpen" PaneFrom="1000px" PaneWidth="18rem" PanePlacement="_placement">
+			<Header>
+				<span>@_placedFile</span>
+			</Header>
+			<ChildContent>
+				<p>Details for @_placedFile.</p>
+				<p>With Sticky this stays beside the part of the list you're looking at.</p>
+			</ChildContent>
+		</MokaBottomSheet>
+	</div>
+</DemoSection>
+
 @code {
+	private MokaPanePlacement _placement = MokaPanePlacement.Sticky;
+
+	private bool _placedOpen;
+
+	private string _placedFile = "";
+
+	private void OpenPlacedPane(string file)
+	{
+		_placedFile = file;
+		_placedOpen = true;
+	}
+
 	private static readonly string[] PaneApps = ["home-assistant", "photos", "backup", "media-server"];
 
 	private bool _showBottomSheet;

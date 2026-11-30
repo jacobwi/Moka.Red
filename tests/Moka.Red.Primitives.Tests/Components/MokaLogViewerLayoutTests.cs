@@ -103,6 +103,31 @@ public sealed class MokaLogViewerLayoutTests : BunitContext
 		Assert.Single(cut.FindAll(".moka-log-viewer__toolbar > .moka-log-viewer__search > input.moka-log-viewer__search-input"));
 	}
 
+	// The detail toggle and the search button are drawn at the row's line height, about 19 px. moka.css's hit target takes
+	// clicks over --moka-target-min round each from an ::after, so the rows keep their height (WCAG 2.2, 2.5.8).
+	[Fact]
+	public void TheSmallButtons_TakeA24PxHitArea_WithoutGrowing()
+	{
+		MokaLogEntry failure = Line with { Exception = "System.TimeoutException: The gateway did not answer." };
+		IRenderedComponent<MokaLogViewer> plain = Render<MokaLogViewer>(p => p
+			.Add(x => x.Entries, [failure])
+			.Add(x => x.SearchMode, MokaLogSearchMode.OnSubmit));
+		IRenderedComponent<MokaLogViewer> virtualized = Render<MokaLogViewer>(p => p
+			.Add(x => x.Entries, [failure])
+			.Add(x => x.Virtualize, true));
+
+		Assert.Contains("moka-hit-target", plain.Find(".moka-log-viewer__toggle").ClassList);
+		Assert.Contains("moka-hit-target", plain.Find(".moka-log-viewer__submit").ClassList);
+		Assert.Contains("moka-hit-target", virtualized.Find(".moka-log-viewer__toggle").ClassList);
+		virtualized.Find(".moka-log-viewer__toggle").Click();
+		Assert.Contains("moka-hit-target", virtualized.Find(".moka-log-viewer__close").ClassList);
+
+		IReadOnlyDictionary<string, string> button = ScopedCss.Declarations(Css, ".moka-log-viewer__toggle");
+		Assert.Equal("calc(1em * var(--moka-line-height-relaxed))", button["inline-size"]);
+		Assert.Equal("calc(1em * var(--moka-line-height-relaxed))", button["block-size"]);
+		Assert.DoesNotContain("::after", File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Css", Css)), StringComparison.Ordinal);
+	}
+
 	[Fact]
 	public void ThePaneTitle_Wraps()
 	{

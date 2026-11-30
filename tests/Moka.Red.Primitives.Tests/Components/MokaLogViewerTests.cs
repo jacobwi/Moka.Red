@@ -64,8 +64,8 @@ public sealed class MokaLogViewerTests : BunitContext
 		.Add(x => x.SearchTextChanged, (string text) => _search = text)
 		.Add(x => x.LevelsChanged, (IReadOnlySet<MokaLogLevel> levels) => _levels = levels));
 
-	private static ICollection<MokaLogEntry> VirtualItems(IRenderedComponent<MokaLogViewer> cut) =>
-		cut.FindComponent<Virtualize<MokaLogEntry>>().Instance.Items!;
+	private static IReadOnlyList<MokaLogEntry> VirtualItems(IRenderedComponent<MokaLogViewer> cut) =>
+		LogViewerVirtualRows.Entries(cut);
 
 	[Fact]
 	public void Virtualize_DrawsTheRowsInViewThroughVirtualize()
@@ -75,9 +75,8 @@ public sealed class MokaLogViewerTests : BunitContext
 			.Add(x => x.Virtualize, true));
 
 		Assert.Contains("moka-log-viewer--virtual", cut.Find(".moka-log-viewer").ClassList);
-		Virtualize<MokaLogEntry> virtualize = cut.FindComponent<Virtualize<MokaLogEntry>>().Instance;
-		Assert.Equal(24f, virtualize.ItemSize);
-		Assert.Equal(10_000, virtualize.Items!.Count);
+		Assert.Equal(24f, LogViewerVirtualRows.Virtualize(cut).ItemSize);
+		Assert.Equal(10_000, LogViewerVirtualRows.All(cut).TotalItemCount);
 		Assert.InRange(cut.FindAll(".moka-log-viewer__row").Count, 1, 200);
 	}
 
@@ -125,7 +124,7 @@ public sealed class MokaLogViewerTests : BunitContext
 
 			Assert.Equal("max-height: 400px; --_log-row-height: 22.5px",
 				cut.Find(".moka-log-viewer__body").GetAttribute("style"));
-			Assert.Equal(22.5f, cut.FindComponent<Virtualize<MokaLogEntry>>().Instance.ItemSize);
+			Assert.Equal(22.5f, LogViewerVirtualRows.Virtualize(cut).ItemSize);
 		}
 		finally
 		{
@@ -147,7 +146,7 @@ public sealed class MokaLogViewerTests : BunitContext
 
 		Assert.Equal(1200, VirtualItems(all).Count);
 		Assert.Equal(100, VirtualItems(capped).Count);
-		Assert.Equal("Line 1100", VirtualItems(capped).First().Message);
+		Assert.Equal("Line 1100", VirtualItems(capped)[0].Message);
 		Assert.Equal(500, plain.FindAll(".moka-log-viewer__row").Count);
 	}
 

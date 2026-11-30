@@ -1,23 +1,28 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
-using Moka.Red.Core.Base;
 using Moka.Red.Core.Interactions;
 using Moka.Red.Core.Utilities;
 
 namespace Moka.Red.Primitives.Sortable;
 
 /// <summary>
-///     Drag-to-reorder list. Supports vertical/horizontal orientation,
-///     drag handles, and disabled items. Reordering is confined to one list.
+///     A list people reorder by dragging an item, or its handle, or from the keyboard: Space picks the focused item up,
+///     the arrow keys and Home and End move where it would land, Space or Enter drops it and Escape puts it back, with each
+///     step announced. While an item moves from the keyboard it stays in place, raised, and a bar marks the spot, all in
+///     the browser; only the drop reaches .NET, which moves the item in <see cref="Items" /> and raises
+///     <see cref="OnReorder" />. Reordering is confined to one list.
 /// </summary>
 /// <typeparam name="TItem">The item type.</typeparam>
 public partial class MokaSortable<TItem>
 {
-	private ElementReference _containerRef;
+	private const string JsModulePath = "./_content/Moka.Red.Primitives/Sortable/MokaSortable.razor.js";
+
+	private readonly string _id = $"moka-sortable-{Guid.NewGuid():N}";
+	private ElementReference _root;
 	private DotNetObjectReference<MokaSortable<TItem>>? _dotNetRef;
-	private bool _jsAttached;
-	private IJSObjectReference? _jsModule;
+	private Binding? _bound;
+	private int? _focus;
 
 	/// <summary>The list of items to render and reorder. Must be a mutable list.</summary>
 	[Parameter]
@@ -28,19 +33,28 @@ public partial class MokaSortable<TItem>
 	[Parameter]
 	public RenderFragment<TItem>? ItemTemplate { get; set; }
 
-	/// <summary>Called after a drag-reorder with old and new indices.</summary>
+	/// <summary>
+	///     Raised once an item has moved, by a drag or from the keyboard, with its old place and its new one. The list in
+	///     <see cref="Items" /> is already in the new order.
+	/// </summary>
 	[Parameter]
 	public EventCallback<(int OldIndex, int NewIndex)> OnReorder { get; set; }
 
-	/// <summary>When true, only the grip handle initiates drag. Default false (whole item).</summary>
+	/// <summary>
+	///     When true, only the grip handle starts a drag, and the rest of the item takes the pointer as usual. Default false
+	///     (the whole item). The handle's hit area is 24 px, around a 14 px grip. Keyboard moves start from the item either way.
+	/// </summary>
 	[Parameter]
 	public bool DragHandle { get; set; }
 
-	/// <summary>Horizontal layout. Default false (vertical).</summary>
+	/// <summary>
+	///     Lays the items out in a row that wraps. Default false (a column). From the keyboard, Left and Right move an item
+	///     in a row (swapped in a right-to-left page) and Up and Down in a column.
+	/// </summary>
 	[Parameter]
 	public bool Horizontal { get; set; }
 
-	/// <summary>Per-item disabled predicate.</summary>
+	/// <summary>Per-item disabled predicate. A disabled item can't be dragged, picked up or reached with Tab.</summary>
 	[Parameter]
 	public Func<TItem, bool>? IsItemDisabled { get; set; }
 
@@ -53,14 +67,27 @@ public partial class MokaSortable<TItem>
 	public Func<TItem, object>? ItemKey { get; set; }
 
 	/// <summary>
+	///     An item's name for screen readers, such as a task's title, when the item shows more than its name. Unset, the
+	///     item's text names it, in the announcements too.
+	/// </summary>
+	[Parameter]
+	public Func<TItem, string?>? ItemLabel { get; set; }
+
+	/// <summary>The words a screen reader hears while an item moves from the keyboard. English unless set.</summary>
+	[Parameter]
+	public MokaSortableText? Text { get; set; }
+
+	/// <summary>Stops items from moving: no dragging and no keyboard moves, and the items leave the tab order.</summary>
+	[Parameter]
+	public override bool Disabled { get; set; }
+
+	/// <summary>
 	///     Fires on right-click of an item. When attached, the browser's default context menu is
 	///     suppressed. Pair with a context-menu service:
 	///     <c>OnItemContextMenu="a =&gt; Menu.Show(a.MouseEvent, ItemsFor(a.Item))"</c>.
 	/// </summary>
 	[Parameter]
 	public EventCallback<MokaItemContextMenuArgs<TItem>> OnItemContextMenu { get; set; }
-
-	[Inject] private IJSRuntime JsRuntime { get; set; } = default!;
 
 	/// <inheritdoc />
 	protected override string RootClass => "moka-sortable";
@@ -72,12 +99,20 @@ public partial class MokaSortable<TItem>
 		.AddClass(Class)
 		.Build();
 
+	private MokaSortableText Words => Text ?? MokaSortableText.Default;
+
+	private string HintId => $"{_id}-hint";
+
 	/// <inheritdoc />
 	protected override bool ShouldRender() => true;
 
 	private static string ItemCssClass(bool disabled) => new CssBuilder("moka-sortable-item")
 		.AddClass("moka-sortable-item--disabled", disabled)
 		.Build();
+
+	private string? ItemTabIndex(bool disabled) => Disabled || disabled ? null : "0";
+
+	private string? ItemHintId(bool disabled) => Disabled || disabled ? null : HintId;
 
 	// Blazor throws when two sibling items carry the same @key, which equal items do without an
 	// ItemKey (a list of strings with a repeat, say). A key several items share is dropped for all
@@ -120,67 +155,96 @@ public partial class MokaSortable<TItem>
 		}
 	}
 
-	/// <summary>Called from JS when a sort completes.</summary>
+	/// <summary>Called from the browser when a drag ends: the item at <paramref name="oldIndex" /> goes to <paramref name="newIndex" />.</summary>
+	/// <param name="oldIndex">Where the item was.</param>
+	/// <param name="newIndex">Where it lands, counted in the list as it is after the move.</param>
+	/// <returns>A completed task; the move is applied before it returns.</returns>
 	[JSInvokable]
-	public async Task OnSortEnd(int oldIndex, int newIndex)
-	{
-		if (oldIndex == newIndex || oldIndex < 0 || newIndex < 0)
-		{
-			return;
-		}
+	public Task OnSortEnd(int oldIndex, int newIndex) => Move(oldIndex, newIndex, false);
 
-		if (oldIndex >= Items.Count || newIndex > Items.Count)
+	/// <summary>
+	///     Called from the browser when an item is dropped: the item at <paramref name="oldIndex" /> goes to
+	///     <paramref name="newIndex" />, counted in the list as it is after the move.
+	/// </summary>
+	/// <param name="oldIndex">Where the item was.</param>
+	/// <param name="newIndex">Where it lands.</param>
+	/// <param name="byKeyboard">Whether it was moved from the keyboard, so focus follows it.</param>
+	/// <returns>A completed task; the move is applied before it returns.</returns>
+	[JSInvokable]
+	public Task Move(int oldIndex, int newIndex, bool byKeyboard)
+	{
+		if (Disabled || oldIndex == newIndex || oldIndex < 0 || oldIndex >= Items.Count || newIndex < 0 || newIndex >= Items.Count)
 		{
-			return;
+			return Task.CompletedTask;
 		}
 
 		TItem item = Items[oldIndex];
-		Items.RemoveAt(oldIndex);
-		Items.Insert(Math.Min(newIndex, Items.Count), item);
+		if (IsItemDisabled?.Invoke(item) == true)
+		{
+			return Task.CompletedTask;
+		}
 
-		await OnReorder.InvokeAsync((oldIndex, newIndex));
+		Items.RemoveAt(oldIndex);
+		Items.Insert(newIndex, item);
+		if (byKeyboard)
+		{
+			_focus = newIndex;
+		}
+
 		StateHasChanged();
+		RunDetached(() => OnReorder.InvokeAsync((oldIndex, newIndex)));
+		return Task.CompletedTask;
 	}
 
 	/// <inheritdoc />
 	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
-		if (!_jsAttached && HasRendered)
+		Binding? wanted = Disabled ? null : new Binding(Horizontal, DragHandle, Words);
+		if (wanted != _bound)
 		{
-			try
+			if (_bound is not null)
 			{
-				_jsModule ??= await JsRuntime.InvokeAsync<IJSObjectReference>(
-					"import", "./_content/Moka.Red.Core/moka-drag.js");
-			}
-			catch (Exception ex) when (MokaJsInterop.IsCircuitGone(ex))
-			{
-				return;
+				await SafeModuleInvokeVoidAsync(JsModulePath, "unbindSortable", _root);
 			}
 
-			_dotNetRef ??= DotNetObjectReference.Create(this);
+			_bound = wanted;
+			if (wanted is { } binding)
+			{
+				_dotNetRef ??= DotNetObjectReference.Create(this);
+				await SafeModuleInvokeVoidAsync(JsModulePath, "bindSortable", _root, _dotNetRef, Options(binding));
+			}
+		}
 
-			await SafeJsInvokeAsync("initSortable", _dotNetRef, _containerRef,
-				new Dictionary<string, object?> { ["horizontal"] = Horizontal, ["dragHandle"] = DragHandle });
-			_jsAttached = true;
+		if (_focus is { } index)
+		{
+			_focus = null;
+			await SafeModuleInvokeVoidAsync(JsModulePath, "focusItem", _root, index);
 		}
 	}
 
 	/// <inheritdoc />
 	protected override async ValueTask DisposeAsyncCore()
 	{
-		if (_jsModule is not null && _jsAttached)
+		if (_bound is not null)
 		{
-			await SafeJsInvokeAsync("removeSortable", _containerRef);
+			await SafeModuleInvokeVoidAsync(JsModulePath, "unbindSortable", _root);
 		}
 
 		_dotNetRef?.Dispose();
-
-		await _jsModule.SafeDisposeAsync();
-		_jsModule = null;
+		_dotNetRef = null;
 
 		await base.DisposeAsyncCore();
 	}
 
-	private async ValueTask SafeJsInvokeAsync(string method, params object?[] args) =>
-		await _jsModule.SafeInvokeVoidAsync(method, args);
+	private static Dictionary<string, object?> Options(Binding binding) => new()
+	{
+		["horizontal"] = binding.Horizontal,
+		["dragHandle"] = binding.DragHandle,
+		["pickedUp"] = binding.Words.PickedUp,
+		["moving"] = binding.Words.Moving,
+		["dropped"] = binding.Words.Dropped,
+		["cancelled"] = binding.Words.Cancelled
+	};
+
+	private readonly record struct Binding(bool Horizontal, bool DragHandle, MokaSortableText Words);
 }

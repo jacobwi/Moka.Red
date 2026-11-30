@@ -72,8 +72,18 @@
 	flex-shrink: 0;
 }
 
+/* A run the value can't break at a space, such as a path or a key, has to fit beside the term too, or the value moves
+   under it: the value's automatic minimum is its longest run, which break-word, unlike anywhere, leaves whole. Under its
+   term the value is capped at the row, and a run longer than that still breaks. */
 .moka-data-list--row ::deep > div > dd {
 	flex: 1 1 8rem;
+	min-width: auto;
+	max-width: 100%;
+	overflow-wrap: break-word;
+}
+
+.moka-data-list--row ::deep > div > dd .moka-copyable--wrap > .moka-copyable__value {
+	overflow-wrap: break-word;
 }
 
 /* Every term the same width, so the values line up in one column. */
@@ -745,6 +755,12 @@
 	overflow-wrap: anywhere;
 	cursor: copy;
 	opacity: 1;
+}
+
+/* A Row list moves a value under its term rather than breaking it there, as above. */
+.moka-data-list--row.moka-data-list--copy-value ::deep > div > dd > .moka-tooltip-trigger > .moka-data-list-copy-value,
+.moka-data-list--row.moka-data-list--copy-value ::deep > div > dd > .moka-data-list-value > .moka-tooltip-trigger > .moka-data-list-copy-value {
+	overflow-wrap: break-word;
 }
 
 .moka-data-list--copy-value ::deep > div > dd > .moka-tooltip-trigger > .moka-data-list-copy-value:hover,

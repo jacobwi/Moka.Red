@@ -83,6 +83,12 @@ export class FakeElement extends FakeNode {
 		return child;
 	}
 
+	remove() {
+		if (!this.parentElement) return;
+		this.parentElement.children = this.parentElement.children.filter(child => child !== this);
+		this.parentElement = null;
+	}
+
 	addEventListener(name, handler) {
 		if (!this.listeners.has(name)) this.listeners.set(name, []);
 		this.listeners.get(name).push(handler);
@@ -164,3 +170,4 @@ globalThis.getComputedStyle = () => ({ getPropertyValue: () => '', overflowY: 'v
 globalThis.window = new FakeElement();
 globalThis.document = new FakeElement();
 document.documentElement = { clientWidth: 1280, clientHeight: 800 };
+document.createElement = () => new FakeElement();

@@ -56,16 +56,16 @@ public partial class MokaLogViewer : MokaVisualComponentBase
 	private bool _maxEntriesGiven;
 	private MokaLogLevel _minimum = MokaLogLevel.Trace;
 	private MokaLogEntry? _paneEntry;
-	private ItemsProviderDelegate<MokaLogEntry>? _provide;
+	private ItemsProviderDelegate<LogRow>? _provide;
 	private int _providerTotal;
 	private bool _quiet;
 	private int _search;
 	private string _searchText = string.Empty;
 	private ITimer? _searchTimer;
-	private ICollection<MokaLogEntry> _shown = [];
+	private LogRow[] _rows = [];
 	private IReadOnlyList<MokaLogEntry> _shownList = [];
 	private string _typed = string.Empty;
-	private Virtualize<MokaLogEntry>? _virtualize;
+	private Virtualize<LogRow>? _virtualize;
 	private Watch? _watching;
 
 	// Optional, so looked up rather than injected: [Inject] throws when a service is missing.
@@ -299,7 +299,7 @@ public partial class MokaLogViewer : MokaVisualComponentBase
 	private TimeProvider Clock => _clock ??= Services.GetService<TimeProvider>() ?? TimeProvider.System;
 
 	// One delegate for the life of the viewer, so Virtualize sees the same provider on every render.
-	private ItemsProviderDelegate<MokaLogEntry> Provide => _provide ??= ProvideAsync;
+	private ItemsProviderDelegate<LogRow> Provide => _provide ??= ProvideAsync;
 
 	// Under Virtualize the list is a tab stop of its own, so the keyboard can scroll rows that hold no control. Paging
 	// can take away the focused button, and focus then goes to the list, which takes it from code alone.
@@ -388,6 +388,12 @@ public partial class MokaLogViewer : MokaVisualComponentBase
 			NoteRowsAbove(firstBefore);
 		}
 	}
+
+	/// <summary>
+	///     Under <see cref="Virtualize" /> the rows in view are asked for again, so Virtualize draws the entries this
+	///     parameter set filtered.
+	/// </summary>
+	protected override Task OnParametersSetAsync() => RefreshEntriesAsync();
 
 	/// <inheritdoc />
 	protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -505,7 +511,7 @@ public partial class MokaLogViewer : MokaVisualComponentBase
 	{
 		if (ItemsProvider is not null || Entries is null)
 		{
-			_shown = [];
+			_rows = [];
 			_shownList = [];
 			_firstShown = null;
 			_open.Clear();
@@ -522,9 +528,8 @@ public partial class MokaLogViewer : MokaVisualComponentBase
 			_open.IntersectWith(Entries);
 		}
 
-		if (skip == 0 && everyLevel && !searching && !NewestFirst && Entries is ICollection<MokaLogEntry> whole)
+		if (skip == 0 && everyLevel && !searching && !NewestFirst)
 		{
-			_shown = whole;
 			_shownList = Entries;
 		}
 		else
@@ -539,11 +544,11 @@ public partial class MokaLogViewer : MokaVisualComponentBase
 				}
 			}
 
-			_shown = shown;
 			_shownList = shown;
 		}
 
 		_firstShown = _shownList.Count > 0 ? _shownList[0] : null;
+		_rows = Virtualizes ? [] : KeyRows(_shownList, 0, _shownList.Count);
 	}
 
 	private bool ShowsLevel(MokaLogLevel level) => Thresholds ? level >= _minimum : _levels.Contains(level);
@@ -578,17 +583,70 @@ public partial class MokaLogViewer : MokaVisualComponentBase
 	private void NoteAbove(int count) =>
 		_aboveToken = string.Create(CultureInfo.InvariantCulture, $"{++_aboveCount}:{count}");
 
-	private async ValueTask<ItemsProviderResult<MokaLogEntry>> ProvideAsync(ItemsProviderRequest request)
+	// Virtualize asks for the rows in view, from the app's provider or from the entries shown, and each answer is keyed on
+	// its own: the rows it holds are the ones Virtualize draws together.
+	private ValueTask<ItemsProviderResult<LogRow>> ProvideAsync(ItemsProviderRequest request)
 	{
-		if (ItemsProvider is not { } provider)
+		if (ItemsProvider is { } provider)
 		{
-			return new ItemsProviderResult<MokaLogEntry>([], 0);
+			return ProvideFromAsync(provider, request);
 		}
 
+		int start = Math.Min(request.StartIndex, _shownList.Count);
+		int count = Math.Min(request.Count, _shownList.Count - start);
+		return ValueTask.FromResult(new ItemsProviderResult<LogRow>(KeyRows(_shownList, start, count), _shownList.Count));
+	}
+
+	private async ValueTask<ItemsProviderResult<LogRow>> ProvideFromAsync(ItemsProviderDelegate<MokaLogEntry> provider,
+		ItemsProviderRequest request)
+	{
 		ItemsProviderResult<MokaLogEntry> result = await provider(request);
 		_providerTotal = result.TotalItemCount;
-		return result;
+		IReadOnlyList<MokaLogEntry> entries = result.Items as IReadOnlyList<MokaLogEntry> ?? [.. result.Items];
+		return new ItemsProviderResult<LogRow>(KeyRows(entries, 0, entries.Count), result.TotalItemCount);
 	}
+
+	// Blazor throws when two sibling rows carry the same @key, and rows that share one can't be told apart anyway, so
+	// those go unkeyed and Blazor matches them by position, as it did every row before. Mixing keyed and unkeyed siblings
+	// is supported. The sets use the default equality, which is what Blazor compares keys with.
+	private static LogRow[] KeyRows(IReadOnlyList<MokaLogEntry> entries, int start, int count)
+	{
+		var keys = new object[count];
+		var seen = new HashSet<object>(count);
+		HashSet<object>? repeated = null;
+		for (int i = 0; i < count; i++)
+		{
+			object key = KeyOf(entries[start + i]);
+			keys[i] = key;
+			if (!seen.Add(key))
+			{
+				(repeated ??= []).Add(key);
+			}
+		}
+
+		var rows = new LogRow[count];
+		for (int i = 0; i < count; i++)
+		{
+			object key = keys[i];
+			rows[i] = new LogRow(entries[start + i], repeated is not null && repeated.Contains(key) ? null : key);
+		}
+
+		return rows;
+	}
+
+	// The line's own values rather than the entry, whose properties compare by reference: a provider that builds its
+	// entries again for every answer still finds its rows.
+	private static object KeyOf(MokaLogEntry entry) =>
+		entry.Key ?? new LineKey(entry.Timestamp, entry.Level, entry.Message, entry.Source);
+
+	// A detail row is a sibling of the rows, so its key is a type no row's key can be.
+	private static DetailRowKey? DetailKey(object? rowKey) => rowKey is null ? null : new DetailRowKey(rowKey);
+
+	// Entries under Virtualize go through the same provider, which Virtualize asks only when told to.
+	private Task RefreshEntriesAsync() =>
+		_virtualize is not null && ItemsProvider is null && Virtualizes && Entries is { Count: > 0 }
+			? _virtualize.RefreshDataAsync()
+			: Task.CompletedTask;
 
 	// Rows a provider counts beyond its last answer are new at the end the change came from; when that end is the top,
 	// the reader's place is kept as for Entries. Virtualize draws the new count in the render this ends with.
@@ -639,6 +697,7 @@ public partial class MokaLogViewer : MokaVisualComponentBase
 		Filter();
 		// The provider reads the bound search, which the parent has taken by the time its callback returns.
 		await SearchTextChanged.InvokeAsync(_searchText);
+		await RefreshEntriesAsync();
 		await AskProviderAsync(RowsArrive.Nowhere);
 	}
 
@@ -677,6 +736,7 @@ public partial class MokaLogViewer : MokaVisualComponentBase
 
 		Filter();
 		await LevelsChanged.InvokeAsync(new HashSet<MokaLogLevel>(_levels));
+		await RefreshEntriesAsync();
 		await AskProviderAsync(RowsArrive.Nowhere);
 	}
 
@@ -685,6 +745,7 @@ public partial class MokaLogViewer : MokaVisualComponentBase
 		_minimum = level;
 		Filter();
 		await MinimumLevelChanged.InvokeAsync(level);
+		await RefreshEntriesAsync();
 		await AskProviderAsync(RowsArrive.Nowhere);
 	}
 
@@ -822,6 +883,13 @@ public partial class MokaLogViewer : MokaVisualComponentBase
 		AtNewestEnd,
 		AtOldEnd
 	}
+
+	/// <summary>A row Virtualize draws: the entry and its <c>@key</c>, null when rows in view share it.</summary>
+	internal readonly record struct LogRow(MokaLogEntry Entry, object? Key);
+
+	private readonly record struct LineKey(DateTime Timestamp, MokaLogLevel Level, string Message, string? Source);
+
+	private sealed record DetailRowKey(object Row);
 
 	// What the script is asked to do with the list: options for it are a dictionary, since the trim analyzer can't see
 	// into an anonymous object.

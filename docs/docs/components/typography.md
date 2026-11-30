@@ -139,8 +139,20 @@ Renders an `<a>` with consistent styling and optional external-link icon. `Exter
 | `NewTabText` | `string` | `"opens in a new tab"` | What screen readers hear after the text of an `External` link, after a comma |
 | `Underline` | `MokaLinkUnderline` | `Hover` | `Always`, `Hover` or `None` |
 | `Weight` | `MokaFontWeight?` | - | Font weight |
+| `Size` | `MokaSize` | - | The link's text size, written only when passed. Left unset, the link takes the size of the text around it |
+| `SizeValue` | `string?` | - | Any CSS font size. Wins over `Size` |
 | `Color` | `MokaColor?` | `Primary` | Link color |
 | `ChildContent` | `RenderFragment?` | - | Link text |
+
+### Size
+
+A link sits in running text, so by default it writes no size of its own and takes the size of the text around it: a link in a heading is the heading's size, in a caption the caption's, in a table cell the cell's. `Size` or `SizeValue` sets one; `Size="MokaSize.Md"` written out still gives the base size. Up to 0.12.13 every link wrote the base size, whatever text it sat in.
+
+```blazor-preview
+<MokaHeading Level="3">Release notes <MokaLink Href="#">on GitHub</MokaLink></MokaHeading>
+<MokaCaption>Updated today. <MokaLink Href="#">See every change</MokaLink></MokaCaption>
+<MokaParagraph>A link sized on its own: <MokaLink Href="#" Size="MokaSize.Lg">larger</MokaLink>.</MokaParagraph>
+```
 
 ### Text button
 

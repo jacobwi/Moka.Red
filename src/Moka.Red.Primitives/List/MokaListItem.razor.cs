@@ -25,6 +25,14 @@ public partial class MokaListItem
 	[Parameter]
 	public string? SecondaryText { get; set; }
 
+	/// <summary>
+	///     Whether <see cref="SecondaryText" /> wraps onto more lines, a word longer than the row breaking inside it,
+	///     rather than staying on one line cut with an ellipsis. Null, the default, follows the list's
+	///     <see cref="MokaList.WrapSecondaryText" />.
+	/// </summary>
+	[Parameter]
+	public bool? WrapSecondaryText { get; set; }
+
 	/// <summary>Leading icon.</summary>
 	[Parameter]
 	public MokaIconDefinition? Icon { get; set; }
@@ -32,8 +40,8 @@ public partial class MokaListItem
 	/// <summary>
 	///     Anything drawn in the leading icon's place, such as an emoji, a small picture or a <c>MokaIdenticon</c>, in the
 	///     same box and spacing as <see cref="Icon" />, which it wins over, so a list of mixed items stays aligned.
-	///     Pictures and SVG fill the box; text is set at the box's size. Hidden from screen readers like the icon, since
-	///     <see cref="Text" /> names the item.
+	///     Pictures and SVG fill the box; text is set at the box's size; a box bigger than the icon, such as an avatar,
+	///     widens it. Hidden from screen readers like the icon, since <see cref="Text" /> names the item.
 	/// </summary>
 	[Parameter]
 	public RenderFragment? IconContent { get; set; }
@@ -164,6 +172,8 @@ public partial class MokaListItem
 		.AddClass("moka-list-item--divider", Divider)
 		.AddClass("moka-list-item--label-icon", LabelColorsIcon)
 		.AddClass("moka-list-item--label-tinted", LabelColorsIcon && LabelMark == MokaLabelMark.TintedIcon)
+		.AddClass("moka-list-item--wrap-secondary", WrapSecondaryText == true)
+		.AddClass("moka-list-item--one-line-secondary", WrapSecondaryText == false)
 		.AddClass(Class)
 		.Build();
 

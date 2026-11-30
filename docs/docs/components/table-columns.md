@@ -194,7 +194,7 @@ A date filter takes ISO 8601: `new MokaTableFilter("Due", MokaFilterOperator.AtL
 
 ## Row menu
 
-`MokaRowMenuColumn<TItem>` draws a button in each row that opens a menu of that row's items. There is one menu for the whole page: the button opens it through `IMokaContextMenuService`, so the layout needs a `MokaContextMenuHost` (see [Context Menu](context-menu)), and `AddMokaRed()` registers the service. A click from the keyboard opens the menu under the button. The items are built when the menu opens, not as rows draw. The buttons have no click handler of their own: one listener on the table hears every row's. Each button is named in a `MokaTooltip`, "Actions for" and the row's name, or "Row actions". The column sits at the row's end and takes no part in sorting, filters, search or export.
+`MokaRowMenuColumn<TItem>` draws a button in each row that opens a menu of that row's items. There is one menu for the whole page: the button opens it through `IMokaContextMenuService`, so the layout needs a `MokaContextMenuHost` (see [Context Menu](context-menu)), and `AddMokaRed()` registers the service. A click from the keyboard opens the menu under the button. The items are built when the menu opens, not as rows draw. The buttons have no click handler of their own: one listener on the table hears every row's. Each button is named in a `MokaTooltip`, "Actions for" and the row's name, or "Row actions". The button is 20 px, with a 24 px hit area centred on it (WCAG 2.2, 2.5.8) that stays inside the cell's padding, so it takes no clicks from the cells beside it. The column sits at the row's end and takes no part in sorting, filters, search or export.
 
 | Name | Type | Default | Description |
 |------|------|---------|-------------|

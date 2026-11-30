@@ -119,7 +119,7 @@ public sealed class MokaLogViewerLevelThresholdTests : BunitContext
 			.Add(x => x.LevelFilter, MokaLogLevelFilter.AtLeast)
 			.Add(x => x.MinimumLevel, MokaLogLevel.Debug));
 
-		Assert.Equal(5, cut.FindComponent<Virtualize<MokaLogEntry>>().Instance.Items!.Count);
+		Assert.Equal(5, LogViewerVirtualRows.All(cut).TotalItemCount);
 	}
 
 	[Fact]

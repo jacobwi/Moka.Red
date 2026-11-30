@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Media;
 using Moka.Red.Core.Utilities;
 using Moka.Red.Feedback.Internal;
@@ -109,6 +110,16 @@ public partial class MokaDrawer : MokaComponentBase
 	[Parameter]
 	public string? PaneFrom { get; set; }
 
+	/// <summary>
+	///     How a left or right pane sits in the row around it, once <see cref="PaneFrom" /> applies: <see cref="MokaPanePlacement.Stretch" />,
+	///     the default, is as tall as the row; <see cref="MokaPanePlacement.Start" /> is as tall as its content;
+	///     <see cref="MokaPanePlacement.Sticky" /> stays in view while the page scrolls, below a fixed app bar, and its
+	///     content scrolls inside it. A top or bottom pane takes the row's width whatever this says. Start and Sticky need the row's items not to stretch past them, which a flex or grid
+	///     row allows.
+	/// </summary>
+	[Parameter]
+	public MokaPanePlacement PanePlacement { get; set; }
+
 	/// <inheritdoc />
 	protected override string RootClass => "moka-drawer";
 
@@ -125,6 +136,8 @@ public partial class MokaDrawer : MokaComponentBase
 	protected override string CssClass => new CssBuilder(RootClass)
 		.AddClass($"moka-drawer--{PositionToKebab(Position)}")
 		.AddClass("moka-drawer--pane", ShowsPane)
+		.AddClass("moka-drawer--pane-start", ShowsPane && IsHorizontal && PanePlacement == MokaPanePlacement.Start)
+		.AddClass("moka-drawer--pane-sticky", ShowsPane && IsHorizontal && PanePlacement == MokaPanePlacement.Sticky)
 		.AddClass(Class)
 		.Build();
 

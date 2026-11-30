@@ -1,8 +1,9 @@
 namespace Moka.Red.Data.Table;
 
 /// <summary>
-///     Where a column's cell goes when a <see cref="MokaTable{TItem}" /> turns into a list below 720 px. A table
-///     becomes a list as soon as one of its columns names a slot.
+///     Where a column's cell goes when a <see cref="MokaTable{TItem}" /> turns into a list below 720 px, of the window or,
+///     under <see cref="MokaTablePhoneListBy.Container" />, of the table. A table becomes a list as soon as one of its
+///     columns names a slot.
 /// </summary>
 public enum MokaColumnPhone
 {

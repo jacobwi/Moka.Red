@@ -110,6 +110,27 @@ public class IconSlotTests : BunitContext
 		Assert.Equal("var(--moka-icon-slot, 1em)", slot["font-size"]);
 		Assert.Equal("none", slot["flex"]);
 
-		Assert.Equal("100%", ScopedCss.Declarations("moka.css", ".moka-icon-slot > *")["max-width"]);
+		IReadOnlyDictionary<string, string> picture =
+			ScopedCss.Declarations("moka.css", ".moka-icon-slot > :where(img, svg, picture, canvas, video)");
+		Assert.Equal("100%", picture["width"]);
+		Assert.Equal("100%", picture["height"]);
+	}
+
+	// An avatar in a list row's 16 px slot overflowed over the row's text: the slot's tracks grew to the avatar while the
+	// slot kept the icon's width. A box such as a div now sizes the slot, which never gets smaller than the icon, so one
+	// the icon's size or smaller keeps the icon's box. Pictures, text and the span or i an emoji or an icon font comes in
+	// keep the fixed box: an emoji in a span is 1.375em wide in Segoe UI Emoji, and widening the slot for it moved a card's
+	// title 6 px.
+	[Fact]
+	public void ABoxBiggerThanTheIcon_WidensTheSlot_AndNothingSmallerMovesIt()
+	{
+		IReadOnlyDictionary<string, string> grows =
+			ScopedCss.Declarations("moka.css", ".moka-icon-slot:has(> :not(img, svg, picture, canvas, video, span, i))");
+
+		Assert.Equal("auto", grows["width"]);
+		Assert.Equal("auto", grows["height"]);
+		Assert.Equal("var(--moka-icon-slot, 1em)", grows["min-width"]);
+		Assert.Equal("var(--moka-icon-slot, 1em)", grows["min-height"]);
+		Assert.Empty(ScopedCss.Declarations("moka.css", ".moka-icon-slot > *"));
 	}
 }

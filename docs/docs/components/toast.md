@@ -370,6 +370,9 @@ keeps that strip clear. Each offset moves only the edge it names, and only for t
 on top of the padding: `OffsetTop` moves the top positions down, `OffsetBottom` the bottom positions up, and `OffsetLeft`
 and `OffsetRight` the side positions in. The centred positions stay centred between the left and right offsets.
 
+While a [MokaActionBar](/components/action-bar) shows, the bottom positions also rise by the height it covers, so a toast
+never sits over its buttons. Nothing needs setting for that: the bar publishes the height as `--moka-action-bar-space`.
+
 ```razor
 @* MainLayout.razor: toasts start below the app's 48px title bar and stay above its 24px status bar. *@
 <MokaToastHost Position="MokaToastPosition.TopRight" OffsetTop="48px" OffsetBottom="24px" />

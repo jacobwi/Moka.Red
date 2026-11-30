@@ -58,8 +58,8 @@ public partial class MokaTreeItem
 	/// <summary>
 	///     Anything drawn in the icon's place, such as an emoji, a small picture or a <c>MokaIdenticon</c>, in the same
 	///     box and spacing as <see cref="Icon" />, which it wins over, so a tree of mixed items stays aligned. Pictures
-	///     and SVG fill the box; text is set at the box's size. Hidden from screen readers like the icon, since
-	///     <see cref="Text" /> names the item.
+	///     and SVG fill the box; text is set at the box's size; a box bigger than the icon, such as an avatar, widens it.
+	///     Hidden from screen readers like the icon, since <see cref="Text" /> names the item.
 	/// </summary>
 	[Parameter]
 	public RenderFragment? IconContent { get; set; }

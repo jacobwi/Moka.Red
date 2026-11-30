@@ -113,7 +113,7 @@ public class SpacingParameterTests : BunitContext
 		},
 		["LightboxAction"] = new(typeof(MokaLightboxAction), IconStyle("var(--_lightbox-icon, 1.5em)"),
 			("Icon", MokaIcons.Action.Download), ("Text", "Download")) { Root = "button" },
-		["Link"] = new(typeof(MokaLink), "font-size: var(--moka-font-size-base)", ("Href", "/docs")),
+		["Link"] = new(typeof(MokaLink), "", ("Href", "/docs")),
 		["ListItem"] = new(typeof(MokaListItem), "", ("Text", "Row")),
 		["ListItemLink"] = new(typeof(MokaListItem), "", ("Text", "Row"), ("Href", "/docs")) { Box = "a" },
 		["MediaGallery"] = new(typeof(MokaMediaGallery),

@@ -6,7 +6,7 @@
 	</MokaSortable>
 </DemoSection>
 
-<DemoSection Id="with-drag-handle" Title="With drag handle">
+<DemoSection Id="with-drag-handle" Title="With drag handle" Description="Only the grip starts a drag. It is 14 px, with a 24 px hit area around it that moves nothing.">
 	<MokaSortable TItem="string" Items="_sortableHandleItems" DragHandle="true" OnReorder="HandleSortReorder2">
 		<ItemTemplate>
 			<span>@context</span>
@@ -14,14 +14,68 @@
 	</MokaSortable>
 </DemoSection>
 
+<DemoSection Id="keyboard" Title="Keyboard" Description="Tab to an item and press Space to pick it up, the arrow keys or Home and End to move it, Space or Enter to drop it, Escape to put it back. A bar shows where it would land and a screen reader hears each step; only the drop reaches .NET, which raises OnReorder once.">
+	<MokaSortable TItem="DemoTask" Items="_tasks" ItemKey="t => t.Id" ItemLabel="t => t.Title" OnReorder="NoteMove">
+		<ItemTemplate>
+			<span>@context.Title</span>
+			<MokaTag Text="@context.Owner" Size="MokaSize.Sm"/>
+		</ItemTemplate>
+	</MokaSortable>
+	<MokaCaption>@_moveLog</MokaCaption>
+</DemoSection>
+
+<DemoSection Id="horizontal" Title="Horizontal" Description="A row that wraps. Left and Right move a picked-up item, swapped on a right-to-left page.">
+	<MokaSortable TItem="string" Items="_columns" Horizontal="true" OnReorder="HandleSortReorder">
+		<ItemTemplate>
+			<span>@context</span>
+		</ItemTemplate>
+	</MokaSortable>
+</DemoSection>
+
+<DemoSection Id="words" Title="Words" Description="Text holds what a screen reader hears. {item}, {position} and {count} are filled in by the browser as the item moves.">
+	<MokaSortable TItem="string" Items="_files" Text="FileWords" IsItemDisabled="@(f => f == "locked.db")">
+		<ItemTemplate>
+			<span>@context</span>
+		</ItemTemplate>
+	</MokaSortable>
+</DemoSection>
+
 @code {
+	private sealed record DemoTask(int Id, string Title, string Owner);
+
+	private static readonly MokaSortableText FileWords = new()
+	{
+		Instructions = "Space picks the file up, the arrows move it, Space drops it, Escape puts it back.",
+		PickedUp = "{item} picked up, {position} of {count}.",
+		Moving = "{position} of {count}.",
+		Dropped = "{item} dropped, {position} of {count}.",
+		Cancelled = "{item} back at {position}."
+	};
+
 	private readonly List<string> _sortableHandleItems =
 		["High priority", "Medium priority", "Low priority", "Backlog"];
 
 	private readonly List<string> _sortableItems =
 		["Design mockups", "Write tests", "Code review", "Deploy to staging", "Update docs"];
 
+	private readonly List<DemoTask> _tasks =
+	[
+		new(1, "Replace the failing disk", "Sam"),
+		new(2, "Rotate the backup keys", "Ana"),
+		new(3, "Check the file shares", "Lee"),
+		new(4, "Archive last year's reports", "Sam")
+	];
+
+	private readonly List<string> _columns = ["Name", "Size", "Modified", "Owner", "Type"];
+
+	private readonly List<string> _files = ["report.pdf", "photo.jpg", "locked.db", "notes.txt"];
+
+	private string _moveLog = "No moves yet.";
+
 	private void HandleSortReorder((int OldIndex, int NewIndex) e) => StateHasChanged();
 
 	private void HandleSortReorder2((int OldIndex, int NewIndex) e) => StateHasChanged();
+
+	private void NoteMove((int OldIndex, int NewIndex) e) =>
+		_moveLog = $"Moved from position {e.OldIndex + 1} to {e.NewIndex + 1}.";
 }

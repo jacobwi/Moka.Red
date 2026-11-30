@@ -5,6 +5,80 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.14] - 2026-11-30
+
+### Added
+- `PanePlacement` (`MokaPanePlacement`: `Stretch`, `Start`, `Sticky`) on `MokaBottomSheet` and `MokaDrawer`: how a
+  side pane sits in its row. `Stretch`, the default, is as tall as the row as before; `Start` is as tall as its
+  content; `Sticky` stays in view while the page scrolls, below a fixed app bar and above an action bar, never taller
+  than the window, with its content scrolling inside. On the drawer it applies to left and right panes.
+- `MokaTagInput.AddOnBlur`: text typed but not added becomes a tag when the input loses focus, as Enter would add it.
+  Off by default, where the text stays in the box.
+- `MokaHeatmap.MinGridValue` and `MinValue`: where a grid's or a calendar's ramp starts, so values in a narrow band
+  spread over every step instead of crowding the deepest. Temperatures of 28, 33, 37 and 45 on a scale to 50 take steps
+  1, 2, 3 and 4 from a floor of 25, against 3, 4, 4 and 5 from zero. On a grid every known value then takes a step, the
+  lightest at or below the floor; a calendar keeps a day with nothing empty. The key, the tooltip's key, the table view
+  and the cell labels follow the same steps. Without them the ramp starts at zero, as before.
+- `MokaSparkline.Width` and `FullWidth`: a width as `Height` takes one (any CSS length or length expression), or the
+  container's whole width, so a sparkline fills a grid cell or a card. `Width` wins over `FullWidth`. Without them
+  `Size` sets the width, as before.
+- `MokaTable.PhoneListBy` (`MokaTablePhoneListBy`): `Container` turns the table into its phone list below 720 px of
+  its own width, through a container query on its root, so a table in a narrow panel, a side sheet or a dashboard
+  column of a wide window is a list too; the `List` look switches its spacing the same way. The table then fills the
+  width it is given. `Window`, the default, is unchanged.
+- `MokaSortable` moves from the keyboard: Space picks the focused item up, the arrow keys and Home and End move where
+  it would land (Left and Right in a `Horizontal` row, swapped right to left), Space or Enter drops it, Escape or Tab
+  puts it back. A bar marks the spot and a status region speaks each step; only the drop reaches .NET, which raises
+  `OnReorder` once and gives focus back to the moved item. `Text` (`MokaSortableText`) holds the words and
+  `ItemLabel` names items. `Disabled` now stops dragging and keyboard moves.
+- `MokaLogEntry.Key`: identifies an entry, such as its sequence number or a log store's id. The log viewer keys each row
+  by it, else by the entry's timestamp, level, source and message, and lines that match go unkeyed.
+- `MokaListItem.WrapSecondaryText` and `MokaList.WrapSecondaryText`: a row's second line wraps rather than ending in an
+  ellipsis, a word longer than the row breaking inside it. Set on the list for every row; a row's own setting wins.
+- `MokaIcons.Status.WifiZero`, `WifiLow`, `WifiHigh`, `SignalZero`, `SignalLow`, `SignalMedium`, `SignalHigh` and
+  `SignalFull`, Lucide's signal-strength scales: each step draws the one before it and one more mark.
+
+### Changed
+- `MokaLink` writes a font size only when `Size` or `SizeValue` is passed, so a link takes the size of the text around
+  it, a heading's, a caption's or a table cell's, as inline links do elsewhere. It wrote the base size before.
+  `Size="MokaSize.Md"` written out still gives the base size.
+- `MokaTimePicker.Format24` (`bool`, 24 hours by default) is now `Hour12` (`bool?`): null follows the current
+  culture's short time pattern, as the charts' and the log viewer's `Hour12` do, true is a 12-hour clock with AM and
+  PM, false is 24 hours. A page that passed `Format24="false"` passes `Hour12="true"`; one that relied on the default
+  in a 12-hour culture such as en-US now shows a 12-hour clock, so pass `Hour12="false"` to keep 24 hours.
+
+### Fixed
+- Charts: a click or a tap acted only on a point that a pointer move had lit first, so the first tap on a phone, or a
+  click with no move before it, did nothing. The chart script now finds the point a click landed on itself, as the
+  pointer does; on a line it fetches the points once first.
+- Charts: the keyboard grid could hold the focus with nothing lit, so Enter and Space did nothing, after a click focused
+  the grid and the pointer left, and for any focus in the first 400 ms after the page loaded. Tabbing in now lights the
+  point the keys or a click last lit, else the first, as the WAI-ARIA grid pattern asks. With nothing lit, the first
+  Enter or Space lights a point and the next acts on it.
+- `MokaSortable` items couldn't be reordered without a pointer (WCAG 2.1.1, 2.5.7). Items are now list items and
+  tab stops, described by how to move them; a disabled item isn't. A failing `OnReorder` handler reaches the error
+  boundary instead of being lost in the browser.
+- `MokaSortable`'s drag handle (14 px) and `MokaRowMenuColumn`'s button (20 px) reach `--moka-target-min` without
+  moving.
+- A table's facet panel stayed beside the rows however narrow the table got: its stacking rule named the query
+  container itself, which a container query can't style. It now stacks over the rows below 40rem.
+- `MokaLogViewer`: a new line rewrote every row in view, each now showing its neighbour's entry. Rows are keyed now, so
+  a line adds one row and moves the rest: 123 DOM mutations became 12 for a provider's newest-first log, and 135 became
+  13 for a virtualized log following new lines. A burst bigger than the rows in view replaces them.
+- `MokaLogViewer`: the row detail toggle and the search button under `OnSubmit` take a 24 px hit area, with no change
+  to the rows.
+- `.moka-icon-slot`: a box bigger than the icon, such as a `MokaAvatar` in a list row's `IconContent`, spilled over the
+  row's text. It widens the slot now; text, pictures and the `span` or `i` an emoji or icon font comes in keep the
+  icon's box, so rows of icons, emoji and pictures don't move.
+- `MokaDataList` with `Orientation="Row"`: a value with a long unbroken run, such as a path or a key, broke a few
+  characters at a time beside its term. It moves under the term when the run doesn't fit beside it, and still breaks
+  under it when the run is longer than the row.
+- `MokaIcons.Status.Wifi` takes Lucide's exact arc values, so it lines up with `WifiHigh` and `WifiLow`.
+- Toasts at the bottom positions rise above a `MokaActionBar` while it shows, so they no longer cover its buttons.
+- The time picker's and password field's toggles reach `--moka-target-min` (24 px) without moving.
+- A closed `MokaContextMenu` no longer renders again for new parameters, such as a trigger with no host passing its
+  items on every render; the render that closes it still runs.
+
 ## [0.12.13] - 2026-11-30
 
 ### Added

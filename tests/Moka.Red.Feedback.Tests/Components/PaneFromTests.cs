@@ -3,6 +3,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Media;
 using Moka.Red.Feedback.BottomSheet;
 using Moka.Red.Feedback.Drawer;
@@ -201,5 +202,75 @@ public sealed class PaneFromTests : BunitContext
 		Assert.Equal("relative", drawer["position"]);
 		Assert.Equal("auto", drawer["z-index"]);
 		Assert.Equal("none", drawer["box-shadow"]);
+	}
+
+	[Fact]
+	public void ByDefault_ThePaneStretches_AndCarriesNoPlacementClass()
+	{
+		_media.Set(Wide, true);
+
+		IElement sheet = Sheet("1000px").Find(".moka-bottom-sheet--pane");
+		IElement drawer = Drawer("1000px").Find(".moka-drawer--pane");
+
+		Assert.DoesNotContain("moka-bottom-sheet--pane-", sheet.ClassName, StringComparison.Ordinal);
+		Assert.DoesNotContain("moka-drawer--pane-", drawer.ClassName, StringComparison.Ordinal);
+	}
+
+	[Theory]
+	[InlineData(MokaPanePlacement.Start, "start")]
+	[InlineData(MokaPanePlacement.Sticky, "sticky")]
+	public void PanePlacement_MarksThePane(MokaPanePlacement placement, string name)
+	{
+		_media.Set(Wide, true);
+
+		IRenderedComponent<MokaBottomSheet> sheet = Sheet("1000px");
+		sheet.Render(p => p.Add(x => x.PanePlacement, placement));
+		IRenderedComponent<MokaDrawer> drawer = Drawer("1000px");
+		drawer.Render(p => p.Add(x => x.PanePlacement, placement));
+
+		Assert.Contains($"moka-bottom-sheet--pane-{name}", sheet.Find(".moka-bottom-sheet--pane").ClassName, StringComparison.Ordinal);
+		Assert.Contains($"moka-drawer--pane-{name}", drawer.Find(".moka-drawer--pane").ClassName, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public void PanePlacement_LeavesTheModalSheetAndDrawerAlone()
+	{
+		_media.Set(Wide, false);
+
+		IRenderedComponent<MokaBottomSheet> sheet = Sheet("1000px");
+		sheet.Render(p => p.Add(x => x.PanePlacement, MokaPanePlacement.Sticky));
+		IRenderedComponent<MokaDrawer> drawer = Drawer("1000px");
+		drawer.Render(p => p.Add(x => x.PanePlacement, MokaPanePlacement.Sticky));
+
+		Assert.Empty(sheet.FindAll("[class*=pane-sticky]"));
+		Assert.Empty(drawer.FindAll("[class*=pane-sticky]"));
+	}
+
+	[Fact]
+	public void ATopOrBottomDrawerPane_IgnoresThePlacement()
+	{
+		_media.Set(Wide, true);
+
+		IRenderedComponent<MokaDrawer> drawer = Drawer("1000px");
+		drawer.Render(p => p
+			.Add(x => x.Position, MokaDrawerPosition.Bottom)
+			.Add(x => x.PanePlacement, MokaPanePlacement.Sticky));
+
+		Assert.DoesNotContain("moka-drawer--pane-sticky", drawer.Find(".moka-drawer--pane").ClassName, StringComparison.Ordinal);
+	}
+
+	[Fact]
+	public void AStickyPane_StaysBelowTheAppBar_AndInsideTheWindow()
+	{
+		IReadOnlyDictionary<string, string> sheet = ScopedCss.Declarations("MokaBottomSheet.razor.css", ".moka-bottom-sheet--pane-sticky");
+		IReadOnlyDictionary<string, string> drawer = ScopedCss.Declarations("MokaDrawer.razor.css", ".moka-drawer.moka-drawer--pane-sticky");
+
+		foreach (IReadOnlyDictionary<string, string> rule in new[] { sheet, drawer })
+		{
+			Assert.Equal("sticky", rule["position"]);
+			Assert.Equal("start", rule["align-self"]);
+			Assert.Contains("--moka-appbar-space", rule["--_pane-top"], StringComparison.Ordinal);
+			Assert.Contains("--moka-action-bar-space", rule["max-height"], StringComparison.Ordinal);
+		}
 	}
 }

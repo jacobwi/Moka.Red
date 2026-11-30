@@ -20,7 +20,7 @@
 					       @bind:set="OnSearchTypedAsync"
 					       @bind:event="oninput"/>
 					<MokaTooltip Text="@Words.SearchButton" Position="MokaTooltipPosition.BottomEnd">
-						<button type="submit" class="moka-log-viewer__submit" aria-label="@Words.SearchButton">
+						<button type="submit" class="moka-log-viewer__submit moka-hit-target" aria-label="@Words.SearchButton">
 							<MokaIcon Icon="MokaIcons.Navigation.ArrowRight" SizeValue="12px"/>
 						</button>
 					</MokaTooltip>
@@ -78,7 +78,7 @@
 		}
 		@if (ItemsProvider is not null)
 		{
-			<Virtualize @ref="_virtualize" TItem="MokaLogEntry" ItemsProvider="Provide" ItemContent="VirtualRow"
+			<Virtualize @ref="_virtualize" TItem="LogRow" ItemsProvider="Provide" ItemContent="VirtualRow"
 			            Placeholder="PlaceholderRow" EmptyContent="EmptyState" ItemSize="VirtualRowHeight"/>
 		}
 		else if (Entries is null or { Count: 0 })
@@ -87,17 +87,17 @@
 		}
 		else if (Virtualizes)
 		{
-			<Virtualize @ref="_virtualize" TItem="MokaLogEntry" Items="_shown" ItemContent="VirtualRow"
+			<Virtualize @ref="_virtualize" TItem="LogRow" ItemsProvider="Provide" ItemContent="VirtualRow"
 			            ItemSize="VirtualRowHeight"/>
 		}
 		else
 		{
-			int position = 0;
-			@foreach (MokaLogEntry entry in _shown)
+			@for (int index = 0; index < _rows.Length; index++)
 			{
-				int index = position++;
+				LogRow row = _rows[index];
+				MokaLogEntry entry = row.Entry;
 				bool open = _open.Contains(entry);
-				<div class="@RowClass(entry, open)">
+				<div @key="row.Key" class="@RowClass(entry, open)">
 					@Cells(entry, false)
 					@if (entry.HasDetail)
 					{
@@ -106,7 +106,7 @@
 				</div>
 				@if (open)
 				{
-					<div class="moka-log-viewer__detail" id="@DetailId(index)">
+					<div @key="DetailKey(row.Key)" class="moka-log-viewer__detail" id="@DetailId(index)">
 						@DetailContent(entry, false)
 					</div>
 				}
@@ -147,13 +147,13 @@
 @code {
 	// Templates, not local functions: rows render inside Virtualize, and a local function would write the markup into
 	// this component's own render tree instead. Virtualize takes VirtualRow as a method group, so its rows share one
-	// builder.
-	private RenderFragment VirtualRow(MokaLogEntry entry) =>
-		@<div class="@RowClass(entry, IsInPane(entry))">
-			@Cells(entry, true)
-			@if (entry.HasDetail)
+	// builder and their keys are compared.
+	private RenderFragment VirtualRow(LogRow row) =>
+		@<div @key="row.Key" class="@RowClass(row.Entry, IsInPane(row.Entry))">
+			@Cells(row.Entry, true)
+			@if (row.Entry.HasDetail)
 			{
-				@DetailToggle(entry, IsInPane(entry), PaneId)
+				@DetailToggle(row.Entry, IsInPane(row.Entry), PaneId)
 			}
 		</div>;
 
@@ -203,7 +203,7 @@
 
 	private RenderFragment DetailToggle(MokaLogEntry entry, bool open, string controls) =>
 		@<MokaTooltip Text="@ToggleLabel(open)" Position="MokaTooltipPosition.BottomEnd" Class="moka-log-viewer__toggle-tip">
-			<button type="button" class="moka-log-viewer__toggle"
+			<button type="button" class="moka-log-viewer__toggle moka-hit-target"
 			        aria-expanded="@(open ? "true" : "false")"
 			        aria-controls="@(open ? controls : null)"
 			        aria-label="@ToggleLabel(open)"

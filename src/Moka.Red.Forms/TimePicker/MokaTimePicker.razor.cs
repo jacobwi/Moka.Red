@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Charts;
 using Moka.Red.Core.Utilities;
 using Moka.Red.Forms.Common;
 using Microsoft.AspNetCore.Components.Web;
@@ -59,9 +60,12 @@ public partial class MokaTimePicker
 	[Parameter]
 	public string Placeholder { get; set; } = DefaultPlaceholder;
 
-	/// <summary>Whether to use 24-hour format. Default is true.</summary>
+	/// <summary>
+	///     Whether the picker uses a 12-hour clock with AM and PM. Null, the default, follows the current culture: a short
+	///     time pattern with an <c>h</c> in it means 12 hours, as the charts' and the log viewer's <c>Hour12</c> read it.
+	/// </summary>
 	[Parameter]
-	public bool Format24 { get; set; } = true;
+	public bool? Hour12 { get; set; }
 
 	/// <summary>Step for minute selection (1, 5, 15, 30). Default is 1.</summary>
 	[Parameter]
@@ -131,7 +135,10 @@ public partial class MokaTimePicker
 
 	private string ShownText => Typed ? _typedText ?? DisplayValue : DisplayValue;
 
-	private string TypedExample => Format24 ? "21:30" : "9:30 PM";
+	private bool TwentyFourHours =>
+		!(Hour12 ?? MokaTimeTicks.WritesHour12(CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern) ?? false);
+
+	private string TypedExample => TwentyFourHours ? "21:30" : "9:30 PM";
 
 	private string ShownPlaceholder => Typed && Placeholder == DefaultPlaceholder ? TypedExample : Placeholder;
 
@@ -195,7 +202,7 @@ public partial class MokaTimePicker
 
 	private string TimeText(TimeSpan ts)
 	{
-		if (Format24)
+		if (TwentyFourHours)
 		{
 			return $"{ts.Hours:D2}:{ts.Minutes:D2}";
 		}
@@ -212,7 +219,7 @@ public partial class MokaTimePicker
 
 	private IEnumerable<int> GetHours()
 	{
-		if (Format24)
+		if (TwentyFourHours)
 		{
 			for (int i = 0; i < 24; i++)
 			{
@@ -239,7 +246,7 @@ public partial class MokaTimePicker
 
 	private int GetEffectiveHour()
 	{
-		if (Format24)
+		if (TwentyFourHours)
 		{
 			return _selectedHour;
 		}
@@ -278,7 +285,7 @@ public partial class MokaTimePicker
 			return false;
 		}
 
-		if (Format24)
+		if (TwentyFourHours)
 		{
 			return _selectedHour == hour;
 		}
@@ -302,7 +309,7 @@ public partial class MokaTimePicker
 
 	private void ShowInColumns(TimeSpan time)
 	{
-		if (Format24)
+		if (TwentyFourHours)
 		{
 			_selectedHour = time.Hours;
 		}
@@ -396,7 +403,7 @@ public partial class MokaTimePicker
 	private bool TryReadTyped(string text, out TimeSpan? result, out string validationErrorMessage)
 	{
 		bool? afternoon = CurrentValue is { } shown ? shown.Hours >= 12 : null;
-		result = MokaTimeParser.Parse(text, Format24, afternoon);
+		result = MokaTimeParser.Parse(text, TwentyFourHours, afternoon);
 		validationErrorMessage = "";
 		if (result is not { } time)
 		{

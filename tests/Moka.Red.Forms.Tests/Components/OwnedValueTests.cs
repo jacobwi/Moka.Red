@@ -402,7 +402,7 @@ public sealed partial class OwnedValueTests : BunitContext
 
 		protected override TimeSpan? Default => null;
 
-		protected override IReadOnlyDictionary<string, object?> With => new Dictionary<string, object?> { ["Typed"] = true };
+		protected override IReadOnlyDictionary<string, object?> With => new Dictionary<string, object?> { ["Typed"] = true, ["Hour12"] = false };
 
 		protected override Task ChangeAsync(IRenderedComponent<IComponent> cut, TimeSpan? to) =>
 			cut.Find("input").ChangeAsync(new ChangeEventArgs { Value = Text(to) });

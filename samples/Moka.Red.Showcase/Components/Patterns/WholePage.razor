@@ -113,7 +113,7 @@
 		<MokaNumericField TValue="int" Label="Speed limit" Suffix="Mbit/s" @bind-Value="_limit"/>
 		<MokaTextField Label="Address" StartIcon="MokaIcons.Action.Search" Mono @bind-Value="_address"/>
 		<MokaNativeSelect TValue="string" Label="Zone" Items="_zones" @bind-Value="_zone" TextSelector="z => z"/>
-		<MokaTimePicker Label="Pause at" Typed Format24 Value="@_pauseAt" ValueChanged="v => _pauseAt = v"/>
+		<MokaTimePicker Label="Pause at" Typed Hour12="false" Value="@_pauseAt" ValueChanged="v => _pauseAt = v"/>
 	</MokaGrid>
 </div>
 

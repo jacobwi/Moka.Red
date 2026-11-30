@@ -65,8 +65,12 @@
 .moka-sparkline.moka-chart-color-info { --moka-chart-color: var(--moka-color-info); }
 .moka-sparkline.moka-chart-color-surface { --moka-chart-color: var(--moka-color-on-surface); }
 
-/* Sizes: the box the svg fills */
-.moka-sparkline--xs { width: 4rem; height: 1.25rem; }
-.moka-sparkline--sm { width: 6rem; height: 1.5rem; }
-.moka-sparkline--md { width: 7.5rem; height: 2.25rem; }
-.moka-sparkline--lg { width: 12rem; height: 3rem; }
+/* Sizes: the box the svg fills. The width gives way to moka-fill-width (FullWidth); :where keeps the rules' weight. */
+.moka-sparkline--xs { height: 1.25rem; }
+.moka-sparkline--sm { height: 1.5rem; }
+.moka-sparkline--md { height: 2.25rem; }
+.moka-sparkline--lg { height: 3rem; }
+.moka-sparkline--xs:not(:where(.moka-fill-width)) { width: 4rem; }
+.moka-sparkline--sm:not(:where(.moka-fill-width)) { width: 6rem; }
+.moka-sparkline--md:not(:where(.moka-fill-width)) { width: 7.5rem; }
+.moka-sparkline--lg:not(:where(.moka-fill-width)) { width: 12rem; }

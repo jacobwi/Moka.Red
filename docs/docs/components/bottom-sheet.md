@@ -24,6 +24,7 @@ order: 101
 | `PreventScroll` | `bool` | `true` | Locks page scrolling while the sheet is open |
 | `PaneFrom` | `string?` | -- | The window width from which the sheet is a side pane where its markup sits, not modal. See [Side pane on a wide window](#side-pane-on-a-wide-window) |
 | `PaneWidth` | `string` | `"22.5rem"` | The pane's width, once `PaneFrom` applies |
+| `PanePlacement` | `MokaPanePlacement` | `Stretch` | How the pane sits in its row: as tall as the row, as tall as its content, or kept in view. See [Keeping the pane in view](#keeping-the-pane-in-view) |
 | `Margin` / `MarginValue` | `MokaSpacingScale?` / `string?` | -- | Space around the sheet panel, so it floats clear of the screen edges. See [Spacing](#spacing) |
 | `Padding` / `PaddingValue` | `MokaSpacingScale?` / `string?` | -- | Padding inside the panel, around the handle, header and body |
 | `Rounded` / `RoundedValue` | `MokaRounding?` / `string?` | -- | Radius of all four corners of the panel. Replaces the rounded top corners |
@@ -172,6 +173,26 @@ and Escape inside it still closes it. Below that width it is the modal sheet. Pu
   the sheet, with the trap and the lock, and back again.
 - The pane and the sheet are drawn apart, so moving between them draws the content again, and state the content keeps
   in its own components starts over.
+
+### Keeping the pane in view
+
+By default the pane is as tall as the row it sits in, so beside a long list its header and content scroll out of view
+with the page. `PanePlacement` changes that:
+
+| Value | The pane |
+|-------|----------|
+| `Stretch` | As tall as the row (the default) |
+| `Start` | As tall as its content, at the top of the row, scrolling with the page |
+| `Sticky` | At the top of the row and kept in view while the page scrolls, below a fixed app bar and above an action bar, never taller than the window; its content scrolls inside it |
+
+```razor
+<MokaBottomSheet @bind-Open="_open" PaneFrom="1000px" PanePlacement="MokaPanePlacement.Sticky">
+    ...
+</MokaBottomSheet>
+```
+
+`Start` and `Sticky` need the row not to stretch its items past them, which a flex or grid row allows, and `Sticky`
+needs no scrolling box between the pane and the window.
 
 ## Spacing
 

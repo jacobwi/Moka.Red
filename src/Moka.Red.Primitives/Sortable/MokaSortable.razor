@@ -2,21 +2,24 @@
 @inherits MokaVisualComponentBase
 @typeparam TItem
 
-<div class="@CssClass" style="@CssStyle" id="@Id" @ref="_containerRef" @attributes="AdditionalAttributes">
+<div class="@CssClass" style="@CssStyle" id="@Id" role="list" @ref="_root" @attributes="AdditionalAttributes">
 	@{
 		object?[] keys = ItemKeys();
 	}
 	@foreach (var (item, index) in Items.Select((v, i) => (v, i)))
 	{
 		var disabled = IsItemDisabled?.Invoke(item) ?? false;
-		<div class="@ItemCssClass(disabled)"
+		<div class="@ItemCssClass(disabled)" role="listitem"
+		     tabindex="@ItemTabIndex(disabled)"
+		     aria-label="@ItemLabel?.Invoke(item)"
+		     aria-describedby="@ItemHintId(disabled)"
 		     data-index="@index" data-disabled="@(disabled ? "true" : "false")"
 		     @key="keys[index]"
 		     @oncontextmenu:preventDefault="OnItemContextMenu.HasDelegate"
 		     @oncontextmenu="e => HandleItemContextMenu(item, e)">
 			@if (DragHandle)
 			{
-				<span class="moka-sortable-handle" aria-hidden="true">
+				<span class="moka-sortable-handle moka-hit-target" aria-hidden="true">
 					<MokaIcon Icon="MokaIcons.Action.GripVertical" SizeValue="14px"/>
 				</span>
 			}
@@ -29,5 +32,9 @@
 				<span class="moka-sortable-item__text">@item?.ToString()</span>
 			}
 		</div>
+	}
+	@if (!Disabled)
+	{
+		<span id="@HintId" hidden>@Words.Instructions</span>
 	}
 </div>

@@ -104,6 +104,14 @@ public partial class MokaTagInput : MokaVisualComponentBase
 	[Parameter]
 	public bool Clearable { get; set; } = true;
 
+	/// <summary>
+	///     Whether text typed but not yet added becomes a tag when the input loses focus, as Enter would add it. Off by
+	///     default: the text stays in the box until Enter or the delimiter adds it. Turn it on where a save button sits
+	///     after the input, so text the person didn't confirm still counts.
+	/// </summary>
+	[Parameter]
+	public bool AddOnBlur { get; set; }
+
 	/// <summary>Autocomplete suggestions shown in a dropdown on focus.</summary>
 	[Parameter]
 	public IReadOnlyList<string>? Suggestions { get; set; }
@@ -252,15 +260,7 @@ public partial class MokaTagInput : MokaVisualComponentBase
 		switch (e.Key)
 		{
 			case "Enter":
-				if (!string.IsNullOrWhiteSpace(_inputText))
-				{
-					List<string> next = [.. Tags];
-					TryAddTag(next, _inputText.Trim());
-					_inputText = string.Empty;
-					_showSuggestions = false;
-					Commit(next);
-				}
-
+				AddTyped();
 				break;
 
 			case "Backspace":
@@ -275,6 +275,20 @@ public partial class MokaTagInput : MokaVisualComponentBase
 				_showSuggestions = false;
 				break;
 		}
+	}
+
+	private void AddTyped()
+	{
+		if (string.IsNullOrWhiteSpace(_inputText))
+		{
+			return;
+		}
+
+		List<string> next = [.. Tags];
+		TryAddTag(next, _inputText.Trim());
+		_inputText = string.Empty;
+		_showSuggestions = false;
+		Commit(next);
 	}
 
 	// While suggestions show, Escape closes them and stops there, so a MokaDialog around the input
@@ -346,10 +360,15 @@ public partial class MokaTagInput : MokaVisualComponentBase
 		}
 	}
 
+	// A suggestion is picked on mousedown, which Blazor handles before the blur it causes, so by then the typed text is
+	// already gone and AddOnBlur adds nothing twice.
 	private void HandleBlur()
 	{
-		// Delay to allow suggestion click to fire
 		_showSuggestions = false;
+		if (AddOnBlur)
+		{
+			AddTyped();
+		}
 	}
 	private string? DescribedBy => MokaAttributes.DescribedBy(AdditionalAttributes,
 		MokaFieldWrapper.HelperIdIfShown(LabelFor, HelperText, ErrorText));

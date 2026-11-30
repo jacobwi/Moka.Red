@@ -35,7 +35,7 @@
 			       @attributes="DisplayAttributes"/>
 			@* No tooltip while the picker is open: it would cover the picker's columns. *@
 			<MokaTooltip Text="@(_isOpen ? null : "Choose time")" Position="MokaTooltipPosition.BottomEnd" Class="moka-timepicker-toggle-tip">
-				<button class="moka-timepicker-toggle" @onclick="ToggleDropdown" type="button" disabled="@Disabled"
+				<button class="moka-timepicker-toggle moka-hit-target" @onclick="ToggleDropdown" type="button" disabled="@Disabled"
 				        aria-label="Choose time" aria-haspopup="dialog" aria-expanded="@(_isOpen ? "true" : "false")">
 					<MokaIcon Icon="MokaIcons.Status.Clock" SizeValue="14px"/>
 				</button>
@@ -74,7 +74,7 @@
 							}
 						</div>
 					</div>
-					@if (!Format24)
+					@if (!TwentyFourHours)
 					{
 						<div class="moka-timepicker-column moka-timepicker-column--ampm">
 							<div class="moka-timepicker-column-label">AP</div>

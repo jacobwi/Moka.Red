@@ -799,9 +799,15 @@ p {
 	line-height: 1;
 }
 
-.moka-icon-slot > * {
-	max-width: 100%;
-	max-height: 100%;
+/* A box bigger than an icon, such as an avatar's div, widens the slot to its own size rather than spilling over what
+   sits beside it, and one an icon's size or smaller keeps the icon's box. Pictures fill the icon's box, and text, with
+   the span or i an emoji or an icon font comes in, is set at its size there, as it always was: such a glyph can be a
+   little wider than 1em, and widening the slot for it would move the row's text. */
+.moka-icon-slot:has(> :not(img, svg, picture, canvas, video, span, i)) {
+	width: auto;
+	height: auto;
+	min-width: var(--moka-icon-slot, 1em);
+	min-height: var(--moka-icon-slot, 1em);
 }
 
 .moka-icon-slot > :where(img, svg, picture, canvas, video) {

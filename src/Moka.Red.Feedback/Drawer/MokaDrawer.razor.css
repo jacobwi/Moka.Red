@@ -91,6 +91,20 @@
 
 .moka-drawer--pane.moka-drawer--bottom { border-top: var(--moka-border-width) solid var(--moka-color-outline-variant); }
 
+/* Start and Sticky panes take their content's height at the top of the row. A sticky one stays in view under a fixed
+   app bar and above an action bar, which publish how much of the window they cover. */
+.moka-drawer.moka-drawer--pane-start {
+	align-self: start;
+}
+
+.moka-drawer.moka-drawer--pane-sticky {
+	--_pane-top: calc(var(--moka-appbar-space, 0px) + var(--moka-spacing-md));
+	position: sticky;
+	top: var(--_pane-top);
+	align-self: start;
+	max-height: calc(100dvh - var(--_pane-top) - var(--moka-action-bar-space, 0px) - var(--moka-spacing-md));
+}
+
 /* ============================================================
    Header
    ============================================================ */

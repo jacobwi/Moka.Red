@@ -34,20 +34,21 @@
 	align-items: center;
 }
 
+/* A MokaActionBar publishes how much of the window's foot it covers, so toasts at the bottom rise above its buttons. */
 .moka-toast-host--bottom-right {
-	bottom: var(--moka-toast-offset-bottom, 0px);
+	bottom: calc(var(--moka-toast-offset-bottom, 0px) + var(--moka-action-bar-space, 0px));
 	right: var(--moka-toast-offset-right, 0px);
 	align-items: flex-end;
 }
 
 .moka-toast-host--bottom-left {
-	bottom: var(--moka-toast-offset-bottom, 0px);
+	bottom: calc(var(--moka-toast-offset-bottom, 0px) + var(--moka-action-bar-space, 0px));
 	left: var(--moka-toast-offset-left, 0px);
 	align-items: flex-start;
 }
 
 .moka-toast-host--bottom-center {
-	bottom: var(--moka-toast-offset-bottom, 0px);
+	bottom: calc(var(--moka-toast-offset-bottom, 0px) + var(--moka-action-bar-space, 0px));
 	left: var(--moka-toast-offset-left, 0px);
 	right: var(--moka-toast-offset-right, 0px);
 	width: fit-content;

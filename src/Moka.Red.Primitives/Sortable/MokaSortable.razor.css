@@ -49,6 +49,18 @@
 	opacity: 0.8;
 }
 
+.moka-sortable-item:focus-visible {
+	outline: var(--moka-focus-width) solid transparent;
+	box-shadow: var(--moka-focus-ring);
+}
+
+/* An item picked up from the keyboard stays in place, raised, while the bar shows where it would land. The script sets
+   the attribute; .NET never renders it. */
+.moka-sortable-item[data-moka-picked] {
+	outline: var(--moka-focus-width) solid transparent;
+	box-shadow: var(--moka-focus-ring), var(--moka-shadow-popup);
+}
+
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
 
 .moka-gate .moka-sortable-item {

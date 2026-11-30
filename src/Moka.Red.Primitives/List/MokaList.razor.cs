@@ -52,6 +52,13 @@ public partial class MokaList
 	[Parameter]
 	public MokaListEndFit EndFit { get; set; }
 
+	/// <summary>
+	///     Whether every row's <see cref="MokaListItem.SecondaryText" /> wraps onto more lines rather than staying on one
+	///     line cut with an ellipsis. A row's own <see cref="MokaListItem.WrapSecondaryText" /> wins. Default false.
+	/// </summary>
+	[Parameter]
+	public bool WrapSecondaryText { get; set; }
+
 	/// <inheritdoc />
 	protected override string RootClass => "moka-list";
 
@@ -63,6 +70,7 @@ public partial class MokaList
 		.AddClass("moka-list--tree-rows", RowStyle == MokaListRowStyle.Tree)
 		.AddClass("moka-list--end-wrap", EndFit == MokaListEndFit.Wrap)
 		.AddClass("moka-list--end-share", EndFit == MokaListEndFit.Share)
+		.AddClass("moka-list--wrap-secondary", WrapSecondaryText)
 		.AddClass(Class)
 		.Build();
 

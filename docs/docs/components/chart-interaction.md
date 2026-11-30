@@ -86,6 +86,11 @@ layer, so a card or a table that clips its overflow can't cut it off, and it fol
 On a touch screen a tap shows the tooltip, dragging a finger across the plot moves it, and a tap anywhere else puts it
 away. A second tap on the same point pins it.
 
+A click or a tap finds the point it landed on itself, the way the pointer does, so it raises `OnPointClick` for that
+point even when nothing was pointed at before: the first tap on a phone, or a click no move came before. On a line it
+first pulls the points' geometry, once, and then picks. A click with no position, as a key or assistive technology
+sends, acts on the point already lit, or on the part it landed on in a chart of parts.
+
 ### Your own tooltip
 
 `TooltipTemplate` gets a `MokaChartTooltipContext`: the position, the heading the chart would write, one
@@ -135,6 +140,13 @@ named by the chart's `Label` and how its keys work.
 | Space | pins (with `Pinnable`) | the same | the same |
 | Escape | lets the pin go, then hides the tooltip; with neither, the key goes on (a dialog around the chart closes) | the same | the same |
 | `+`, `-`, `0` | zoom in, out, and back (with `Zoom` holding `Wheel`) | | |
+
+The grid always has a point lit while it has the focus, as the WAI-ARIA grid pattern asks, so Enter and Space act on
+what is shown from the first press. Tabbing in lights the point already lit, else the one the keys or a click last lit
+(while the data is the same, for points along a line; cells and rows keep their places through a data change), else
+the first: a line's newest point, a bar chart's last bar, a heatmap's first cell. A click that focuses the grid lights
+nothing more than the click did, and once the pointer has left, the first Enter or Space lights the point the click
+picked and the next one acts on it.
 
 What a screen reader hears: Tab in, and it reads the grid, "Traffic today. Left and Right move along a line, Up and
 Down change line.", then the cell for the newest point of the first line, such as "Download, 23:30, 41 Mbps". Each

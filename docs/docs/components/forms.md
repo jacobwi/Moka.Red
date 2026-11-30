@@ -653,13 +653,16 @@ Up to 0.1.12 each star was a separate `role="button"` (or `role="img"` when read
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
 | `Typed` | `bool` | `false` | The time can be typed as well as picked |
+| `Hour12` | `bool?` | `null` | A 12-hour clock with AM and PM when true, 24 hours when false. Null follows the current culture's short time pattern |
+
+The clock follows the culture the page renders in, as the charts' and the log viewer's times do: en-US shows 9:30 PM, en-GB and sv-SE show 21:30. Set `Hour12` to pin it. Up to 0.12.13 this was `Format24`, a `bool` that defaulted to 24 hours whatever the culture.
 
 ### Typing a time
 
-With `Typed`, the input stops being read-only and reads what it's given when it loses focus or on Enter. It reads 21:30, 9:30 pm, 9.30p, 21h30, 2130, 930pm, 9 pm and 21, whatever `Format24` says, and shows the time back in the field's own format.
+With `Typed`, the input stops being read-only and reads what it's given when it loses focus or on Enter. It reads 21:30, 9:30 pm, 9.30p, 21h30, 2130, 930pm, 9 pm and 21, whatever `Hour12` says, and shows the time back in the field's own format.
 
 ```razor
-<MokaTimePicker @bind-Value="_time" Label="Quiet hours start" Typed Format24="false" />
+<MokaTimePicker @bind-Value="_time" Label="Quiet hours start" Typed Hour12="true" />
 ```
 
 - A bare hour on a 24-hour field is that hour: 9 is 09:00. On a 12-hour field it names two times, so it keeps the half the field is in, the way the popup's hour column keeps its AM or PM: 9 is 09:00 PM while the field holds an afternoon time, and 09:00 AM otherwise. 12 on an empty field is noon.
@@ -972,6 +975,12 @@ The upload never reads a file unless asked. `Previews` shows picked pictures thr
 The input never edits the list you pass in. Every change arrives through `ValuesChanged` as a new list, so a list you share elsewhere, or a read-only one, is safe.
 
 `Label` names the text box, and `Id` goes on it. Once `MaxTags` is reached the text box goes away, and the label is plain text until a tag is removed.
+
+Enter or the `Delimiter` adds what was typed. Text typed but not added stays in the box when it loses focus; with `AddOnBlur` it becomes a tag then, as Enter would add it, so a list of servers typed before pressing Save keeps its last entry. Enter that adds a tag doesn't submit a form around the input; Enter in an empty box still does.
+
+```razor
+<MokaTagInput @bind-Values="_servers" Label="Time servers" AddOnBlur />
+```
 
 ## RadioGroup
 

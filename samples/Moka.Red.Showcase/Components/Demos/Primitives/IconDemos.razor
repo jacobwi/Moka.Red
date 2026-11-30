@@ -93,3 +93,26 @@
 		<MokaIcon Icon="MokaIcons.Status.Info" Color="MokaColor.Info"/> <MokaCaption>Info</MokaCaption>
 	</MokaFlexbox>
 </DemoSection>
+
+<DemoSection Id="signal-strength" Title="Signal strength"
+             Description="WifiZero to Wifi and SignalZero to SignalFull are strength scales: each step adds one mark to the one before.">
+	<MokaFlexbox Align="MokaAlign.Center" Gap="MokaSpacingScale.Lg" Wrap="true">
+		@foreach ((MokaIconDefinition icon, string name) in _strength)
+		{
+			<MokaFlexbox Direction="MokaDirection.Column" Align="MokaAlign.Center" Gap="MokaSpacingScale.Xxs">
+				<MokaIcon Icon="icon" Size="MokaSize.Lg"/><MokaCaption>@name</MokaCaption>
+			</MokaFlexbox>
+		}
+	</MokaFlexbox>
+</DemoSection>
+
+@code {
+	private static readonly (MokaIconDefinition Icon, string Name)[] _strength =
+	[
+		(MokaIcons.Status.WifiZero, "WifiZero"), (MokaIcons.Status.WifiLow, "WifiLow"), (MokaIcons.Status.WifiHigh, "WifiHigh"),
+		(MokaIcons.Status.Wifi, "Wifi"), (MokaIcons.Status.WifiOff, "WifiOff"),
+		(MokaIcons.Status.SignalZero, "SignalZero"), (MokaIcons.Status.SignalLow, "SignalLow"),
+		(MokaIcons.Status.SignalMedium, "SignalMedium"), (MokaIcons.Status.SignalHigh, "SignalHigh"),
+		(MokaIcons.Status.SignalFull, "SignalFull")
+	];
+}

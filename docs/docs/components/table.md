@@ -181,6 +181,7 @@ The sort itself is part of the state. A column's `DefaultSort` sets the sort the
 | `FixedHeader` | `bool` | `false` | Keeps the header row in view while the rows scroll. Use it with `Height` |
 | `Responsive` | `bool` | `true` | Scrolls the table sideways when it's wider than its container. Off, with no `MinWidth` or `Height`, a sticky header sticks to the page. See [A header that sticks to the page](#a-header-that-sticks-to-the-page) |
 | `MinWidth` | `string?` | -- | The narrowest the table draws, such as `"960px"`. In a narrower space the rows scroll sideways inside the table. The phone list and the List look ignore it, since they have no columns to keep wide |
+| `PhoneListBy` | `MokaTablePhoneListBy` | `Window` | Whose width turns the table into its phone list below 720 px: the window's, or with `Container` the table's own. See [By the table's own width](#by-the-tables-own-width) |
 | `Label` | `string?` | -- | The table's name for screen readers, written as `aria-label` on the `table` element |
 | `Framed` | `bool` | `false` | A card of its own, with the toolbar above it. See [Frames](#frames) |
 | `ToolbarInFrame` | `bool` | `false` | With `Framed`, draws the toolbar, the chips and the chooser inside the card, as its first rows |
@@ -1732,6 +1733,25 @@ The second line is one line. When it runs out of room, text is cut with an ellip
 ```
 
 The markup is still a `<table>` with one cell per column, so there is one copy of each cell and a change at 720 px costs no render. Once a column names a slot the elements carry explicit table roles, because a browser stops treating a table drawn as a grid as a table, and the header stays readable to a screen reader. A slot shows on a phone even if the column is hidden above 720 px, so someone who hid the name on a desktop doesn't get empty rows. Sorting, the chooser and the handles aren't offered in the list. The filter row and the toolbar stay. Tab starts on the primary cell, and the arrow keys skip cells a phone hides.
+
+### By the table's own width
+
+The list switches on the window's width, through a media query, so a table in a narrow panel of a wide window stays a squeezed table. `PhoneListBy="MokaTablePhoneListBy.Container"` switches it on the table's own width instead, through a container query on the table's root: in a side sheet, a dock panel or one column of a dashboard the rows become the list below 720 px of the table, whatever the window is. The `List` look switches between its narrow and wide spacing the same way.
+
+```razor
+<MokaSplitPane InitialSize="70%">
+    <FirstContent>...</FirstContent>
+    <SecondContent>
+        <MokaTable Items="_disks" PhoneListBy="MokaTablePhoneListBy.Container" Label="Disks">
+            <MokaColumn Title="Disk" Field="d => d.Device" Phone="MokaColumnPhone.Primary" />
+            <MokaColumn Title="On it" Field="d => d.Contents" Phone="MokaColumnPhone.Secondary" />
+            <MokaColumn Title="Size" Field="d => d.Size" Phone="MokaColumnPhone.Trailing" />
+        </MokaTable>
+    </SecondContent>
+</MokaSplitPane>
+```
+
+What the list turns off, it turns off either way: the sticky header, `MinWidth` and pinned columns. A query container takes no width from what it holds, so under `Container` the table fills the width it is given (it carries `moka-fill-width`), also in a flex row or a grid track that would otherwise size it to its content. The option matters only once a column names a slot or the look is `List`; a table without either gets no container. The table and its root carry `moka-table--container-phone` and `moka-table-wrapper--container-phone` (and `moka-table--container-list` for the `List` look) in place of `moka-table--phone`, `moka-table-wrapper--phone` and `moka-table--list`, so CSS of your own that names the window classes doesn't reach a table that switches by its own width. `HideOnMobile` still follows the window.
 
 ## Accessibility
 

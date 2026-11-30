@@ -32,6 +32,15 @@ public sealed record MokaLogEntry(
 	/// </summary>
 	public IReadOnlyCollection<KeyValuePair<string, string>>? Properties { get; init; }
 
+	/// <summary>
+	///     Identifies the entry, such as its sequence number or the id the log store gave it. The viewer keys each row by
+	///     it, so a new line adds one row and moves the others rather than rewriting every row in view, and it makes two
+	///     entries that otherwise match unequal. Null keys a row by its <see cref="Timestamp" />, <see cref="Level" />,
+	///     <see cref="Source" /> and <see cref="Message" />, which also matches an entry a provider builds again for each
+	///     answer. Rows in view that share a key go unkeyed.
+	/// </summary>
+	public object? Key { get; init; }
+
 	/// <summary>Whether the entry has an <see cref="Exception" /> or <see cref="Properties" />, so its row can be opened.</summary>
 	public bool HasDetail => !string.IsNullOrEmpty(Exception) || Properties is { Count: > 0 };
 }

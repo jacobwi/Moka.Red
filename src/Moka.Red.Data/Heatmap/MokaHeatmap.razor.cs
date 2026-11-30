@@ -45,6 +45,7 @@ public partial class MokaHeatmap : MokaChartBase
 	private int _gridColumns;
 	private string? _flipClass;
 	private double _gridMax;
+	private double? _gridFloor;
 	private bool _hasFigures;
 
 	private List<Cell> _cells = [];
@@ -158,6 +159,14 @@ public partial class MokaHeatmap : MokaChartBase
 	public double? MaxGridValue { get; set; }
 
 	/// <summary>
+	///     Where a grid's ramp starts, so values that sit in a narrow band, such as disk temperatures from 28 to 45, use
+	///     every step rather than only the deepest. Every known value then takes a step: one at or below the floor takes
+	///     the lightest. Null starts the ramp at zero and draws zero and below as empty cells.
+	/// </summary>
+	[Parameter]
+	public double? MinGridValue { get; set; }
+
+	/// <summary>
 	///     The colors the cells step through. Null steps through five solid shades for the grid and for any chart look
 	///     but Standard, and keeps the accent's four on today's calendar.
 	/// </summary>
@@ -194,6 +203,14 @@ public partial class MokaHeatmap : MokaChartBase
 	/// </summary>
 	[Parameter]
 	public int? MaxValue { get; set; }
+
+	/// <summary>
+	///     Where a calendar's ramp starts, so counts that sit in a narrow band, such as 40 to 60 builds a day, use every
+	///     step. A day with more than nothing but no more than this takes the lightest step; a day with nothing stays
+	///     empty. Null, zero or less starts the ramp at zero.
+	/// </summary>
+	[Parameter]
+	public int? MinValue { get; set; }
 
 	/// <summary>Whether month names run along the top. Defaults to true.</summary>
 	[Parameter]
@@ -572,6 +589,7 @@ public partial class MokaHeatmap : MokaChartBase
 		}
 
 		int max = MaxValue.HasValue ? Math.Max(1, MaxValue.Value) : Math.Max(1, counts.Values.DefaultIfEmpty(0).Max());
+		int floor = Math.Max(0, MinValue ?? 0);
 		HashSet<DateTime> unknown = [.. (Unknown ?? []).Select(day => day.Date)];
 		DateTime end = End;
 		DateTime start = Start;
@@ -594,7 +612,7 @@ public partial class MokaHeatmap : MokaChartBase
 			}
 
 			int count = future ? 0 : counts.GetValueOrDefault(day);
-			int level = count <= 0 ? 0 : Math.Clamp((int)Math.Ceiling(count * (double)levels / max), 1, levels);
+			int level = count <= 0 ? 0 : StepOf(count, floor, max, levels);
 
 			cells.Add(new Cell(day, count, level,
 				$"moka-heatmap-cell moka-heatmap-cell--{prefix}{level.ToString(CultureInfo.InvariantCulture)}{(future ? " moka-heatmap-cell--future" : "")}",
@@ -662,7 +680,8 @@ public partial class MokaHeatmap : MokaChartBase
 		IReadOnlyList<IReadOnlyList<double>> values = GridValues ?? [];
 		_gridRows = values.Count;
 		_gridColumns = values.Count == 0 ? 0 : values.Max(row => row?.Count ?? 0);
-		_gridMax = MaxGridValue is { } fixedMax && double.IsFinite(fixedMax) && fixedMax > 0
+		_gridFloor = MinGridValue is { } floor && double.IsFinite(floor) ? floor : null;
+		_gridMax = MaxGridValue is { } fixedMax && double.IsFinite(fixedMax) && fixedMax > (_gridFloor ?? 0)
 			? fixedMax
 			: values.SelectMany(row => row ?? []).Where(double.IsFinite).DefaultIfEmpty(0).Max();
 
@@ -930,8 +949,14 @@ public partial class MokaHeatmap : MokaChartBase
 	private static double RowLabelRem(GridLabel label) =>
 		string.IsNullOrEmpty(label.Figure) ? TextRem(label.Text) : TextRem(label.Text) + TextRem(label.Figure) + 0.25;
 
-	private int Level(double value) =>
-		value <= 0 || _gridMax <= 0 ? 0 : Math.Clamp((int)Math.Ceiling(value * Levels / _gridMax), 1, Levels);
+	private int Level(double value) => _gridFloor is { } floor
+		? StepOf(value, floor, _gridMax, Levels)
+		: value <= 0 || _gridMax <= 0 ? 0 : StepOf(value, 0, _gridMax, Levels);
+
+	// The step a value takes on a ramp from floor to top: the lightest at or below the floor, the deepest at or past the top.
+	private static int StepOf(double value, double floor, double top, int levels) => value <= floor || top <= floor
+		? 1
+		: Math.Clamp((int)Math.Ceiling((value - floor) * levels / (top - floor)), 1, levels);
 
 	private static string Rem(double rem) => rem.ToString("0.###", CultureInfo.InvariantCulture) + "rem";
 

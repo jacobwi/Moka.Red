@@ -1291,8 +1291,10 @@
 		@if (ShowFacets)
 		{
 			<div class="moka-table-faceted">
-				<MokaTableFacets TItem="TItem" Table="this"/>
-				<div class="moka-table-faceted-main">@tableArea</div>
+				<div class="moka-table-faceted-row">
+					<MokaTableFacets TItem="TItem" Table="this"/>
+					<div class="moka-table-faceted-main">@tableArea</div>
+				</div>
 			</div>
 		}
 		else

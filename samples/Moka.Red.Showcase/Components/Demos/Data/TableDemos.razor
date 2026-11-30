@@ -247,6 +247,20 @@
 	</MokaTable>
 </DemoSection>
 
+<DemoSection Id="phone-list-by-container" Title="A list by the table's own width" Description="PhoneListBy Container turns the rows into the phone list when the table, not the window, is under 720 px wide. Drag the box's right edge across 720 px. Pick Window and the table stays a squeezed table in the narrow box on a wide window.">
+	<DemoChoice TValue="MokaTablePhoneListBy" Label="PhoneListBy" Options="PhoneListBys" @bind-Value="_phoneListBy"/>
+	<MokaResizable Width="520px" MinWidth="260px" MaxWidth="1000px" ShowHandle="true">
+		<MokaTable TItem="FreeDisk" Items="FreeDisks" ItemKey="d => d.Device" ShowPagination="false" PhoneListBy="_phoneListBy"
+		           Label="Disks in a panel">
+			<MokaColumn TItem="FreeDisk" Title="Disk" Field="d => d.Device" Phone="MokaColumnPhone.Primary"/>
+			<MokaColumn TItem="FreeDisk" Title="On it" Field="d => d.Contents" Phone="MokaColumnPhone.Secondary"/>
+			<MokaStatusColumn TItem="FreeDisk" Title="Health" Status="d => d.Health" Tone="d => d.Tone" Look="MokaStatusLook.Dot" Phone="MokaColumnPhone.Secondary"/>
+			<MokaColumn TItem="FreeDisk" Title="Size" Field="d => d.Size" Align="MokaTextAlign.Right" Phone="MokaColumnPhone.Trailing"/>
+			<MokaRowMenuColumn TItem="FreeDisk" ItemName="d => d.Device" Items="DiskMenu" Phone="MokaColumnPhone.Trailing"/>
+		</MokaTable>
+	</MokaResizable>
+</DemoSection>
+
 <DemoSection Id="rows-that-cant-be-picked" Title="Rows that can't be picked" Description="RowSelectable turns rows down: their boxes can't be ticked, select-all and Shift runs pass them by, and UnselectableReason says why in the box's tooltip.">
 	<DemoChoice TValue="MokaUnselectableBox" Label="Box" Options="UnselectableBoxes" @bind-Value="_unselectableBox"/>
 	<MokaTable TItem="FreeDisk" Items="FreeDisks" ItemKey="d => d.Device" Selectable @bind-SelectedItems="_pickedDisks" ShowPagination="false"
@@ -859,6 +873,16 @@
 	private sealed record FreeDisk(string Device, string Contents, string Health, MokaColor Tone, string Size);
 
 	private static readonly IReadOnlyList<MokaUnselectableBox> UnselectableBoxes = Enum.GetValues<MokaUnselectableBox>();
+
+	private static readonly IReadOnlyList<MokaTablePhoneListBy> PhoneListBys = Enum.GetValues<MokaTablePhoneListBy>();
+
+	private MokaTablePhoneListBy _phoneListBy = MokaTablePhoneListBy.Container;
+
+	private static IReadOnlyList<MokaContextMenuItem> DiskMenu(FreeDisk disk) =>
+	[
+		new MokaContextMenuItem { Text = $"Check {disk.Device}" },
+		new MokaContextMenuItem { Text = $"Format {disk.Device}" }
+	];
 
 	private MokaUnselectableBox _unselectableBox;
 

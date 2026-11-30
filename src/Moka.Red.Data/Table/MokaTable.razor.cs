@@ -344,7 +344,9 @@ public partial class MokaTable<TItem> : MokaVisualComponentBase, IMokaTablePartH
 		.AddClass("moka-table-wrapper--framed", Framed)
 		.AddClass("moka-table-wrapper--bleed", Bleed)
 		.AddClass("moka-table-wrapper--bulk", BulkActions is not null)
-		.AddClass("moka-table-wrapper--phone", IsPhoneList)
+		.AddClass("moka-table-wrapper--phone", IsPhoneList && !PhoneListByContainer)
+		.AddClass("moka-table-wrapper--container-phone", IsPhoneList && PhoneListByContainer)
+		.AddClass("moka-fill-width", IsPhoneList && PhoneListByContainer)
 		.AddClass("moka-table-wrapper--page-header", HeaderSticksToPage)
 		.AddClass(LookClass)
 		.AddClass(Class)
@@ -392,8 +394,10 @@ public partial class MokaTable<TItem> : MokaVisualComponentBase, IMokaTablePartH
 		.AddClass("moka-table--striped", Striped)
 		.AddClass("moka-table--hoverable", Hoverable)
 		.AddClass("moka-table--bordered", Bordered)
-		.AddClass("moka-table--phone", IsPhoneList)
-		.AddClass("moka-table--list", IsListLook)
+		.AddClass("moka-table--phone", IsPhoneList && !PhoneListByContainer)
+		.AddClass("moka-table--container-phone", IsPhoneList && PhoneListByContainer)
+		.AddClass("moka-table--list", IsListLook && !PhoneListByContainer)
+		.AddClass("moka-table--container-list", IsListLook && PhoneListByContainer)
 		.AddClass("moka-table--column-window", VirtualizeColumns)
 		.Build();
 
