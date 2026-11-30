@@ -33,6 +33,12 @@ public sealed class MokaContextMenuItem
 	public bool Disabled { get; init; }
 
 	/// <summary>
+	///     A second line under the text, muted, such as why a disabled item can't be picked now. It stays readable while the
+	///     item is disabled, and screen readers hear it as the item's description. None by default.
+	/// </summary>
+	public string? Hint { get; init; }
+
+	/// <summary>
 	///     Draws the item in the error color, its icon too, on a red tint when it is hovered or lit by the keyboard, for an
 	///     action such as Delete. A colored icon (<see cref="Label" />, <see cref="ColorValue" />) keeps its color. The look
 	///     only: ask before anything that can't be undone.

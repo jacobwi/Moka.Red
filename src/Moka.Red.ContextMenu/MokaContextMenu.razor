@@ -80,7 +80,17 @@
 					{
 						<span class="moka-ctx-icon-placeholder"></span>
 					}
-					<span class="moka-ctx-text">@item.Text</span>
+					@if (HasHint(item))
+					{
+						<span class="moka-ctx-text moka-ctx-text--hinted">
+							<span class="moka-ctx-label">@item.Text</span>
+							<span class="moka-ctx-hint" id="@HintId(item, index)">@item.Hint</span>
+						</span>
+					}
+					else
+					{
+						<span class="moka-ctx-text">@item.Text</span>
+					}
 					@if (href is not null && UrlValues.OpensNewTab(item.Target))
 					{
 						<span class="moka-visually-hidden">, @NewTabText</span>
@@ -120,7 +130,8 @@
 					   @onclick="() => HandleItemClick(item, false)"
 					   @onmouseenter="ItemEnterHandler(item, index)"
 					   role="menuitem"
-					   aria-disabled="@(item.Disabled ? "true" : null)">
+					   aria-disabled="@(item.Disabled ? "true" : null)"
+					   aria-describedby="@HintId(item, index)">
 						@row
 					</a>
 				}
@@ -136,7 +147,8 @@
 					     aria-checked="@(IsCheckedItem(item) ? "true" : null)"
 					     aria-disabled="@(item.Disabled ? "true" : null)"
 					     aria-haspopup="@(item.HasChildren ? "true" : null)"
-					     aria-expanded="@AriaExpanded(item)">
+					     aria-expanded="@AriaExpanded(item)"
+					     aria-describedby="@HintId(item, index)">
 						@row
 					</div>
 				}

@@ -136,11 +136,7 @@
 
 				@if (IsLastStep)
 				{
-					<MokaButton Color="MokaColor.Primary"
-					            Disabled="@(!CurrentStepValid)"
-					            OnClick="Finish">
-						@FinishText
-					</MokaButton>
+					@FinishButton(MokaSize.Md)
 				}
 				else
 				{
@@ -166,12 +162,7 @@
 
 				@if (IsLastStep)
 				{
-					<MokaButton Color="MokaColor.Primary"
-					            Size="MokaSize.Sm"
-					            Disabled="@(!CurrentStepValid)"
-					            OnClick="Finish">
-						@FinishText
-					</MokaButton>
+					@FinishButton(MokaSize.Sm)
 				}
 				else
 				{
@@ -186,3 +177,9 @@
 		}
 	}
 </div>
+
+@code {
+	private RenderFragment FinishButton(MokaSize size) => FinishContent is { } content
+		? content(FinishContextFor(size))
+		: @<MokaButton Color="@FinishColor" Size="@size" StartIcon="@FinishIcon" Disabled="@(!CurrentStepValid)" OnClick="Finish">@FinishText</MokaButton>;
+}

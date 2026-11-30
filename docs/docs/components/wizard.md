@@ -28,6 +28,9 @@ order: 60
 | `StepCountText` | `Func<int, int, string>?` | -- | Writes the count over the progress bar from the step's number and the number of steps. Defaults to "Step 3 of 5" |
 | `OnFinish` | `EventCallback` | -- | Callback invoked when the user clicks Finish on the last step |
 | `FinishText` | `string` | `"Finish"` | Label for the finish button |
+| `FinishColor` | `MokaColor` | `Primary` | The finish button's color: `Error` for a flow that ends in something that can't be undone |
+| `FinishIcon` | `MokaIconDefinition?` | - | An icon before the finish button's text |
+| `FinishContent` | `RenderFragment<MokaWizardFinishContext>?` | - | The app's own control in the finish button's place, given `Finish`, `CanFinish`, `Text` and the `Size` the wizard's buttons use there. Wins over the three above |
 | `NextText` | `string?` | `"Next"`, or `"Continue"` with `Rail` | Label for the next button |
 | `PreviousText` | `string?` | `"Previous"`, or `"Back"` with `Rail` | Label for the previous button |
 | `Class` | `string?` | -- | Additional CSS classes |
@@ -152,4 +155,17 @@ Override the default button labels to match your workflow.
         <MokaParagraph>Final step. Click Submit to finish.</MokaParagraph>
     </MokaWizardStep>
 </MokaWizard>
+```
+## A finish that can't be undone
+
+A flow that ends in erasing or replacing something says so on the button that does it. `FinishColor="MokaColor.Error"` draws the finish button in the error color, and `FinishIcon` puts an icon before its text. For anything else, such as a split button or a confirm of your own, `FinishContent` draws your control in its place; its context finishes the wizard the way the button would, which does nothing while the last step isn't valid.
+
+```razor
+<MokaWizard FinishText="Erase and create" FinishColor="MokaColor.Error" FinishIcon="MokaIcons.Action.Delete"
+            OnFinish="CreatePoolAsync">
+    ...
+</MokaWizard>
 ```
+
+Up to 0.12.12 the finish button was always the primary color.
+

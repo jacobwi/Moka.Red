@@ -5,6 +5,17 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.13] - 2026-11-30
+
+### Added
+- `MokaWizard.FinishColor`, `FinishIcon` and `FinishContent`: the finish button's color (`Error` for a flow that ends
+  in something that can't be undone) and an icon before its text, or the app's own control in its place, drawn from a
+  `MokaWizardFinishContext` that finishes the wizard, says whether the last step is valid, and gives the text and the
+  size the wizard's buttons use there.
+- `MokaContextMenuItem.Hint`: a muted second line under an item's text, such as why a disabled item can't be picked
+  now. It stays readable while the item is disabled, the label, icon and shortcut dimming instead, and screen readers
+  hear it as the item's description.
+
 ## [0.12.12] - 2026-11-30
 
 ### Added

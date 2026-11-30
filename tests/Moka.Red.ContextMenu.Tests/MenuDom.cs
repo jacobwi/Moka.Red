@@ -21,7 +21,7 @@ internal static class MenuDom
 
 	public static IElement Row(IElement menu, string text) => Assert.Single(Rows(menu), row => Text(row) == text);
 
-	public static string Text(IElement row) => row.QuerySelector(".moka-ctx-text")!.TextContent.Trim();
+	public static string Text(IElement row) => (row.QuerySelector(".moka-ctx-label") ?? row.QuerySelector(".moka-ctx-text"))!.TextContent.Trim();
 
 	/// <summary>
 	///     The text of the row the menu's <c>aria-activedescendant</c> points at, or null. Also checks

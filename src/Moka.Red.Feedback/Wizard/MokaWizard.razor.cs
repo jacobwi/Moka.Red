@@ -1,6 +1,8 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Enums;
+using Moka.Red.Core.Icons;
 using Moka.Red.Core.Utilities;
 
 namespace Moka.Red.Feedback.Wizard;
@@ -97,6 +99,25 @@ public partial class MokaWizard : MokaComponentBase
 	/// <summary>Text for the Finish button. Defaults to "Finish".</summary>
 	[Parameter]
 	public string FinishText { get; set; } = "Finish";
+
+	/// <summary>
+	///     The Finish button's color. <see cref="MokaColor.Primary" /> by default; <see cref="MokaColor.Error" /> for a
+	///     flow that ends in something that can't be undone, such as erasing a disk.
+	/// </summary>
+	[Parameter]
+	public MokaColor FinishColor { get; set; } = MokaColor.Primary;
+
+	/// <summary>An icon before the Finish button's text. None by default.</summary>
+	[Parameter]
+	public MokaIconDefinition? FinishIcon { get; set; }
+
+	/// <summary>
+	///     Draws the app's own control in the Finish button's place, from a <see cref="MokaWizardFinishContext" /> that
+	///     finishes the wizard, says whether the last step is valid, and gives the text and the size the wizard's buttons
+	///     are drawn at. It wins over <see cref="FinishText" />, <see cref="FinishColor" /> and <see cref="FinishIcon" />.
+	/// </summary>
+	[Parameter]
+	public RenderFragment<MokaWizardFinishContext>? FinishContent { get; set; }
 
 	/// <summary>Text for the Next button. Defaults to "Next", or "Continue" with <see cref="Rail" />.</summary>
 	[Parameter]
@@ -273,6 +294,8 @@ public partial class MokaWizard : MokaComponentBase
 			await MoveToStep(_activeStep + 1);
 		}
 	}
+
+	private MokaWizardFinishContext FinishContextFor(MokaSize size) => new(Finish, CurrentStepValid, FinishText, size);
 
 	private async Task Finish()
 	{

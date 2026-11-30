@@ -44,6 +44,8 @@ internal sealed class MokaRedTools(ComponentCatalog catalog, DocsLibrary docs)
 				.AppendLine(CultureInfo.InvariantCulture, $"No package named '{package}'. Packages: {string.Join(", ", Packages())}.");
 		}
 
+		AppendStaleNote(text);
+
 		return text.ToString().TrimEnd();
 	}
 
@@ -81,7 +83,8 @@ internal sealed class MokaRedTools(ComponentCatalog catalog, DocsLibrary docs)
 
 		if (matches.Count == 0 && pages.Count == 0 && types.Count == 0)
 		{
-			return $"No Moka.Red component matches '{query}'. list_components shows them all.";
+			string none = $"No Moka.Red component matches '{query}'. list_components shows them all.";
+			return LocalBuildCheck.NoteIfStale() is { } stale ? $"{none}\n\n{stale}" : none;
 		}
 
 		StringBuilder text = new();
@@ -102,7 +105,17 @@ internal sealed class MokaRedTools(ComponentCatalog catalog, DocsLibrary docs)
 			text.AppendLine(CultureInfo.InvariantCulture, $"Types (get_type): {string.Join(", ", types)}");
 		}
 
+		AppendStaleNote(text);
 		return text.ToString().TrimEnd();
+	}
+
+	// A session keeps the server it started with, so after a newer local build its answers describe an older library.
+	private static void AppendStaleNote(StringBuilder text)
+	{
+		if (LocalBuildCheck.NoteIfStale() is { } stale)
+		{
+			text.AppendLine().AppendLine(stale);
+		}
 	}
 
 	[McpServerTool(Name = "get_component", ReadOnly = true, Idempotent = true, Destructive = false, OpenWorld = false)]

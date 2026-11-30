@@ -46,6 +46,7 @@ Place one `MokaContextMenuHost` in the layout, next to the other hosts:
 | `ColorValue` | `string?` | - | Any CSS color for the swatch or icon, such as `"#ff8800"` or `"var(--moka-color-primary)"`. Wins over `Label`; a value that isn't a color is ignored |
 | `Checked` | `bool` | `false` | Shows a check mark in place of the icon, or beside the color in a menu that has colors. The item is then a `menuitemcheckbox` with `aria-checked="true"`, so screen readers hear it's checked. An item with children or an address stays a plain menu item |
 | `Disabled` | `bool` | `false` | Dimmed, can't be chosen, skipped by the arrow keys |
+| `Hint` | `string?` | - | A muted second line under the text, such as why a disabled item can't be picked now. It stays readable while the item is disabled, and screen readers hear it as the item's description (`aria-describedby`) |
 | `Danger` | `bool` | `false` | Draws the item and its icon in the error color, on a red tint while it's the lit row. See [Danger items](#danger-items) |
 | `DividerBefore` | `bool` | `false` | Draws a divider above the item |
 | `Children` | `IReadOnlyList<MokaContextMenuItem>?` | - | Submenu items. An item with children opens its submenu instead of running an action |

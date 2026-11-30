@@ -385,8 +385,13 @@ public partial class MokaContextMenu : ComponentBase, IAsyncDisposable
 		.AddClass("moka-ctx-item--disabled", item.Disabled)
 		.AddClass("moka-ctx-item--focused", actionIndex == _focusedIndex)
 		.AddClass("moka-ctx-item--danger", item.Danger)
+		.AddClass("moka-ctx-item--hinted", HasHint(item))
 		.AddClass(item.CssClass)
 		.Build();
+
+	private static bool HasHint(MokaContextMenuItem item) => !string.IsNullOrWhiteSpace(item.Hint);
+
+	private string? HintId(MokaContextMenuItem item, int actionIndex) => HasHint(item) ? $"{ItemId(actionIndex)}-hint" : null;
 
 	// The swatch sits in the box an icon takes, so a menu of colors lines up with one of icons.
 	private static readonly string IconSlotStyle =

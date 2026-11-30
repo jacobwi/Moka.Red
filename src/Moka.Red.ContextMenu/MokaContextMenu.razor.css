@@ -122,6 +122,41 @@ a.moka-ctx-item {
 	text-overflow: ellipsis;
 }
 
+/* A hint under the text wraps within the menu's width. On a disabled item only the label, the icon and the end parts
+   dim, so the hint saying why stays readable. */
+.moka-ctx-text--hinted {
+	display: flex;
+	flex-direction: column;
+	gap: var(--moka-spacing-xxs);
+	min-width: 0;
+	overflow: visible;
+}
+
+.moka-ctx-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.moka-ctx-hint {
+	color: var(--moka-color-on-surface-variant);
+	font-size: var(--moka-font-size-xs);
+	line-height: var(--moka-line-height-tight);
+	white-space: normal;
+}
+
+.moka-ctx-item--hinted {
+	align-items: flex-start;
+}
+
+.moka-ctx-item--disabled.moka-ctx-item--hinted {
+	opacity: 1;
+}
+
+.moka-ctx-item--disabled.moka-ctx-item--hinted ::deep > :not(.moka-ctx-text),
+.moka-ctx-item--disabled.moka-ctx-item--hinted .moka-ctx-label {
+	opacity: var(--moka-opacity-disabled);
+}
+
 /* Shortcut hint: one key cap per key, so it reads the way the keyboard does. */
 .moka-ctx-shortcut {
 	display: flex;
@@ -173,6 +208,10 @@ a.moka-ctx-item {
 .moka-gate .moka-ctx-item ::deep .moka-ctx-icon {
 	color: var(--moka-popup-muted, var(--moka-color-icon));
 	opacity: 1;
+}
+
+.moka-gate .moka-ctx-menu .moka-ctx-item--disabled.moka-ctx-item--hinted ::deep .moka-ctx-icon {
+	opacity: var(--moka-opacity-disabled);
 }
 
 .moka-gate .moka-ctx-submenu-arrow {

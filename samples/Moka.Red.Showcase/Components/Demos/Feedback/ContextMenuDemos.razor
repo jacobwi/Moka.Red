@@ -176,7 +176,7 @@
 			]
 		},
 		new() { Text = "Move to trash", Icon = MokaIcons.Action.Delete, Danger = true, DividerBefore = true, OnClickSync = () => { } },
-		new() { Text = "Delete forever", Icon = MokaIcons.Action.Delete, Shortcut = "Shift+Delete", Danger = true, Disabled = true }
+		new() { Text = "Delete forever", Icon = MokaIcons.Action.Delete, Shortcut = "Shift+Delete", Danger = true, Disabled = true, Hint = "Files in a shared folder go to its owner's bin." }
 	];
 
 	private const string Columns = "display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--moka-grid-gap);";
