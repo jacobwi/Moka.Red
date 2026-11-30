@@ -36,17 +36,27 @@
 	cursor: default;
 }
 
-.moka-sortable-handle {
-	cursor: grab;
-	display: flex;
-	align-items: center;
-	flex-shrink: 0;
-	padding: 0 2px;
-	opacity: 0.4;
+/* An item whose template places its own MokaSortableHandle gets no grip from the list. */
+.moka-sortable-item:has(.moka-sortable-handle:not(.moka-sortable-handle--drawn)) ::deep > .moka-sortable-handle--drawn {
+	display: none;
 }
 
-.moka-sortable-handle:hover {
-	opacity: 0.8;
+/* Plain items: the template is the item. The class is doubled to outrank the new design's item rules. */
+.moka-sortable.moka-sortable--plain > .moka-sortable-item {
+	align-items: flex-start;
+	padding: 0;
+	border: none;
+	border-radius: var(--moka-radius-card);
+	background: none;
+}
+
+.moka-sortable.moka-sortable--plain > .moka-sortable-item:hover {
+	background: none;
+}
+
+.moka-sortable--plain > .moka-sortable-item ::deep > :not(.moka-sortable-handle) {
+	flex: 1 1 auto;
+	min-width: 0;
 }
 
 .moka-sortable-item:focus-visible {
@@ -75,10 +85,3 @@
 	background: var(--moka-color-surface-raised);
 	border-color: var(--moka-color-outline-hover);
 }
-
-.moka-gate .moka-sortable-handle {
-	color: var(--moka-color-icon);
-	opacity: 1;
-}
-
-.moka-gate .moka-sortable-handle:hover { color: var(--moka-color-on-surface); }

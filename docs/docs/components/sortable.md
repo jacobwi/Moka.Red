@@ -16,6 +16,7 @@ order: 12
 | `ItemTemplate` | `RenderFragment<TItem>?` | - | Custom item renderer |
 | `OnReorder` | `EventCallback<(int OldIndex, int NewIndex)>` | - | Fired after a successful reorder |
 | `DragHandle` | `bool` | `false` | Only the grip handle starts a drag. The grip is 14 px with a 24 px hit area. Keyboard moves start from the item either way |
+| `ItemLook` | `MokaSortableItemLook` | `Framed` | `Framed` draws each item as a bordered row; `Plain` draws no border, padding or background, for templates that are cards. See [Cards](#cards-with-their-own-grip) |
 | `Horizontal` | `bool` | `false` | Lays the items out in a row that wraps. From the keyboard Left and Right move an item (swapped right to left), and Up and Down in a column |
 | `IsItemDisabled` | `Func<TItem, bool>?` | - | Per-item disabled predicate. A disabled item can't be dragged, picked up or reached with Tab |
 | `ItemKey` | `Func<TItem, object>?` | - | Identifies an item across renders, so a moved item keeps its DOM and state. Without it the item itself is the key. Items that share a key render unkeyed instead of throwing |
@@ -76,6 +77,26 @@ When `DragHandle` is true the list draws a grip at the start of each item, and o
     </ItemTemplate>
 </MokaSortable>
 ```
+
+## Cards with their own grip
+
+A template that is a card in its own right, such as a tall card with a header, wants the grip in its header and no second frame round its border. Place a `MokaSortableHandle` where the grip should go: with `DragHandle` on, it starts a drag like the list's own grip, and an item whose template places one gets no grip from the list. `ItemLook="MokaSortableItemLook.Plain"` drops the item's border, padding and background, and the template fills the item's width; the focus ring and the picked-up shadow still go round the item.
+
+```razor
+<MokaSortable Items="_sections" DragHandle ItemLook="MokaSortableItemLook.Plain" ItemKey="s => s.Id" ItemLabel="s => s.Title">
+    <ItemTemplate Context="section">
+        <MokaCard>
+            <Header>
+                <MokaSortableHandle />
+                <span>@section.Title</span>
+            </Header>
+            <ChildContent>@section.Summary</ChildContent>
+        </MokaCard>
+    </ItemTemplate>
+</MokaSortable>
+```
+
+`MokaSortableHandle` is 14 px with a 24 px hit area and hidden from screen readers, since items move from the keyboard on the item itself. `Icon` changes its glyph. Without `DragHandle` the whole item still starts a drag, and a placed handle is only a mark. Up to 0.12.14 the list always drew its own grip at the start of the item, centred down its height.
 
 ## Keyboard
 

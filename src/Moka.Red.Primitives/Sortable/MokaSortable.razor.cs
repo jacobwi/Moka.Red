@@ -48,6 +48,14 @@ public partial class MokaSortable<TItem>
 	public bool DragHandle { get; set; }
 
 	/// <summary>
+	///     How each item is drawn: <see cref="MokaSortableItemLook.Framed" />, the default, is a bordered row;
+	///     <see cref="MokaSortableItemLook.Plain" /> draws no border, padding or background, for templates that are cards
+	///     in their own right.
+	/// </summary>
+	[Parameter]
+	public MokaSortableItemLook ItemLook { get; set; }
+
+	/// <summary>
 	///     Lays the items out in a row that wraps. Default false (a column). From the keyboard, Left and Right move an item
 	///     in a row (swapped in a right-to-left page) and Up and Down in a column.
 	/// </summary>
@@ -96,6 +104,7 @@ public partial class MokaSortable<TItem>
 	protected override string CssClass => new CssBuilder(RootClass)
 		.AddClass("moka-sortable--horizontal", Horizontal)
 		.AddClass("moka-sortable--has-handle", DragHandle)
+		.AddClass("moka-sortable--plain", ItemLook == MokaSortableItemLook.Plain)
 		.AddClass(Class)
 		.Build();
 

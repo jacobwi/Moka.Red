@@ -1,0 +1,21 @@
+.moka-sortable-handle {
+	cursor: grab;
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+	padding: 0 2px;
+	opacity: 0.4;
+}
+
+.moka-sortable-handle:hover {
+	opacity: 0.8;
+}
+
+/* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
+
+.moka-gate .moka-sortable-handle {
+	color: var(--moka-color-icon);
+	opacity: 1;
+}
+
+.moka-gate .moka-sortable-handle:hover { color: var(--moka-color-on-surface); }

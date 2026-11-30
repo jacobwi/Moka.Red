@@ -5,6 +5,17 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.15] - 2026-11-30
+
+### Added
+- `MokaSortableHandle`: the grip a sortable item is dragged by, placed where an `ItemTemplate` wants it, such as in a
+  card's header. With `DragHandle` on it starts a drag like the list's own grip, and an item whose template places one
+  gets no grip from the list. 14 px with a 24 px hit area; `Icon` changes its glyph. The list draws its own grip with
+  the same component.
+- `MokaSortable.ItemLook` (`MokaSortableItemLook`: `Framed`, `Plain`): `Plain` draws no border, padding or
+  background round an item, so a template that is a card isn't framed twice, and the template fills the item's width.
+  `Framed`, the default, is today's row.
+
 ## [0.12.14] - 2026-11-30
 
 ### Added

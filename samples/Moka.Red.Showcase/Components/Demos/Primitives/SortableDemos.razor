@@ -40,8 +40,38 @@
 	</MokaSortable>
 </DemoSection>
 
+<DemoSection Id="cards-with-their-own-grip" Title="Cards with their own grip" Description="Plain items draw no frame, so each card is the item, and MokaSortableHandle puts the grip in the card's header. Drag a card by its grip, or Tab to it and press Space.">
+	<MokaSortable Items="_sections" DragHandle ItemLook="MokaSortableItemLook.Plain" ItemKey="s => s.Id" ItemLabel="s => s.Title">
+		<ItemTemplate Context="section">
+			<MokaCard>
+				<Header>
+					<div style="display: flex; align-items: center; gap: var(--moka-spacing-sm);">
+						<MokaSortableHandle/>
+						<strong>@section.Title</strong>
+					</div>
+				</Header>
+				<ChildContent>
+					@foreach (string line in section.Lines)
+					{
+						<p style="margin: 0 0 var(--moka-spacing-xs);">@line</p>
+					}
+				</ChildContent>
+			</MokaCard>
+		</ItemTemplate>
+	</MokaSortable>
+</DemoSection>
+
 @code {
 	private sealed record DemoTask(int Id, string Title, string Owner);
+
+	private sealed record DemoSectionCard(int Id, string Title, string[] Lines);
+
+	private readonly List<DemoSectionCard> _sections =
+	[
+		new(1, "Experience", ["Lead developer, 2021 to now", "Built the reporting service", "Ran the move to the new platform", "Mentored four developers", "Cut build times in half"]),
+		new(2, "Education", ["MSc Computer Science", "BSc Mathematics"]),
+		new(3, "Skills", ["C#, .NET, Blazor", "SQL, PostgreSQL", "Docker, CI pipelines"])
+	];
 
 	private static readonly MokaSortableText FileWords = new()
 	{

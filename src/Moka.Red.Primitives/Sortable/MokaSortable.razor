@@ -19,9 +19,7 @@
 		     @oncontextmenu="e => HandleItemContextMenu(item, e)">
 			@if (DragHandle)
 			{
-				<span class="moka-sortable-handle moka-hit-target" aria-hidden="true">
-					<MokaIcon Icon="MokaIcons.Action.GripVertical" SizeValue="14px"/>
-				</span>
+				<MokaSortableHandle Class="moka-sortable-handle--drawn"/>
 			}
 			@if (ItemTemplate is not null)
 			{
