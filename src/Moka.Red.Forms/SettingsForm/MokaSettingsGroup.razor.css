@@ -75,3 +75,9 @@
 	grid-template-columns: repeat(auto-fill, minmax(min(100%, max(16rem, (100% - (var(--_settings-columns, 2) - 1) * var(--_settings-gap)) / var(--_settings-columns, 2))), 1fr));
 	gap: var(--_settings-gap);
 }
+
+/* A help or state line among the fields is a line of its own, as a heading would be, not a cell beside a field. */
+.moka-settings-group__fields ::deep > .moka-settings-help,
+.moka-settings-group__fields ::deep > .moka-settings-said {
+	grid-column: 1 / -1;
+}

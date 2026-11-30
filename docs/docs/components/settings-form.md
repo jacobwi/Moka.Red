@@ -179,6 +179,8 @@ For your own lines among the fields, use these classes. `moka-about` is what `Wi
 <p class="moka-settings-said">Right now it's 14:32 there.</p>
 ```
 
+Placed among a group's fields, either line takes the whole row, however many columns the group has. A group's `Help` says what the group is for, so a rule or a warning that has to stay showing goes in a `moka-settings-help` line without `moka-about`, beside a shorter `Help`.
+
 ## Leaving with unsaved edits
 
 While `Dirty`, a `NavigationLock` holds any link that leaves the page and asks in the footer, which it scrolls into view with the cursor on Stay. The browser asks before leaving the app. A link to another field on the same page isn't leaving, query string included.

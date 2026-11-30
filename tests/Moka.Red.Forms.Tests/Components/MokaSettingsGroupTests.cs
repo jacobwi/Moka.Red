@@ -78,6 +78,13 @@ public class MokaSettingsGroupTests : BunitContext
 			StringComparison.Ordinal);
 	}
 
+	// In a group of two columns a help or state line took one cell beside a field, and the next field dropped a row.
+	[Theory]
+	[InlineData(".moka-settings-help")]
+	[InlineData(".moka-settings-said")]
+	public void AHelpOrStateLineAmongTheFields_TakesTheWholeRow(string line) =>
+		Assert.Equal("1 / -1", ScopedCss.Declarations(Stylesheet, $".moka-settings-group__fields ::deep > {line}")["grid-column"]);
+
 	[Fact]
 	public void TheFields_GoInTheGrid()
 	{
