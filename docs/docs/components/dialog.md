@@ -55,6 +55,11 @@ builder.Services.AddMokaFeedback(); // registers IMokaDialogService
 | `OnKeyDown` | `EventCallback<KeyboardEventArgs>` | - | Every key pressed in the dialog, Escape included, before the dialog acts on it. See [Keys](#keys) |
 | `Busy` | `bool` | `false` | While the dialog's action runs: Escape, the backdrop and the close button can't close it. See [While the action runs](#while-the-action-runs) |
 | `InitialFocus` | `MokaDialogInitialFocus` | `Content` | Where focus goes when the dialog opens. See [Where focus starts](#where-focus-starts) |
+| `OnSubmit` | `EventCallback` | - | Makes the body and the footer one form, raised when it's submitted. Beside `Model` or `EditContext`, the `EditForm`'s `OnSubmit`. See [A form in the dialog](#a-form-in-the-dialog) |
+| `Model` | `object?` | - | Makes the body and the footer an `EditForm` over this model. See [An EditForm](#an-editform) |
+| `EditContext` | `EditContext?` | - | Makes the body and the footer an `EditForm` over this context. Set this or `Model` |
+| `OnValidSubmit` | `EventCallback<EditContext>` | - | Raised when the `EditForm` is submitted with valid fields |
+| `OnInvalidSubmit` | `EventCallback<EditContext>` | - | Raised when the `EditForm` is submitted with invalid fields |
 | `Draggable` | `bool` | `false` | Dialog can be dragged by its header |
 | `Resizable` | `bool` | `false` | Dialog can be resized |
 | `MinWidth` | `string` | `"200px"` | Minimum width when resizable |
@@ -338,6 +343,111 @@ its buttons, so it shows the loading state and the failure itself:
 ```
 
 A service confirm does all of it for you through `OnConfirmAsync`; see [A confirm that does the work](#a-confirm-that-does-the-work).
+
+## A form in the dialog
+
+`OnSubmit` makes the body and the footer one `<form>`. A `MokaButton Type="submit"` in `Actions` submits it, and
+so does Enter in a single-line field in the body, the browser's own way, which leaves Enter alone while an input
+method is composing. The browser's submission is cancelled. The form draws no box of its own (`display: contents`),
+so the body still scrolls, `BodyPadding` and `ScrollBody` work as before, and every look draws the same.
+
+```blazor-preview
+@code {
+    bool _open;
+    string _name = "Quarterly report.pdf";
+    string? _renamed;
+
+    void Rename()
+    {
+        _renamed = _name;
+        _open = false;
+    }
+}
+
+<MokaButton OnClick="@(() => _open = true)">Rename file</MokaButton>
+@if (_renamed is not null)
+{
+    <p>Renamed to @_renamed</p>
+}
+
+<MokaDialog @bind-Open="_open" Title="Rename file" OnSubmit="Rename">
+    <ChildContent>
+        <MokaTextField @bind-Value="_name" Label="Name" />
+    </ChildContent>
+    <Actions>
+        <MokaButton Variant="MokaVariant.Text" OnClick="@(() => _open = false)">Cancel</MokaButton>
+        <MokaButton Type="submit">Rename</MokaButton>
+    </Actions>
+</MokaDialog>
+```
+
+- Put the work in `OnSubmit` and leave the submit button's `OnClick` unset, or a click runs both.
+- The dialog stays open; close it from the handler.
+- A submit while `Busy` is ignored, and a `MokaButton` with `Loading` cancels its own submit, so a second Enter
+  doesn't run the work twice.
+- Cancel keeps `MokaButton`'s default `type="button"`, so it never submits.
+- The focus trap and where focus starts are the same: the body's first field, else the first action.
+- Without `OnSubmit`, `Model`, `EditContext`, `OnValidSubmit` or `OnInvalidSubmit` the dialog has no form, as before.
+
+### An EditForm
+
+`Model` or `EditContext` makes the form an `EditForm`, with its API: `OnValidSubmit`, `OnInvalidSubmit`, or `OnSubmit`
+to validate yourself through the `EditContext` you passed. This follows "Handle form submission" in the Blazor forms
+docs (`blazor/forms/index.md`). The form's `EditContext` cascades to the body, so a `DataAnnotationsValidator`, the
+fields' validation messages and a `MokaValidationSummary` work there as they do in a page's `EditForm`.
+
+```razor
+<MokaDialog @bind-Open="_open" Title="Invite someone" Model="_invite" OnValidSubmit="InviteAsync" Busy="_sending">
+    <ChildContent>
+        <DataAnnotationsValidator />
+        <MokaValidationSummary />
+        <MokaTextField @bind-Value="_invite.Email" Label="Email" Required />
+    </ChildContent>
+    <Actions>
+        <MokaButton Variant="MokaVariant.Text" Disabled="_sending" OnClick="@(() => _open = false)">Cancel</MokaButton>
+        <MokaButton Type="submit" Loading="_sending">Invite</MokaButton>
+    </Actions>
+</MokaDialog>
+
+@code {
+    private bool _open;
+    private bool _sending;
+    private Invite _invite = new();
+
+    private async Task InviteAsync()
+    {
+        _sending = true;
+        await People.InviteAsync(_invite.Email!);
+        _sending = false;
+        _open = false;
+    }
+
+    private sealed class Invite
+    {
+        [Required, EmailAddress]
+        public string? Email { get; set; }
+    }
+}
+```
+
+`EditForm`'s rules hold: set `Model` or `EditContext`, not both, and don't put `OnSubmit` beside `OnValidSubmit` or
+`OnInvalidSubmit`. The `EditForm` throws its own error for either.
+
+### Service dialogs
+
+`MokaDialogOptions.Form` does the same for a dialog opened through `IMokaDialogService`:
+
+- `ShowAsync`, and `ConfirmAsync` with markup holding fields: the confirm button becomes the form's submit button, so
+  Enter in a field confirms as a click does, running `OnConfirmAsync` if it's set.
+- `ShowComponentAsync`: the buttons the component puts in [`MokaDialogActions`](#buttons-in-the-dialogs-footer) are
+  in the form with its fields. Enter clicks the first `type="submit"` button, so that button's `OnClick` does the work
+  and closes the dialog through `MokaDialogContext`. For validation, the component cascades an `EditContext` of its
+  own around its fields and calls `Validate()` in that click.
+- A prompt already has a form around its input and ignores it.
+
+| Option | Type | Default | Description |
+|---|---|---|---|
+| `Form` | `bool` | `false` | Whether the body and the footer are one form, so Enter in a field submits it |
 
 ## Where focus starts
 

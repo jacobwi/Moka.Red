@@ -1,5 +1,6 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Moka.Red.Core.Base;
@@ -215,6 +216,50 @@ public partial class MokaDialog : MokaComponentBase
 	[Parameter]
 	public MokaDialogInitialFocus InitialFocus { get; set; }
 
+	/// <summary>
+	///     Makes the body and the footer one form, raised when it is submitted: by a button with <c>type="submit"</c> in
+	///     <see cref="Actions" /> (<c>MokaButton Type="submit"</c>) or by Enter in a single-line field in the body, the
+	///     browser's own way, so Enter leaves a field alone while an input method is composing. The browser's submission is
+	///     cancelled. Put the work here and leave the submit button's <c>OnClick</c> unset, or a click runs both. The
+	///     dialog stays open; close it from the handler. A submit while <see cref="Busy" /> is ignored. With
+	///     <see cref="Model" /> or <see cref="EditContext" /> it is the <see cref="EditForm" />'s
+	///     <see cref="EditForm.OnSubmit" />: it runs whether or not the fields are valid, and the handler validates through
+	///     the <see cref="EditContext" /> it passed. Unset, with none of the form parameters, the dialog has no form.
+	/// </summary>
+	[Parameter]
+	public EventCallback OnSubmit { get; set; }
+
+	/// <summary>
+	///     Makes the body and the footer an <see cref="EditForm" /> over this model, as its <see cref="EditForm.Model" />.
+	///     The form's <see cref="Microsoft.AspNetCore.Components.Forms.EditContext" /> cascades to the body, so a
+	///     <see cref="DataAnnotationsValidator" />, inputs and a validation summary placed there take part in it. Set this
+	///     or <see cref="EditContext" />, not both.
+	/// </summary>
+	[Parameter]
+	public object? Model { get; set; }
+
+	/// <summary>
+	///     Makes the body and the footer an <see cref="EditForm" /> over this edit context, as its
+	///     <see cref="EditForm.EditContext" />. Set this or <see cref="Model" />, not both.
+	/// </summary>
+	[Parameter]
+	public EditContext? EditContext { get; set; }
+
+	/// <summary>
+	///     Raised when the <see cref="EditForm" /> is submitted with valid fields, as <see cref="EditForm.OnValidSubmit" />.
+	///     Needs <see cref="Model" /> or <see cref="EditContext" />. A submit while <see cref="Busy" /> is ignored.
+	/// </summary>
+	[Parameter]
+	public EventCallback<EditContext> OnValidSubmit { get; set; }
+
+	/// <summary>
+	///     Raised when the <see cref="EditForm" /> is submitted with invalid fields, as
+	///     <see cref="EditForm.OnInvalidSubmit" />. Needs <see cref="Model" /> or <see cref="EditContext" />. A submit while
+	///     <see cref="Busy" /> is ignored.
+	/// </summary>
+	[Parameter]
+	public EventCallback<EditContext> OnInvalidSubmit { get; set; }
+
 	[CascadingParameter]
 	private MokaTheme? CascadedTheme { get; set; }
 
@@ -284,6 +329,25 @@ public partial class MokaDialog : MokaComponentBase
 		.AddClass("moka-dialog-body--flush", !BodyPadding)
 		.AddClass("moka-dialog-body--no-scroll", !ScrollBody)
 		.Build();
+
+	private bool UsesEditForm => Model is not null || EditContext is not null || OnValidSubmit.HasDelegate ||
+	                             OnInvalidSubmit.HasDelegate;
+
+	private bool UsesForm => OnSubmit.HasDelegate;
+
+	// Only the callbacks the page passed reach the EditForm, which refuses OnSubmit beside OnValidSubmit or
+	// OnInvalidSubmit, and an unset one stays unset so its own checks see what the page asked for.
+	private EventCallback<EditContext> EditFormSubmit => OnSubmit.HasDelegate
+		? EventCallback.Factory.Create<EditContext>(this, HandleSubmitAsync)
+		: default;
+
+	private EventCallback<EditContext> EditFormValidSubmit => OnValidSubmit.HasDelegate
+		? EventCallback.Factory.Create<EditContext>(this, context => SubmitUnlessBusyAsync(OnValidSubmit, context))
+		: default;
+
+	private EventCallback<EditContext> EditFormInvalidSubmit => OnInvalidSubmit.HasDelegate
+		? EventCallback.Factory.Create<EditContext>(this, context => SubmitUnlessBusyAsync(OnInvalidSubmit, context))
+		: default;
 
 	// Invariant: under a culture with a decimal comma, "412,5px" is not CSS, and the dialog dropped
 	// back to its centering left and top after the drag.
@@ -472,8 +536,13 @@ public partial class MokaDialog : MokaComponentBase
 		["order"] = ContentFocusOrder
 	};
 
+	// The body and the actions sit inside the form in a form dialog.
 	private static readonly string[] ContentFocusOrder =
-		[":scope > .moka-dialog-body", ":scope > .moka-dialog-actions", ":scope > .moka-dialog-header"];
+	[
+		":scope > .moka-dialog-body, :scope > .moka-dialog-form > .moka-dialog-body",
+		":scope > .moka-dialog-actions, :scope > .moka-dialog-form > .moka-dialog-actions",
+		":scope > .moka-dialog-header"
+	];
 
 	private async Task<int> TrapFocusAsync(ElementReference box)
 	{
@@ -574,6 +643,12 @@ public partial class MokaDialog : MokaComponentBase
 			await CloseAsync();
 		}
 	}
+
+	// A dialog on its way out, or one whose action is running, takes no second submit from an Enter in a field.
+	private Task HandleSubmitAsync() => _open && !Busy ? OnSubmit.InvokeAsync() : Task.CompletedTask;
+
+	private Task SubmitUnlessBusyAsync(EventCallback<EditContext> callback, EditContext context) =>
+		_open && !Busy ? callback.InvokeAsync(context) : Task.CompletedTask;
 
 	private async Task HandleKeyDown(KeyboardEventArgs e)
 	{

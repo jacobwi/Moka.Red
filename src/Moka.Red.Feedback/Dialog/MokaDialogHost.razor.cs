@@ -183,6 +183,22 @@ public sealed partial class MokaDialogHost : IDisposable
 		}
 	}
 
+	// A prompt keeps the form it already has around its input, since forms can't nest.
+	private static bool IsForm(MokaDialogRequest request) => request.Options.Form && request.Type != MokaDialogType.Prompt;
+
+	// With the service's own buttons the confirm button submits the form and the submit confirms, so the button has no
+	// click handler of its own, which would confirm a second time. A component's submit button does its work in its own
+	// click, which Enter raises too, so its submit only has to be cancelled.
+	private static bool ConfirmsBySubmit(MokaDialogRequest request) => IsForm(request) && request.Type != MokaDialogType.Component;
+
+	private EventCallback SubmitFor(MokaDialogRequest request) => IsForm(request)
+		? EventCallback.Factory.Create(this, () => ConfirmsBySubmit(request) ? ConfirmAsync(request) : Task.CompletedTask)
+		: default;
+
+	private EventCallback ConfirmClickFor(MokaDialogRequest request) => ConfirmsBySubmit(request)
+		? default
+		: EventCallback.Factory.Create(this, () => ConfirmAsync(request));
+
 	private const string DefaultFailedText = "Something went wrong.";
 
 	private bool IsWorking(MokaDialogRequest request) => _work.TryGetValue(request, out ConfirmWork? work) && work.Running;

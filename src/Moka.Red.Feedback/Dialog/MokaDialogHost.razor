@@ -27,6 +27,7 @@
 	            PreventScroll="request.Options.PreventScroll"
 	            InitialFocus="request.Options.InitialFocus"
 	            Busy="IsWorking(request)"
+	            OnSubmit="SubmitFor(request)"
 	            OnClose="() => Cancel(request)"
 	            OnExited="() => Exited(request)">
 		<ChildContent>
@@ -76,7 +77,8 @@
 				<MokaButton Variant="MokaVariant.Filled"
 				            Color="request.Options.ConfirmColor"
 				            Size="MokaSize.Sm"
-				            OnClick="() => ConfirmAsync(request)">
+				            Type="@(ConfirmsBySubmit(request) ? "submit" : "button")"
+				            OnClick="ConfirmClickFor(request)">
 					@request.Options.ConfirmText
 				</MokaButton>
 			}
@@ -92,7 +94,8 @@
 				            Color="request.Options.ConfirmColor"
 				            Size="MokaSize.Sm"
 				            Loading="IsWorking(request)"
-				            OnClick="() => ConfirmAsync(request)">
+				            Type="@(ConfirmsBySubmit(request) ? "submit" : "button")"
+				            OnClick="ConfirmClickFor(request)">
 					@request.Options.ConfirmText
 				</MokaButton>
 			}

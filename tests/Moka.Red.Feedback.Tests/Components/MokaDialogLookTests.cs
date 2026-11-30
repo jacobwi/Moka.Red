@@ -249,7 +249,7 @@ public sealed partial class MokaDialogLookTests : BunitContext
 			Assert.Equal(["Cancel", "OK"], buttons);
 		});
 		Assert.Equal("column-reverse",
-			ScopedCss.Declarations(Css, ".moka-gate .moka-dialog--centered > .moka-dialog-actions")["flex-direction"]);
+			ScopedCss.Declarations(Css, ".moka-gate :is(.moka-dialog--centered, .moka-dialog--centered > :where(.moka-dialog-form)) > .moka-dialog-actions")["flex-direction"]);
 	}
 
 	[Fact]
@@ -270,7 +270,7 @@ public sealed partial class MokaDialogLookTests : BunitContext
 		IReadOnlyDictionary<string, string> header =
 			ScopedCss.Declarations(Css, ".moka-gate .moka-dialog--bands > .moka-dialog-header");
 		IReadOnlyDictionary<string, string> actions =
-			ScopedCss.Declarations(Css, ".moka-gate .moka-dialog--bands > .moka-dialog-actions");
+			ScopedCss.Declarations(Css, ".moka-gate :is(.moka-dialog--bands, .moka-dialog--bands > :where(.moka-dialog-form)) > .moka-dialog-actions");
 
 		Assert.Equal("var(--moka-color-surface-variant)", header["background-color"]);
 		Assert.Equal("1px solid var(--moka-color-outline)", header["border-bottom"]);
@@ -311,7 +311,7 @@ public sealed partial class MokaDialogLookTests : BunitContext
 		Assert.Equal("absolute", ScopedCss.Declarations(Css,
 			".moka-gate .moka-dialog--centered > .moka-dialog-header ::deep > .moka-tooltip-trigger")["position"]);
 		Assert.Equal("center", ScopedCss.Declarations(Css,
-			".moka-gate .moka-dialog--centered > .moka-dialog-body")["text-align"]);
+			".moka-gate :is(.moka-dialog--centered, .moka-dialog--centered > :where(.moka-dialog-form)) > .moka-dialog-body")["text-align"]);
 	}
 
 	// The prompt before the title is decoration: its empty alternative text keeps it out of the dialog's name.
@@ -333,7 +333,7 @@ public sealed partial class MokaDialogLookTests : BunitContext
 	{
 		IReadOnlyDictionary<string, string> box = ScopedCss.Declarations(Css, ".moka-gate .moka-dialog--terminal");
 		IReadOnlyDictionary<string, string> buttons = ScopedCss.Declarations(Css,
-			".moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep .moka-btn");
+			".moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep .moka-btn");
 
 		Assert.Equal("var(--moka-color-primary-border)", box["border-color"]);
 		Assert.Contains("var(--moka-color-primary-glow-strong)", box["box-shadow"], StringComparison.Ordinal);

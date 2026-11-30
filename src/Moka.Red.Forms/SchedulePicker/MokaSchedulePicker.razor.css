@@ -100,11 +100,47 @@
 	opacity: 1;
 }
 
+/* Dense: short rows, so a whole day fits. A row is as tall as its tallest cell, so the time label shrinks with the
+   slot. */
+.moka-schedule-picker--dense .moka-schedule-picker__corner,
+.moka-schedule-picker--dense .moka-schedule-picker__day-header {
+	padding-block: var(--moka-spacing-xs);
+}
+
+.moka-schedule-picker--dense .moka-schedule-picker__time-label {
+	padding: var(--moka-spacing-xxs) var(--moka-spacing-sm);
+	line-height: var(--moka-line-height-tight);
+}
+
+.moka-schedule-picker--dense .moka-schedule-picker__slot {
+	min-height: var(--moka-control-height-xs);
+}
+
+/* MaxHeight: the grid scrolls and the day names stay at its top. The sticky cells paint above the slots scrolling
+   under them, and the shadow fills the gaps between them in the grid's line color, where the slots would show
+   through. */
+.moka-schedule-picker--scrolls .moka-schedule-picker__grid {
+	overflow: hidden auto;
+}
+
+.moka-schedule-picker--scrolls .moka-schedule-picker__corner,
+.moka-schedule-picker--scrolls .moka-schedule-picker__day-header {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	box-shadow: 0 0 0 var(--moka-border-width) var(--moka-color-outline);
+}
+
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
 
 .moka-gate .moka-schedule-picker__grid {
 	background-color: var(--moka-color-outline-variant);
 	border-color: var(--moka-color-outline);
+}
+
+.moka-gate .moka-schedule-picker--scrolls .moka-schedule-picker__corner,
+.moka-gate .moka-schedule-picker--scrolls .moka-schedule-picker__day-header {
+	box-shadow: 0 0 0 var(--moka-border-width) var(--moka-color-outline-variant);
 }
 
 .moka-gate .moka-schedule-picker__day-header {

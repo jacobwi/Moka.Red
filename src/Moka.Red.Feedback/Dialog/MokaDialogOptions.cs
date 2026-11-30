@@ -90,6 +90,19 @@ public sealed class MokaDialogOptions
 	public MokaDialogInitialFocus InitialFocus { get; set; }
 
 	/// <summary>
+	///     Whether the body and the footer are one form, so Enter in a single-line field in the body submits it. In a dialog
+	///     with the service's own buttons (<see cref="IMokaDialogService.ShowAsync" />, or
+	///     <see cref="IMokaDialogService.ConfirmAsync(RenderFragment, string, Action{MokaDialogOptions})" /> with fields in
+	///     its markup) the confirm button is the form's submit button, so Enter confirms as a click does, running
+	///     <see cref="OnConfirmAsync" />. In <see cref="IMokaDialogService.ShowComponentAsync{TComponent}" /> the buttons
+	///     the component puts in <see cref="MokaDialogActions" /> are in the form, and Enter clicks its first
+	///     <c>type="submit"</c> button, whose <c>OnClick</c> does the work. A prompt has a form of its own and ignores it.
+	///     Default false. A dialog declared in markup takes <see cref="MokaDialog.OnSubmit" />, or an
+	///     <c>EditForm</c> through <see cref="MokaDialog.Model" />, instead.
+	/// </summary>
+	public bool Form { get; set; }
+
+	/// <summary>
 	///     Work the confirm button runs before the dialog closes, for a confirm with text
 	///     (<see cref="IMokaDialogService.ConfirmAsync(string, string, Action{MokaDialogOptions})" />) or with markup
 	///     (<see cref="IMokaDialogService.ConfirmAsync(RenderFragment, string, Action{MokaDialogOptions})" />); the other

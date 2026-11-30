@@ -15,6 +15,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `MokaContextMenuItem.Hint`: a muted second line under an item's text, such as why a disabled item can't be picked
   now. It stays readable while the item is disabled, the label, icon and shortcut dimming instead, and screen readers
   hear it as the item's description.
+- `MokaTable.RowSelectable`, `UnselectableReason` and `UnselectableBox` (`MokaUnselectableBox`): rows the app won't
+  let the person pick. Such a row keeps whatever `SelectedItems` says; the person can neither tick nor untick it, and
+  select-all, the header box, Shift runs, Space and a click under `SelectOnRowClick` pass it by. Its box is dimmed and
+  stays a tab stop (`Disabled`, the default), with the reason in its tooltip and description, or isn't drawn
+  (`Hidden`). The header box is disabled while no row on screen can be picked. Under `SelectAllMatching` rows never
+  loaded can't be asked, so the selection still covers them; leave them out where the request is answered.
+- `MokaSchedulePicker.Dense` and `MaxHeight`: short rows sized from the control height tokens, and a height limit
+  (any CSS length) past which the slots scroll under day names that stay at the top. A drag keeps working while the
+  grid scrolls. Without them the grid is unchanged.
+- `MokaDialog` form mode: `OnSubmit` makes the body and the footer one form, so a `MokaButton Type="submit"` in
+  `Actions` and Enter in a field both submit it. `Model` or `EditContext`, with `OnValidSubmit` and
+  `OnInvalidSubmit`, make it an `EditForm` whose context cascades to the body, so `DataAnnotationsValidator` and
+  `MokaValidationSummary` work inside the dialog. The form draws no box, so the layout and every look stay the same,
+  and a submit while `Busy` is ignored. `MokaDialogOptions.Form` does the same for service dialogs: the confirm button
+  becomes the submit button, and a component's `MokaDialogActions` buttons share its form. Without these the dialog
+  has no form, as before.
+
+### Fixed
+- `MokaTagInput`: Enter that adds a tag also submitted a form around the input. It's cancelled now while the box holds
+  text, so Enter in an empty box still submits. `preventKeys` in `moka-keys.js` gained the rule behind it,
+  `unlessEmpty`.
+- On the new design the table's checkbox style reached only the header's box: row boxes are written in code, carry no
+  scope attribute, and drew as the browser's own 13 px box. The rules now reach them.
+- Targets under 24 px for a finger now reach `--moka-target-min` without moving anything: the table's row box in the
+  phone list and the `List` look (a label at least 24 px across; desktop rows don't change), a tag input's remove
+  button (`.moka-hit-target`), a settings group's heading link (the padding grows it and a negative margin gives the
+  room back), and on the new design the file browser's crumbs and column headings (the crumb row and the head already
+  had the room; the head grows by under a pixel).
 
 ## [0.12.12] - 2026-11-30
 

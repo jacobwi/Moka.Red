@@ -247,6 +247,18 @@
 	</MokaTable>
 </DemoSection>
 
+<DemoSection Id="rows-that-cant-be-picked" Title="Rows that can't be picked" Description="RowSelectable turns rows down: their boxes can't be ticked, select-all and Shift runs pass them by, and UnselectableReason says why in the box's tooltip.">
+	<DemoChoice TValue="MokaUnselectableBox" Label="Box" Options="UnselectableBoxes" @bind-Value="_unselectableBox"/>
+	<MokaTable TItem="FreeDisk" Items="FreeDisks" ItemKey="d => d.Device" Selectable @bind-SelectedItems="_pickedDisks" ShowPagination="false"
+	           RowSelectable="@(d => d.Health != "Failing")" UnselectableReason="@(d => $"{d.Device} is failing, so it can't be used.")"
+	           UnselectableBox="_unselectableBox" Label="Disks to pick">
+		<MokaColumn TItem="FreeDisk" Title="Disk" Field="d => d.Device" Phone="MokaColumnPhone.Primary"/>
+		<MokaStatusColumn TItem="FreeDisk" Title="Health" Status="d => d.Health" Tone="d => d.Tone" Look="MokaStatusLook.Dot" Phone="MokaColumnPhone.Secondary"/>
+		<MokaColumn TItem="FreeDisk" Title="Size" Field="d => d.Size" Align="MokaTextAlign.Right" Phone="MokaColumnPhone.Trailing"/>
+	</MokaTable>
+	<p style="font-size: var(--moka-font-size-xs); margin-top: var(--moka-spacing-xs);">Picked: @string.Join(", ", _pickedDisks.Select(d => d.Device))</p>
+</DemoSection>
+
 <DemoSection Id="no-header-row" Title="No header row">
 	<MokaTable Items="_people.Take(4)" ItemKey="p => p.Id" ShowHeader="false" ShowPagination="false" Label="People, no header row">
 		<MokaColumn TItem="Person" Title="Name" Field="p => p.Name"/>
@@ -845,6 +857,12 @@
 	private record Person(int Id, string Name, string Email, string Role, string Status, DateTime JoinDate, decimal Salary);
 
 	private sealed record FreeDisk(string Device, string Contents, string Health, MokaColor Tone, string Size);
+
+	private static readonly IReadOnlyList<MokaUnselectableBox> UnselectableBoxes = Enum.GetValues<MokaUnselectableBox>();
+
+	private MokaUnselectableBox _unselectableBox;
+
+	private HashSet<FreeDisk> _pickedDisks = [];
 
 	private static readonly FreeDisk[] FreeDisks =
 	[

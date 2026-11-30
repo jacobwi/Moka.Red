@@ -1,4 +1,5 @@
 @namespace Moka.Red.Feedback.Dialog
+@using Microsoft.AspNetCore.Components.Forms
 @inherits MokaComponentBase
 
 @if (_open || _closing)
@@ -70,16 +71,54 @@
 				</div>
 			}
 
-			<div class="@BodyCss">
-				@ChildContent
-			</div>
-
-			@if (Actions is not null)
+			@* A form wraps the body and the footer, so a submit button among the actions and Enter in a field submit the
+			   same form. It takes no box of its own (display: contents), so the layout is the same with it or without. *@
+			@* EditForm's EditContext parameter replaces the form's context as it is set, so a null passed beside a Model
+			   made it build a new context on every render and tear down the body with the messages. Only a set one is
+			   passed; Model goes beside it too, so EditForm still refuses both. *@
+			@if (EditContext is not null)
 			{
-				<div class="moka-dialog-actions">
-					@Actions
-				</div>
+				<EditForm EditContext="EditContext" Model="Model" OnSubmit="EditFormSubmit"
+				          OnValidSubmit="EditFormValidSubmit" OnInvalidSubmit="EditFormInvalidSubmit"
+				          class="moka-dialog-form">
+					@BodyAndActions
+				</EditForm>
+			}
+			else if (UsesEditForm)
+			{
+				<EditForm Model="Model" OnSubmit="EditFormSubmit"
+				          OnValidSubmit="EditFormValidSubmit" OnInvalidSubmit="EditFormInvalidSubmit"
+				          class="moka-dialog-form">
+					@BodyAndActions
+				</EditForm>
+			}
+			else if (UsesForm)
+			{
+				<form class="moka-dialog-form" @onsubmit="HandleSubmitAsync">
+					@BodyAndActions
+				</form>
+			}
+			else
+			{
+				@BodyAndActions
 			}
 		</div>
 	</div>
+}
+
+@code {
+	private RenderFragment? _bodyAndActions;
+
+	// The template starts on its first element: whitespace before it would render as a text node of its own.
+	private RenderFragment BodyAndActions => _bodyAndActions ??= @<text><div class="@BodyCss">
+			@ChildContent
+		</div>
+
+		@if (Actions is not null)
+		{
+			<div class="moka-dialog-actions">
+				@Actions
+			</div>
+		}
+	</text>;
 }

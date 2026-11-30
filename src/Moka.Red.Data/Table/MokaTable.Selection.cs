@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.Web;
 using Moka.Red.Core.Base;
+using Moka.Red.Primitives.Tooltip;
 
 namespace Moka.Red.Data.Table;
 
@@ -86,6 +87,33 @@ public partial class MokaTable<TItem>
 	public bool SelectOnRowClick { get; set; }
 
 	/// <summary>
+	///     Whether a row can be picked, for a row the app won't let the person select (one that's busy, locked or being
+	///     tested). Null, the default, lets every row be picked. A row that can't be picked keeps whatever
+	///     <see cref="SelectedItems" /> says: the person can neither tick nor untick it, and select-all, the header box,
+	///     Shift runs, Space and a click under <see cref="SelectOnRowClick" /> pass it by. <see cref="UnselectableBox" /> says
+	///     how its box is drawn and <see cref="UnselectableReason" /> why. Under <see cref="SelectAllMatching" /> the table
+	///     can't ask about rows it never loaded, so a selection of every matching row still covers them, though none is shown
+	///     picked: leave them out where the request (<see cref="MokaTableSelection{TItem}.Matching" />) is answered, or skip
+	///     them when acting on the selection.
+	/// </summary>
+	[Parameter]
+	public Func<TItem, bool>? RowSelectable { get; set; }
+
+	/// <summary>
+	///     Why a row can't be picked, from the row: shown in a tooltip on its box and read as the box's description. Null,
+	///     or a null or empty answer, gives no reason. Asked only for rows <see cref="RowSelectable" /> turns down.
+	/// </summary>
+	[Parameter]
+	public Func<TItem, string?>? UnselectableReason { get; set; }
+
+	/// <summary>
+	///     How the box of a row that can't be picked is drawn: <see cref="MokaUnselectableBox.Disabled" />, the default, a
+	///     dimmed box that stays a tab stop for its reason, or <see cref="MokaUnselectableBox.Hidden" />, no box.
+	/// </summary>
+	[Parameter]
+	public MokaUnselectableBox UnselectableBox { get; set; }
+
+	/// <summary>
 	///     Template for bulk actions when items are selected. Receives a copy of the selection, so
 	///     changing that set does not change what the table has selected: assign a new set to
 	///     <see cref="SelectedItems" /> for that.
@@ -121,10 +149,21 @@ public partial class MokaTable<TItem>
 
 	private object PickKey(TItem item) => RowKey(item) ?? NullKey;
 
-	private bool IsPicked(TItem item) => _allMatching ? !_except.ContainsKey(PickKey(item)) : _selectedItems.Contains(item);
+	// A row RowSelectable turns down shows what the parent's set says, and is never shown picked under every matching row.
+	private bool IsPicked(TItem item) =>
+		!CanPick(item) ? !_allMatching && _selectedItems.Contains(item)
+		: _allMatching ? !_except.ContainsKey(PickKey(item)) : _selectedItems.Contains(item);
 
+	private bool CanPick(TItem item) => RowSelectable?.Invoke(item) ?? true;
+
+	// The one place a row's state changes, so a row that can't be picked keeps whatever the parent's set says.
 	private void SetPicked(TItem item, bool on)
 	{
+		if (!CanPick(item))
+		{
+			return;
+		}
+
 		if (_allMatching)
 		{
 			if (on)
@@ -146,14 +185,38 @@ public partial class MokaTable<TItem>
 		}
 	}
 
-	// The select-all box: the rows on screen, or under SelectAllMatching every matching row.
+	// The select-all box: the rows on screen that can be picked, or under SelectAllMatching every matching row.
 	private bool AllDisplayedRowsSelected => MatchesAll
 		? _allMatching && _except.Count == 0
-		: _displayItems.Count > 0 && _displayItems.All(_selectedItems.Contains);
+		: EveryPickableShownIsPicked();
 
 	private bool SomeDisplayedRowsSelected => MatchesAll
 		? _allMatching ? _except.Count > 0 : _selectedItems.Count > 0
-		: !AllDisplayedRowsSelected && _displayItems.Any(_selectedItems.Contains);
+		: !AllDisplayedRowsSelected && _displayItems.Any(item => CanPick(item) && _selectedItems.Contains(item));
+
+	// The header box has nothing to pick while no row on screen can be picked.
+	private bool NothingShownCanBePicked => RowSelectable is not null && !MatchesAll && !_displayItems.Any(CanPick);
+
+	private bool EveryPickableShownIsPicked()
+	{
+		bool any = false;
+		foreach (TItem item in _displayItems)
+		{
+			if (!CanPick(item))
+			{
+				continue;
+			}
+
+			if (!_selectedItems.Contains(item))
+			{
+				return false;
+			}
+
+			any = true;
+		}
+
+		return any;
+	}
 
 	private string SelectAllLabel =>
 		MatchesAll ? Words.SelectAllMatching(RowsNoun)
@@ -223,14 +286,7 @@ public partial class MokaTable<TItem>
 
 		foreach (TItem item in _displayItems)
 		{
-			if (selectAll)
-			{
-				_selectedItems.Add(item);
-			}
-			else
-			{
-				_selectedItems.Remove(item);
-			}
+			SetPicked(item, selectAll);
 		}
 
 		_hasAnchor = false;
@@ -242,6 +298,13 @@ public partial class MokaTable<TItem>
 	{
 		bool run = _runPick;
 		_runPick = false;
+
+		// Space, or Ctrl or Cmd with a click, on a row that can't be picked. A Shift run can still end on it, and picks the
+		// rows between that can.
+		if (!CanPick(item) && (!run || SingleSelect))
+		{
+			return Task.CompletedTask;
+		}
 
 		if (SingleSelect)
 		{
@@ -270,8 +333,14 @@ public partial class MokaTable<TItem>
 		return Task.CompletedTask;
 	}
 
+	// A run starts from the last row the person picked, so one that can't be picked never becomes its start.
 	private void Anchor(TItem item, int place)
 	{
+		if (!CanPick(item))
+		{
+			return;
+		}
+
 		_anchorItem = item;
 		_anchorPlace = RemoteRows ? place : -1;
 		_hasAnchor = true;
@@ -292,7 +361,7 @@ public partial class MokaTable<TItem>
 			return HandleRowSelectAsync(item, place);
 		}
 
-		if (!_allMatching && _selectedItems.Count == 1 && _selectedItems.Contains(item))
+		if (!CanPick(item) || (!_allMatching && _selectedItems.Count == 1 && _selectedItems.Contains(item)))
 		{
 			return Task.CompletedTask;
 		}
@@ -461,21 +530,76 @@ public partial class MokaTable<TItem>
 		NotifySelectionChanged();
 	}
 
-	// A row's box. @bind on a box in every row would make a binder per row on every render, which retires and sends a
-	// handler for each, so the box is written the way @bind compiles: its handler is the row's, made once, and
-	// SetUpdatesAttributeName tells Blazor what the browser holds, so a selection the parent refuses goes back on screen.
+	// A row's box, in a label that has no box of its own in the table's rows and is a target of --moka-target-min in the
+	// phone list, so a click beside the small box still reaches it. The label's own click stops at it, as the box's does,
+	// so a row picked by its box isn't also picked or clicked as a row.
 	private RenderFragment RowBox(MokaTableRow<TItem> row) => builder =>
 	{
-		builder.OpenElement(0, "input");
-		builder.AddAttribute(1, "type", "checkbox");
-		builder.AddAttribute(2, "checked", BindConverter.FormatValue(IsPicked(row.Item)));
-		builder.AddAttribute(3, "aria-label", RowBoxLabel(row.Item));
-		builder.AddAttribute(4, "onclick", RowBoxClickHandler);
+		bool canPick = CanPick(row.Item);
+		string? reason = canPick ? null : UnselectableReasonOf(row.Item);
+		if (!canPick && UnselectableBox == MokaUnselectableBox.Hidden)
+		{
+			if (reason is not null)
+			{
+				builder.OpenElement(0, "span");
+				builder.AddAttribute(1, "class", "moka-visually-hidden");
+				builder.AddContent(2, reason);
+				builder.CloseElement();
+			}
+
+			return;
+		}
+
+		builder.OpenElement(3, "label");
+		builder.AddAttribute(4, "class", "moka-table-row-box");
 		builder.AddEventStopPropagationAttribute(5, "onclick", true);
-		builder.AddAttribute(6, "onchange", HandlersFor(row.Index).Select);
-		builder.SetUpdatesAttributeName("checked");
+		if (reason is null)
+		{
+			BoxInput(builder, row, canPick, null);
+		}
+		else
+		{
+			builder.OpenComponent<MokaTooltip>(6);
+			builder.AddComponentParameter(7, nameof(MokaTooltip.Text), reason);
+			builder.AddComponentParameter(8, nameof(MokaTooltip.Position), MokaTooltipPosition.Right);
+			builder.AddComponentParameter(9, nameof(MokaTooltip.ChildContent),
+				(RenderFragment)(inner => BoxInput(inner, row, canPick, reason)));
+			builder.CloseComponent();
+		}
+
 		builder.CloseElement();
 	};
+
+	// @bind on a box in every row would make a binder per row on every render, which retires and sends a handler for
+	// each, so the box is written the way @bind compiles: its handler is the row's, made once, and SetUpdatesAttributeName
+	// tells Blazor what the browser holds, so a selection the parent refuses goes back on screen. A box that can't be
+	// picked stays a tab stop, for its reason, with aria-disabled and its click cancelled, so it never changes.
+	private void BoxInput(RenderTreeBuilder builder, MokaTableRow<TItem> row, bool canPick, string? reason)
+	{
+		builder.OpenElement(20, "input");
+		builder.AddAttribute(21, "type", "checkbox");
+		builder.AddAttribute(22, "checked", BindConverter.FormatValue(IsPicked(row.Item)));
+		builder.AddAttribute(23, "aria-label", RowBoxLabel(row.Item));
+		if (canPick)
+		{
+			builder.AddAttribute(24, "onclick", RowBoxClickHandler);
+			builder.AddEventStopPropagationAttribute(25, "onclick", true);
+			builder.AddAttribute(26, "onchange", HandlersFor(row.Index).Select);
+			builder.SetUpdatesAttributeName("checked");
+		}
+		else
+		{
+			builder.AddAttribute(27, "aria-disabled", "true");
+			builder.AddAttribute(28, "aria-description", reason);
+			builder.AddEventPreventDefaultAttribute(29, "onclick", true);
+			builder.AddEventStopPropagationAttribute(30, "onclick", true);
+		}
+
+		builder.CloseElement();
+	}
+
+	private string? UnselectableReasonOf(TItem item) =>
+		UnselectableReason?.Invoke(item) is { Length: > 0 } reason ? reason : null;
 
 	private async Task SyncSelectAllIndeterminateAsync()
 	{

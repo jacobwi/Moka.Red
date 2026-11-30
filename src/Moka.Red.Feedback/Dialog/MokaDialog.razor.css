@@ -241,6 +241,13 @@
 	border-top: 1px solid var(--moka-color-outline-variant);
 }
 
+/* A form dialog wraps the body and the actions in a form that draws no box, so they lay out as the box's own children
+   and the body still scrolls. An EditForm renders the form itself, without this component's scope, hence ::deep. The
+   look rules below that name the body or the actions as the box's children name them in the form too. */
+.moka-dialog ::deep > .moka-dialog-form {
+	display: contents;
+}
+
 /* Draggable dialog. The drag in moka-drag.js takes the centering transform out on its first move and
    writes its offset into left and top; the moved class keeps it out once the position is rendered. */
 .moka-dialog--draggable {
@@ -451,11 +458,11 @@
 	font-size: var(--moka-font-size-md);
 }
 
-.moka-gate .moka-dialog--bands > .moka-dialog-body:not(.moka-dialog-body--flush) {
+.moka-gate :is(.moka-dialog--bands, .moka-dialog--bands > :where(.moka-dialog-form)) > .moka-dialog-body:not(.moka-dialog-body--flush) {
 	padding: var(--moka-spacing-xl);
 }
 
-.moka-gate .moka-dialog--bands > .moka-dialog-actions {
+.moka-gate :is(.moka-dialog--bands, .moka-dialog--bands > :where(.moka-dialog-form)) > .moka-dialog-actions {
 	padding: var(--moka-spacing-lg) var(--moka-spacing-xl);
 	background-color: var(--moka-color-surface-variant);
 	border-top: 1px solid var(--moka-color-outline);
@@ -474,7 +481,7 @@
 	align-self: center;
 }
 
-.moka-gate .moka-dialog--icon-lead:has(> .moka-dialog-header > .moka-dialog-icon-tile) > .moka-dialog-body:not(.moka-dialog-body--flush) {
+.moka-gate :is(.moka-dialog--icon-lead:has(> .moka-dialog-header > .moka-dialog-icon-tile), .moka-dialog--icon-lead:has(> .moka-dialog-header > .moka-dialog-icon-tile) > :where(.moka-dialog-form)) > .moka-dialog-body:not(.moka-dialog-body--flush) {
 	padding-top: var(--moka-spacing-xs);
 	padding-inline-start: calc(var(--moka-page-gap) + var(--moka-control-height) + var(--moka-spacing-lg));
 }
@@ -511,18 +518,18 @@
 	inset-inline-end: var(--moka-spacing-sm);
 }
 
-.moka-gate .moka-dialog--centered > .moka-dialog-body {
+.moka-gate :is(.moka-dialog--centered, .moka-dialog--centered > :where(.moka-dialog-form)) > .moka-dialog-body {
 	text-align: center;
 }
 
-.moka-gate .moka-dialog--centered > .moka-dialog-body:not(.moka-dialog-body--flush) {
+.moka-gate :is(.moka-dialog--centered, .moka-dialog--centered > :where(.moka-dialog-form)) > .moka-dialog-body:not(.moka-dialog-body--flush) {
 	padding-top: var(--moka-spacing-sm);
 }
 
 /* The main action goes last in the markup by the library's convention, and column-reverse draws it on top. The
    markup keeps that order on purpose: a dialog without a close button still opens with focus on the safe choice,
    and a screen reader hears the buttons in the order every other look has them. Tab then climbs the stack. */
-.moka-gate .moka-dialog--centered > .moka-dialog-actions {
+.moka-gate :is(.moka-dialog--centered, .moka-dialog--centered > :where(.moka-dialog-form)) > .moka-dialog-actions {
 	flex-direction: column-reverse;
 	flex-wrap: nowrap;
 	align-items: stretch;
@@ -555,13 +562,13 @@
 	color: var(--moka-color-primary);
 }
 
-.moka-gate .moka-dialog--terminal > .moka-dialog-body {
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-body {
 	font-family: var(--moka-font-family-mono);
 	font-size: var(--moka-font-size-sm);
 	line-height: 1.6;
 }
 
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep .moka-btn {
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep .moka-btn {
 	border: 1px solid var(--moka-color-outline-strong);
 	border-radius: var(--moka-radius-sm);
 	background-color: transparent;
@@ -573,43 +580,43 @@
 	text-transform: uppercase;
 }
 
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep .moka-btn:hover:not(.moka-btn--disabled, :focus-visible),
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep .moka-btn:active:not(.moka-btn--disabled) {
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep .moka-btn:hover:not(.moka-btn--disabled, :focus-visible),
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep .moka-btn:active:not(.moka-btn--disabled) {
 	border-color: var(--moka-color-primary-ring);
 	background-color: var(--moka-color-primary-glow);
 	color: var(--moka-color-on-surface);
 }
 
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep .moka-btn--primary:not(.moka-btn--text) {
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep .moka-btn--primary:not(.moka-btn--text) {
 	border-color: var(--moka-color-primary-ring);
 	color: var(--moka-color-primary-light);
 }
 
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep .moka-btn--primary:not(.moka-btn--text):hover:not(.moka-btn--disabled, :focus-visible),
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep .moka-btn--primary:not(.moka-btn--text):active:not(.moka-btn--disabled) {
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep .moka-btn--primary:not(.moka-btn--text):hover:not(.moka-btn--disabled, :focus-visible),
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep .moka-btn--primary:not(.moka-btn--text):active:not(.moka-btn--disabled) {
 	color: var(--moka-color-primary-light);
 	box-shadow: 0 0 var(--moka-spacing-xxl) var(--moka-color-primary-glow-strong);
 }
 
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep .moka-btn--error { --_dialog-tone: var(--moka-color-error); }
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep .moka-btn--warning { --_dialog-tone: var(--moka-color-warning); }
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep .moka-btn--success { --_dialog-tone: var(--moka-color-success); }
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep .moka-btn--info { --_dialog-tone: var(--moka-color-info); }
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep .moka-btn--error { --_dialog-tone: var(--moka-color-error); }
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep .moka-btn--warning { --_dialog-tone: var(--moka-color-warning); }
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep .moka-btn--success { --_dialog-tone: var(--moka-color-success); }
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep .moka-btn--info { --_dialog-tone: var(--moka-color-info); }
 
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep :is(.moka-btn--error, .moka-btn--warning, .moka-btn--success, .moka-btn--info) {
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep :is(.moka-btn--error, .moka-btn--warning, .moka-btn--success, .moka-btn--info) {
 	border-color: color-mix(in srgb, var(--_dialog-tone) 55%, transparent);
 	color: var(--_dialog-tone);
 }
 
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep :is(.moka-btn--error, .moka-btn--warning, .moka-btn--success, .moka-btn--info):hover:not(.moka-btn--disabled, :focus-visible),
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep :is(.moka-btn--error, .moka-btn--warning, .moka-btn--success, .moka-btn--info):active:not(.moka-btn--disabled) {
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep :is(.moka-btn--error, .moka-btn--warning, .moka-btn--success, .moka-btn--info):hover:not(.moka-btn--disabled, :focus-visible),
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep :is(.moka-btn--error, .moka-btn--warning, .moka-btn--success, .moka-btn--info):active:not(.moka-btn--disabled) {
 	border-color: color-mix(in srgb, var(--_dialog-tone) 55%, transparent);
 	background-color: color-mix(in srgb, var(--_dialog-tone) 10%, transparent);
 	color: var(--_dialog-tone);
 	box-shadow: 0 0 var(--moka-spacing-xxl) color-mix(in srgb, var(--_dialog-tone) 25%, transparent);
 }
 
-.moka-gate .moka-dialog--terminal > .moka-dialog-actions ::deep .moka-btn:focus-visible:not(.moka-btn--disabled) {
+.moka-gate :is(.moka-dialog--terminal, .moka-dialog--terminal > :where(.moka-dialog-form)) > .moka-dialog-actions ::deep .moka-btn:focus-visible:not(.moka-btn--disabled) {
 	border-color: var(--moka-color-primary);
 	box-shadow: var(--moka-focus-ring);
 	outline: var(--moka-focus-width) solid transparent;

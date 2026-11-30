@@ -677,6 +677,7 @@
 							@if (!SingleSelect)
 							{
 								<input type="checkbox" @ref="_selectAllRef" aria-label="@SelectAllLabel"
+								       disabled="@NothingShownCanBePicked"
 								       @bind:get="AllDisplayedRowsSelected" @bind:set="HandleSelectAll"/>
 							}
 						</th>

@@ -157,10 +157,12 @@ public class MokaTableLookTests : BunitContext
 		Assert.Equal("sticky", ScopedCss.Declarations(Css, ".moka-gate .moka-table thead")["position"]);
 	}
 
+	// The row boxes are written in code and carry no scope attribute, so a rule without ::deep only ever reached the
+	// header's box: the rows drew the browser's own 13 px box.
 	[Fact]
 	public void TheBoxes_HaveTheSpecsSizes()
 	{
-		IReadOnlyDictionary<string, string> box = ScopedCss.Declarations(Css, ".moka-gate .moka-table-cell--checkbox > input[type=\"checkbox\"]");
+		IReadOnlyDictionary<string, string> box = ScopedCss.Declarations(Css, ".moka-gate .moka-table-cell--checkbox ::deep input[type=\"checkbox\"]");
 
 		Assert.Equal("none", box["appearance"]);
 		Assert.Equal("1.125rem", box["width"]);
@@ -169,7 +171,7 @@ public class MokaTableLookTests : BunitContext
 		Assert.Equal("var(--moka-radius-sm)", box["border-radius"]);
 		Assert.Equal("var(--moka-color-on-primary)", box["color"]);
 		Assert.Equal("var(--moka-color-primary)", ScopedCss.Declarations(
-			Css, ".moka-gate .moka-table-cell--checkbox > input[type=\"checkbox\"]:indeterminate")["background"]);
+			Css, ".moka-gate .moka-table-cell--checkbox ::deep input[type=\"checkbox\"]:indeterminate")["background"]);
 	}
 
 	[Fact]

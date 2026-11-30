@@ -677,6 +677,19 @@ th:hover .moka-table-sort-icon,
 	padding: var(--moka-spacing-xs) !important;
 }
 
+/* A row's box sits in a label, which the table's rows don't draw: the phone list makes it the box's target. The box is
+   written in code, so these rules reach it through ::deep. */
+.moka-table-cell--checkbox ::deep > .moka-table-row-box {
+	display: contents;
+}
+
+/* A row RowSelectable turns down: a tab stop for its reason, but nothing to tick. The header box while no row on
+   screen can be picked. */
+.moka-table-cell--checkbox ::deep input[type="checkbox"]:is([aria-disabled="true"], :disabled) {
+	cursor: not-allowed;
+	opacity: var(--moka-opacity-disabled);
+}
+
 /* Expand column */
 .moka-table-cell--expand {
 	width: 36px;
@@ -1454,6 +1467,16 @@ th:hover .moka-table-sort-icon,
 		margin-right: 0.75rem;
 	}
 
+	/* The box is small, so its label is the target: at least --moka-target-min across, as WCAG 2.2 asks (2.5.8). */
+	.moka-table-container > .moka-table--phone > tbody > .moka-table-row--phone > .moka-table-cell--checkbox ::deep > .moka-table-row-box {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: var(--moka-target-min);
+		min-height: var(--moka-target-min);
+		cursor: pointer;
+	}
+
 	.moka-table-container > .moka-table--phone > tbody > .moka-table-row--phone > .moka-table-cell--phone-primary {
 		grid-column: text-start / text-end;
 		grid-row: 1;
@@ -1731,6 +1754,15 @@ th:hover .moka-table-sort-icon,
 	.moka-table-container > .moka-table--list > tbody > .moka-table-row--phone > td {
 		padding: 0;
 		border: 0;
+	}
+
+	.moka-table-container > .moka-table--list > tbody > .moka-table-row--phone > .moka-table-cell--checkbox ::deep > .moka-table-row-box {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: var(--moka-target-min);
+		min-height: var(--moka-target-min);
+		cursor: pointer;
 	}
 
 	.moka-table-container > .moka-table--list > tbody > .moka-table-row--phone > .moka-table-cell--phone-primary {
@@ -2301,7 +2333,7 @@ th:focus-within .moka-table-menu-btn,
 	margin-left: 0;
 }
 
-.moka-gate .moka-table-cell--checkbox > input[type="checkbox"],
+.moka-gate .moka-table-cell--checkbox ::deep input[type="checkbox"],
 .moka-gate .moka-table-chooser-show > input[type="checkbox"] {
 	appearance: none;
 	display: inline-grid;
@@ -2319,23 +2351,25 @@ th:focus-within .moka-table-menu-btn,
 	transition: background-color var(--moka-transition-normal), border-color var(--moka-transition-normal);
 }
 
-.moka-gate .moka-table-cell--checkbox > input[type="checkbox"]:hover,
+.moka-gate .moka-table-cell--checkbox ::deep input[type="checkbox"]:is([aria-disabled="true"], :disabled) { cursor: not-allowed; }
+
+.moka-gate .moka-table-cell--checkbox ::deep input[type="checkbox"]:hover:not([aria-disabled="true"], :disabled),
 .moka-gate .moka-table-chooser-show > input[type="checkbox"]:hover { border-color: var(--moka-color-primary-light); }
 
-.moka-gate .moka-table-cell--checkbox > input[type="checkbox"]:checked,
-.moka-gate .moka-table-cell--checkbox > input[type="checkbox"]:indeterminate,
+.moka-gate .moka-table-cell--checkbox ::deep input[type="checkbox"]:checked,
+.moka-gate .moka-table-cell--checkbox ::deep input[type="checkbox"]:indeterminate,
 .moka-gate .moka-table-chooser-show > input[type="checkbox"]:checked {
 	border-color: var(--moka-color-primary);
 	background: var(--moka-color-primary);
 }
 
-.moka-gate .moka-table-cell--checkbox > input[type="checkbox"]:focus-visible,
+.moka-gate .moka-table-cell--checkbox ::deep input[type="checkbox"]:focus-visible,
 .moka-gate .moka-table-chooser-show > input[type="checkbox"]:focus-visible {
 	outline: var(--moka-focus-width) solid transparent;
 	box-shadow: var(--moka-focus-ring);
 }
 
-.moka-gate .moka-table-cell--checkbox > input[type="checkbox"]:checked::before,
+.moka-gate .moka-table-cell--checkbox ::deep input[type="checkbox"]:checked::before,
 .moka-gate .moka-table-chooser-show > input[type="checkbox"]:checked::before {
 	content: "";
 	width: 0.625rem;
@@ -2344,7 +2378,7 @@ th:focus-within .moka-table-menu-btn,
 	clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
 }
 
-.moka-gate .moka-table-cell--checkbox > input[type="checkbox"]:indeterminate::before {
+.moka-gate .moka-table-cell--checkbox ::deep input[type="checkbox"]:indeterminate::before {
 	content: "";
 	width: 0.5rem;
 	height: 2px;

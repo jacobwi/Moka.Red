@@ -121,6 +121,9 @@ How the pager looks, where it sits, whether it sticks and which page sizes it of
 | `SelectionChanged` | `EventCallback<MokaTableSelection<TItem>>` | -- | Raised after every change with all that is picked: the rows picked one by one, or every matching row but those unticked since |
 | `SingleSelect` | `bool` | `false` | One row at a time. Hides the select-all checkbox |
 | `SelectOnRowClick` | `bool` | `false` | With `Selectable`, a click on the row selects it the way a file list does: a plain click picks that row alone, Ctrl or Cmd adds or removes it, Shift picks a run. `OnRowClick` is still raised |
+| `RowSelectable` | `Func<TItem, bool>?` | - | Whether a row can be picked. Null lets every row be picked. See [Rows that can't be picked](#rows-that-cant-be-picked) |
+| `UnselectableReason` | `Func<TItem, string?>?` | - | Why a row can't be picked: the box's tooltip and description |
+| `UnselectableBox` | `MokaUnselectableBox` | `Disabled` | How the box of a row that can't be picked is drawn: `Disabled`, a dimmed box that stays a tab stop for its reason, or `Hidden`, no box |
 | `SelectionActions` | `RenderFragment<HashSet<TItem>>?` | -- | Bar that takes the toolbar's place while rows are selected. Its context is a copy of the selection. See [Row and selection actions](#row-and-selection-actions) |
 | `BulkActions` | `RenderFragment<IReadOnlyList<TItem>>?` | -- | Buttons in a bar over the header while rows are picked. Its context is the picked rows, the ones on screen first. It wins over `SelectionActions`. See [The bulk bar](#the-bulk-bar) |
 | `ItemName` | `Func<TItem, string>?` | -- | What a row is called, for the names in the bulk bar, "Select Printer" on its box and "Show more about Printer" on a toggle at the row's end |
@@ -559,6 +562,35 @@ Shift-click picks a run: every row from the last box touched to this one takes t
 </MokaTable>
 <p>Selected: @string.Join(", ", _selected.Select(p => p.Name))</p>
 ```
+
+### Rows that can't be picked
+
+`RowSelectable` turns rows down: a disk that's being tested, a locked file, a row the person may not act on. Such a row keeps whatever `SelectedItems` says, and the person can neither tick nor untick it. Select-all and the header box count and pick only the rows that can be picked, a Shift run passes the others by, and Space or a click under `SelectOnRowClick` on one of them leaves the selection as it is (`OnRowClick` is still raised). The header box is disabled while no row on screen can be picked. A row the parent put in the set stays in it, shown ticked.
+
+`UnselectableReason` says why, from the row: it's the box's tooltip, on hover and on keyboard focus, and its description for screen readers. `UnselectableBox` decides the look:
+
+| `UnselectableBox` | The box |
+|-------------------|---------|
+| `Disabled` (the default) | Dimmed, with `aria-disabled` and its click cancelled, so it stays a tab stop and its reason can be reached from the keyboard |
+| `Hidden` | No box. The cell stays empty, and the reason is read from it to screen readers |
+
+```blazor-preview
+@code {
+    record Disk(string Name, string Size, bool Testing);
+    Disk[] _disks = [new("sda", "4 TB", false), new("sdb", "4 TB", true), new("sdc", "8 TB", false)];
+    HashSet<Disk> _picked = [];
+}
+<MokaTable Items="_disks" Selectable @bind-SelectedItems="_picked" ShowPagination="false"
+           RowSelectable="d => !d.Testing"
+           UnselectableReason="@(d => $"{d.Name} is being tested.")">
+    <MokaColumn Title="Disk" Field="d => d.Name" />
+    <MokaColumn Title="Size" Field="d => d.Size" />
+</MokaTable>
+```
+
+Under `SelectAllMatching` the table can't ask about rows it never loaded, so a selection of every matching row still covers rows that can't be picked, though none is shown picked. Leave them out where the request (`MokaTableSelection.Matching`) is answered, or skip them when acting on the selection.
+
+In the phone list and the `List` look, each row's box sits in a label of at least `--moka-target-min` (24 px) across, so a tap beside the small box still reaches it. Up to 0.12.12 the box was the browser's own 13 px box there, and on the new design the table's box style didn't reach the rows' boxes at all, only the header's.
 
 ## The bulk bar
 

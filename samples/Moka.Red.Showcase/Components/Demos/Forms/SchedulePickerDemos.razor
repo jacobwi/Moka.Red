@@ -3,6 +3,25 @@
 	<MokaText Size="MokaSize.Sm" Style="margin-top:8px; opacity:0.6;">Selected slots: @_scheduleSlots.Count</MokaText>
 </DemoSection>
 
+<DemoSection Id="whole-day" Title="A whole day, dense and capped" Description="Every hour of the week in short rows, capped in height: the slots scroll under the day names, and a drag keeps going while they do." Tip="In a dialog, a MaxHeight such as min(50vh, 24rem) keeps the footer on screen.">
+	<ChildContent>
+		<MokaSchedulePicker @bind-SelectedSlots="_daySlots" Dense="true" MaxHeight="18rem" StartHour="0" EndHour="24" Days="_week"/>
+		<MokaText Size="MokaSize.Sm" Style="margin-top:8px; opacity:0.6;">Selected slots: @_daySlots.Count</MokaText>
+	</ChildContent>
+	<Notes>
+		<DemoParam Name="Dense">Rows as tall as an extra-small control, the time on one tight line</DemoParam>
+		<DemoParam Name="MaxHeight">The tallest the grid gets; past it the slots scroll and the day names stay</DemoParam>
+	</Notes>
+</DemoSection>
+
 @code {
 	private IList<MokaTimeSlot> _scheduleSlots = new List<MokaTimeSlot>();
+
+	private IList<MokaTimeSlot> _daySlots = new List<MokaTimeSlot>();
+
+	private readonly IReadOnlyList<DayOfWeek> _week =
+	[
+		DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
+		DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
+	];
 }

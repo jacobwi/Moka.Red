@@ -177,7 +177,11 @@ public class MokaDialogKeysAndBusyTests : BunitContext
 		cut.WaitForAssertion(() => Assert.NotEmpty(module.Invocations["trapFocus"]));
 		Dictionary<string, object?> options = Assert.IsType<Dictionary<string, object?>>(module.Invocations["trapFocus"][0].Arguments[1]);
 		Assert.Equal(
-			[":scope > .moka-dialog-body", ":scope > .moka-dialog-actions", ":scope > .moka-dialog-header"],
+			[
+				":scope > .moka-dialog-body, :scope > .moka-dialog-form > .moka-dialog-body",
+				":scope > .moka-dialog-actions, :scope > .moka-dialog-form > .moka-dialog-actions",
+				":scope > .moka-dialog-header"
+			],
 			Assert.IsType<string[]>(options["order"]));
 	}
 

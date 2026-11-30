@@ -70,6 +70,7 @@
 		<None Include="..\..\src\Moka.Red.Forms\Switch\MokaSwitch.razor.css" Link="Css\MokaSwitch.razor.css" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="..\..\src\Moka.Red.Forms\Checkbox\MokaCheckbox.razor.css" Link="Css\MokaCheckbox.razor.css" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="..\..\src\Moka.Red.Forms\CodeEditor\MokaCodeEditor.razor.css" Link="Css\MokaCodeEditor.razor.css" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\..\src\Moka.Red.Forms\SchedulePicker\MokaSchedulePicker.razor.css" Link="Css\MokaSchedulePicker.razor.css" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 </Project>

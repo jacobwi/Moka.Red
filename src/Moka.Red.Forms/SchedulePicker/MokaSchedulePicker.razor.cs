@@ -53,6 +53,21 @@ public partial class MokaSchedulePicker : MokaVisualComponentBase
 	[Parameter]
 	public bool ReadOnly { get; set; }
 
+	/// <summary>
+	///     Whether the rows are short: a slot as tall as an extra-small control and the time labels on one tight line,
+	///     so a whole day fits where the default rows show a working day. Default false.
+	/// </summary>
+	[Parameter]
+	public bool Dense { get; set; }
+
+	/// <summary>
+	///     The tallest the grid gets, as a CSS length such as "24rem" or "min(60vh, 30rem)". Past it the slots scroll
+	///     under the day names, which stay at the top. A drag goes on while the grid scrolls under the pointer. Null, the
+	///     default, lets the grid grow to fit every row. A value that isn't a length is ignored.
+	/// </summary>
+	[Parameter]
+	public string? MaxHeight { get; set; }
+
 	/// <inheritdoc />
 	protected override string RootClass => "moka-schedule-picker";
 
@@ -60,7 +75,15 @@ public partial class MokaSchedulePicker : MokaVisualComponentBase
 	protected override string CssClass => new CssBuilder(RootClass)
 		.AddClass("moka-schedule-picker--readonly", ReadOnly)
 		.AddClass($"moka-schedule-picker--{MokaEnumHelpers.ToCssClass(Color ?? MokaColor.Primary)}")
+		.AddClass("moka-schedule-picker--dense", Dense)
+		.AddClass("moka-schedule-picker--scrolls", MaxHeightValue is not null)
 		.AddClass(Class)
+		.Build();
+
+	private string? MaxHeightValue => CssValues.IsLengthExpression(MaxHeight) ? CssValues.WithPixels(MaxHeight.Trim()) : null;
+
+	private string GridCss => new CssBuilder("moka-schedule-picker__grid")
+		.AddClass("moka-thin-scrollbar", MaxHeightValue is not null)
 		.Build();
 
 	private IReadOnlyList<DayOfWeek> VisibleDays => Days ??
@@ -71,6 +94,7 @@ public partial class MokaSchedulePicker : MokaVisualComponentBase
 
 	private string? GridStyle => new StyleBuilder()
 		.AddStyle("grid-template-columns", $"auto {string.Join(" ", VisibleDays.Select(_ => "1fr"))}")
+		.AddStyle("max-height", MaxHeightValue)
 		.Build();
 
 	private List<(int Hour, int Minute)> TimeSlots

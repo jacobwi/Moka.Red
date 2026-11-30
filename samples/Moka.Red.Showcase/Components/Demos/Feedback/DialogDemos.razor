@@ -226,6 +226,49 @@
 	</Notes>
 </DemoSection>
 
+<DemoSection Id="forms" Title="Forms" Description="The body and the footer as one form: the submit button in the footer and Enter in a field both submit it." Tip="Put the work in OnSubmit or OnValidSubmit and leave the submit button's OnClick unset, or a click runs both.">
+	<ChildContent>
+		<div class="button-row">
+			<MokaButton OnClick="OpenRename" StartIcon="MokaIcons.Action.Edit">Rename, plain form</MokaButton>
+			<MokaButton OnClick="OpenInvite" Variant="MokaVariant.Outlined">Invite, validated</MokaButton>
+			<MokaButton OnClick="RenameThroughServiceAsync" Variant="MokaVariant.Outlined">Service confirm with a field</MokaButton>
+		</div>
+		@if (!string.IsNullOrEmpty(_formResult))
+		{
+			<p style="font-size: var(--moka-font-size-sm); margin-top: var(--moka-spacing-sm);">Result: <strong>@_formResult</strong></p>
+		}
+
+		<MokaDialog @bind-Open="_renameOpen" Title="Rename file" DialogSize="MokaDialogSize.Small" OnSubmit="Rename">
+			<ChildContent>
+				<MokaTextField @bind-Value="_fileName" Label="Name"/>
+			</ChildContent>
+			<Actions>
+				<MokaButton Variant="MokaVariant.Text" Size="MokaSize.Sm" OnClick="@(() => _renameOpen = false)">Cancel</MokaButton>
+				<MokaButton Type="submit" Size="MokaSize.Sm">Rename</MokaButton>
+			</Actions>
+		</MokaDialog>
+
+		<MokaDialog @bind-Open="_inviteOpen" Title="Invite someone" Model="_invite" OnValidSubmit="InviteAsync" Busy="_inviting">
+			<ChildContent>
+				<DataAnnotationsValidator/>
+				<MokaValidationSummary/>
+				<MokaTextField @bind-Value="_invite.Email" Label="Email" Required/>
+				<MokaTextField @bind-Value="_invite.Name" Label="Name" Optional/>
+			</ChildContent>
+			<Actions>
+				<MokaButton Variant="MokaVariant.Text" Size="MokaSize.Sm" Disabled="_inviting" OnClick="@(() => _inviteOpen = false)">Cancel</MokaButton>
+				<MokaButton Type="submit" Size="MokaSize.Sm" Loading="_inviting">Invite</MokaButton>
+			</Actions>
+		</MokaDialog>
+	</ChildContent>
+	<Notes>
+		<DemoParam Name="OnSubmit">Makes the body and the footer one form, raised on submit</DemoParam>
+		<DemoParam Name="Model, EditContext">Makes the form an EditForm whose context reaches the body</DemoParam>
+		<DemoParam Name="OnValidSubmit, OnInvalidSubmit">The EditForm's callbacks, ignored while Busy</DemoParam>
+		<DemoParam Name="MokaDialogOptions.Form">A service dialog whose confirm button submits on Enter</DemoParam>
+	</Notes>
+</DemoSection>
+
 @code {
 	private bool _showDialog;
 
@@ -383,5 +426,69 @@
 	{
 		object? saved = await DialogService.ShowComponentAsync<DemoSaveDialog>("Save file?", p => p["FileName"] = "report.pdf");
 		_workResult = saved is string name ? $"Saved {name}" : "Cancelled";
+	}
+
+	private bool _renameOpen;
+
+	private string _fileName = "Quarterly report.pdf";
+
+	private bool _inviteOpen;
+
+	private bool _inviting;
+
+	private InviteModel _invite = new();
+
+	private string _serviceName = "Notes.txt";
+
+	private string? _formResult;
+
+	private void OpenRename()
+	{
+		_fileName = "Quarterly report.pdf";
+		_renameOpen = true;
+	}
+
+	private void Rename()
+	{
+		_formResult = $"Renamed to {_fileName}";
+		_renameOpen = false;
+	}
+
+	private void OpenInvite()
+	{
+		_invite = new InviteModel();
+		_inviteOpen = true;
+	}
+
+	private async Task InviteAsync()
+	{
+		_inviting = true;
+		await Task.Delay(1000);
+		_inviting = false;
+		_inviteOpen = false;
+		_formResult = $"Invited {_invite.Email}";
+	}
+
+	private async Task RenameThroughServiceAsync()
+	{
+		bool renamed = await DialogService.ConfirmAsync(
+			@<MokaTextField @bind-Value="_serviceName" Label="Name" data-autofocus/>,
+			"Rename file?",
+			o =>
+			{
+				o.ConfirmText = "Rename";
+				o.Form = true;
+			});
+
+		_formResult = renamed ? $"Renamed to {_serviceName}" : "Cancelled";
+	}
+
+	private sealed class InviteModel
+	{
+		[System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Enter an email address.")]
+		[System.ComponentModel.DataAnnotations.EmailAddress(ErrorMessage = "That isn't an email address.")]
+		public string? Email { get; set; }
+
+		public string? Name { get; set; }
 	}
 }
