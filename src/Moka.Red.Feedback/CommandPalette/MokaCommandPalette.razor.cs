@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.JSInterop;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Hotkeys;
 using Moka.Red.Core.Utilities;
 using Moka.Red.Feedback.Internal;
@@ -587,6 +588,10 @@ public partial class MokaCommandPalette : MokaComponentBase
 	// would a link to one.
 	private static string? HrefOf(MokaCommand command) =>
 		string.IsNullOrEmpty(command.Href) ? null : UrlValues.SafeHref(command.Href);
+
+	private static string DescriptionClass(MokaCommand command) => new CssBuilder("moka-command-palette__item-desc")
+		.AddClass("moka-about", command.DescriptionKind == MokaTextKind.Help)
+		.Build();
 
 	private static bool OpensNewTab(MokaCommand command) =>
 		command.Children is null && HrefOf(command) is not null && UrlValues.OpensNewTab(command.Target);

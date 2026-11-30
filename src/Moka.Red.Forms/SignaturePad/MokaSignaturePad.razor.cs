@@ -2,6 +2,7 @@ using System.Text;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Utilities;
 
 namespace Moka.Red.Forms.SignaturePad;
@@ -58,6 +59,18 @@ public partial class MokaSignaturePad : MokaVisualComponentBase
 	/// <summary>Helper text displayed below the pad.</summary>
 	[Parameter]
 	public string? HelperText { get; set; }
+
+	/// <summary>
+	///     Whether <see cref="HelperText" /> says what the pad is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default), such as a rule
+	///     or a warning. An error always shows.
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HelperKind { get; set; }
+
+	private string HelperClass => new CssBuilder("moka-signature-pad__helper")
+		.AddClass("moka-about", HelperKind == MokaTextKind.Help)
+		.Build();
 
 	/// <summary>Width of the signature pad. Default "100%".</summary>
 	[Parameter]

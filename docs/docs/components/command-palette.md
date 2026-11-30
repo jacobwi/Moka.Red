@@ -54,6 +54,7 @@ Place one `MokaCommandPalette` in the layout:
 | `Id` | `string` | **required** | Unique key |
 | `Title` | `string` | **required** | Display text. Searched |
 | `Description` | `string?` | - | Second line under the title. Searched |
+| `DescriptionKind` | `MokaTextKind` | `Fact` | `Help` when `Description` says what the command is for, so a theme with descriptions turned off hides it. Keep `Fact` for one that says where a setting sits. Searched either way |
 | `Icon` | `MokaIconDefinition?` | - | Icon before the title |
 | `Group` | `string?` | - | Heading the command is listed under. Searched |
 | `Keywords` | `string?` | - | Extra search terms, not shown |

@@ -2,6 +2,7 @@ using AngleSharp.Dom;
 using Bunit;
 using Bunit.Rendering;
 using Microsoft.AspNetCore.Components;
+using Moka.Red.Core.Enums;
 using Moka.Red.Forms.AutoComplete;
 using Moka.Red.Forms.Cascader;
 using Moka.Red.Forms.Checkbox;
@@ -120,6 +121,56 @@ public class FieldHelperAndActionsTests : BunitContext
 		}
 
 		Assert.Empty(cut.FindAll(".moka-field-helper"));
+	}
+
+	[Theory]
+	[MemberData(nameof(AllFields))]
+	public void HelperTextThatIsHelp_CarriesTheClassAThemeWithoutDescriptionsHides(string name)
+	{
+		Field field = Fields[name];
+		IRenderedComponent<ContainerFragment> cut = Render(field.Render(("HelperText", Help), ("HelperKind", MokaTextKind.Help)));
+
+		Assert.Contains("moka-about", cut.Find(".moka-field-helper").ClassList);
+	}
+
+	[Theory]
+	[MemberData(nameof(AllFields))]
+	public void HelperText_IsAFactThatAlwaysShows_UnlessSaidOtherwise(string name)
+	{
+		Field field = Fields[name];
+		IRenderedComponent<ContainerFragment> cut = Render(field.Render(("HelperText", Help)));
+
+		Assert.DoesNotContain("moka-about", cut.Find(".moka-field-helper").ClassList);
+	}
+
+	[Fact]
+	public void AnError_ShowsWhateverTheHelperTextIs()
+	{
+		IRenderedComponent<MokaTextField> cut = Render<MokaTextField>(p => p
+			.Add(x => x.HelperText, Help)
+			.Add(x => x.HelperKind, MokaTextKind.Help)
+			.Add(x => x.ErrorText, "Use one letter."));
+
+		IElement line = cut.Find(".moka-field-helper");
+		Assert.Equal("Use one letter.", line.TextContent.Trim());
+		Assert.DoesNotContain("moka-about", line.ClassList);
+	}
+
+	// A field added later with helper text and no way to say it's help would show it under a theme that hides help.
+	[Fact]
+	public void EveryComponentWithHelperText_TakesAHelperKind()
+	{
+		Type[] components = [.. typeof(MokaFieldWrapper).Assembly.GetTypes()
+			.Where(type => typeof(IComponent).IsAssignableFrom(type) && type.GetProperty("HelperText") is { } helper
+			               && helper.IsDefined(typeof(ParameterAttribute), true))];
+
+		Assert.NotEmpty(components);
+		Assert.All(components, type =>
+		{
+			System.Reflection.PropertyInfo? kind = type.GetProperty("HelperKind");
+			Assert.True(kind is not null && kind.PropertyType == typeof(MokaTextKind) && kind.IsDefined(typeof(ParameterAttribute), true),
+				$"{type.Name} has HelperText but no HelperKind.");
+		});
 	}
 
 	[Fact]

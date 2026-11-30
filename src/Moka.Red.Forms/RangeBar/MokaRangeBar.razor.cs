@@ -108,6 +108,14 @@ public partial class MokaRangeBar
 	[Parameter]
 	public string? HelperText { get; set; }
 
+	/// <summary>
+	///     Whether <see cref="HelperText" /> says what the bar is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default), such as a rule
+	///     or a warning. An error always shows.
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HelperKind { get; set; }
+
 	/// <summary>Error text below the bar, which also shows the error state.</summary>
 	[Parameter]
 	public string? ErrorText { get; set; }

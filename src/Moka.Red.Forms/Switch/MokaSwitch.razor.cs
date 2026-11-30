@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Utilities;
 using Moka.Red.Forms.Common;
 
@@ -14,6 +15,14 @@ public partial class MokaSwitch
 	/// <summary>Helper text displayed below the switch.</summary>
 	[Parameter]
 	public string? HelperText { get; set; }
+
+	/// <summary>
+	///     Whether <see cref="HelperText" /> says what the switch is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default), such as a rule
+	///     or a warning. An error always shows.
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HelperKind { get; set; }
 
 	/// <inheritdoc />
 	/// <summary>Error text displayed below the control. Overrides any EditContext message.</summary>

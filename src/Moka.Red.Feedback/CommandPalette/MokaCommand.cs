@@ -1,3 +1,4 @@
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Icons;
 
 namespace Moka.Red.Feedback.CommandPalette;
@@ -13,6 +14,13 @@ public sealed class MokaCommand
 
 	/// <summary>Optional description (searchable).</summary>
 	public string? Description { get; init; }
+
+	/// <summary>
+	///     Whether <see cref="Description" /> says what the command is for (<see cref="MokaTextKind.Help" />), so a theme
+	///     with descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default), such as
+	///     where a setting sits. It is searched either way.
+	/// </summary>
+	public MokaTextKind DescriptionKind { get; init; }
 
 	/// <summary>Icon shown before title.</summary>
 	public MokaIconDefinition? Icon { get; init; }

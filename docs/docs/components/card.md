@@ -19,6 +19,7 @@ order: 5
 | `HeaderActions` | `RenderFragment?` | -- | Right-aligned actions in the header. Their clicks neither toggle a collapsible card nor click a clickable one |
 | `Title` | `string?` | -- | Simple text title |
 | `Subtitle` | `string?` | -- | Secondary text below the title |
+| `SubtitleKind` | `MokaTextKind` | `Fact` | `Help` when `Subtitle` says what the card is for, so a theme with descriptions turned off hides it. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `Elevation` | `int` | `1` | Box shadow depth 0 to 4 |
 | `Outlined` | `bool` | `false` | Border instead of shadow |
 | `Clickable` | `bool` | `false` | A click anywhere on the card raises `OnClick`. The card's one tab stop is a real button: the title, or a hidden button named by `ActionLabel`. See [Clickable Card](#clickable-card) |

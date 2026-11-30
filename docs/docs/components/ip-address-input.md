@@ -16,6 +16,7 @@ order: 72
 | `ValueChanged` | `EventCallback<string?>` | -- | Fires when the value changes |
 | `Label` | `string?` | -- | Field label. It names the group for screen readers |
 | `HelperText` | `string?` | -- | Hint text below the field |
+| `HelperKind` | `MokaTextKind` | `Fact` | Whether the helper text says what the field is for (`Help`, hidden under a theme with descriptions turned off) or what is so. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `ErrorText` | `string?` | -- | Error text below the field. Wins over a validation message |
 | `Required` | `bool` | `false` | Shows a required marker and sets `aria-required` on every segment |
 | `Disabled` | `bool` | `false` | Disables all segments |

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Files;
 using Moka.Red.Core.Utilities;
 using Moka.Red.Forms.Common;
@@ -60,6 +61,14 @@ public partial class MokaFileUpload
 	/// <summary>Helper text displayed below the upload area.</summary>
 	[Parameter]
 	public string? HelperText { get; set; }
+
+	/// <summary>
+	///     Whether <see cref="HelperText" /> says what the upload is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default), such as a rule
+	///     or a warning. An error always shows.
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HelperKind { get; set; }
 
 	/// <summary>Error text displayed below the upload area when in error state.</summary>
 	[Parameter]

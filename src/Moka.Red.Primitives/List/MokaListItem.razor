@@ -59,7 +59,7 @@ else
 			}
 			@if (!string.IsNullOrEmpty(SecondaryText))
 			{
-				<span class="moka-list-item__secondary">@SecondaryText</span>
+				<span class="@SecondaryClass">@SecondaryText</span>
 			}
 			@if (ChildContent is not null)
 			{

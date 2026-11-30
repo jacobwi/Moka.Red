@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Utilities;
 
 namespace Moka.Red.ThemeGen.Appearance;
@@ -16,6 +17,17 @@ public partial class MokaAppearanceRow
 	/// <summary>A line under the label.</summary>
 	[Parameter]
 	public string? Hint { get; set; }
+
+	/// <summary>
+	///     Whether <see cref="Hint" /> says what the row is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default).
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HintKind { get; set; }
+
+	private string HintClass => new CssBuilder("moka-appearance-row__hint")
+		.AddClass("moka-about", HintKind == MokaTextKind.Help)
+		.Build();
 
 	/// <summary>The control.</summary>
 	[Parameter]

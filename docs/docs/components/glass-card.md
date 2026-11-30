@@ -17,6 +17,7 @@ order: 85
 | `Footer` | `RenderFragment?` | - | Footer slot |
 | `Title` | `string?` | - | Title text |
 | `Subtitle` | `string?` | - | Subtitle text below the title |
+| `SubtitleKind` | `MokaTextKind` | `Fact` | `Help` when `Subtitle` says what the card is for, so a theme with descriptions turned off hides it. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `Blur` | `int` | `12` | Backdrop blur amount in pixels |
 | `BackgroundOpacity` | `int` | `8` | Background opacity percentage |
 | `Tint` | `string?` | - | Background tint color |

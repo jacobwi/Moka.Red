@@ -52,6 +52,17 @@ public partial class MokaCard : MokaVisualComponentBase
 	[Parameter]
 	public string? Subtitle { get; set; }
 
+	/// <summary>
+	///     Whether <see cref="Subtitle" /> says what the card is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default).
+	/// </summary>
+	[Parameter]
+	public MokaTextKind SubtitleKind { get; set; }
+
+	private string SubtitleClass => new CssBuilder("moka-card-subtitle")
+		.AddClass("moka-about", SubtitleKind == MokaTextKind.Help)
+		.Build();
+
 	/// <summary>Box shadow depth. Range 0-4. Default 1.</summary>
 	[Parameter]
 	public int Elevation { get; set; } = 1;

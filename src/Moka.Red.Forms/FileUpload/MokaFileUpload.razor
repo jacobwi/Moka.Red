@@ -2,7 +2,7 @@
 @inherits MokaVisualComponentBase
 
 <MokaFieldWrapper Label="@Label"
-                  HelperText="@HelperText"
+                  HelperText="@HelperText" HelperKind="HelperKind"
                   ErrorText="@ErrorText"
                   HasError="@(_errors.Count > 0 || !string.IsNullOrEmpty(ErrorText))"
                   InputId="@InputId"

@@ -26,6 +26,17 @@ public partial class MokaListItem
 	public string? SecondaryText { get; set; }
 
 	/// <summary>
+	///     Whether <see cref="SecondaryText" /> says what the row is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default).
+	/// </summary>
+	[Parameter]
+	public MokaTextKind SecondaryKind { get; set; }
+
+	private string SecondaryClass => new CssBuilder("moka-list-item__secondary")
+		.AddClass("moka-about", SecondaryKind == MokaTextKind.Help)
+		.Build();
+
+	/// <summary>
 	///     Whether <see cref="SecondaryText" /> wraps onto more lines, a word longer than the row breaking inside it,
 	///     rather than staying on one line cut with an ellipsis. Null, the default, follows the list's
 	///     <see cref="MokaList.WrapSecondaryText" />.

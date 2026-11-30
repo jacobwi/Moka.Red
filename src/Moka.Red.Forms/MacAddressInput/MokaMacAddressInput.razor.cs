@@ -54,6 +54,7 @@ public partial class MokaMacAddressInput : MokaSegmentedInputBase
 
 	private string MessageCssClass => new CssBuilder("moka-mac-helper")
 		.AddClass("moka-mac-helper--error", HasError)
+		.AddClass("moka-about", MessageIsHelp)
 		.Build();
 
 	/// <inheritdoc />

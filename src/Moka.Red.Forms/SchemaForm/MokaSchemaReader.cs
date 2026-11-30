@@ -261,6 +261,7 @@ internal static class MokaSchemaReader
 
 		string? description = ReadText(property, "description", where, problems);
 		bool advanced = ReadFlag(property, MokaFormSchema.AdvancedKeyword, where, problems);
+		bool alwaysShowDescription = ReadFlag(property, MokaFormSchema.AlwaysShowDescriptionKeyword, where, problems);
 		string? placeholder = ReadPlaceholder(property, where, problems);
 		string? format = text ? ReadText(property, "format", where, problems) : null;
 		MokaSchemaField field = new()
@@ -268,6 +269,7 @@ internal static class MokaSchemaReader
 			Name = name,
 			Title = string.IsNullOrEmpty(title) ? name : title,
 			Description = description,
+			AlwaysShowDescription = alwaysShowDescription,
 			Kind = kind ?? MokaSchemaFieldKind.Text,
 			TakesNumberText = numberText && numeric,
 			Required = required,

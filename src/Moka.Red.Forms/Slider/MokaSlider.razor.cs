@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Utilities;
 using Moka.Red.Forms.Common;
 
@@ -49,6 +50,14 @@ public partial class MokaSlider : MokaVisualComponentBase
 	/// <summary>Helper text displayed below the slider.</summary>
 	[Parameter]
 	public string? HelperText { get; set; }
+
+	/// <summary>
+	///     Whether <see cref="HelperText" /> says what the slider is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default), such as a rule
+	///     or a warning. An error always shows.
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HelperKind { get; set; }
 
 	/// <summary>Whether to show the current value next to the slider. Default true.</summary>
 	[Parameter]

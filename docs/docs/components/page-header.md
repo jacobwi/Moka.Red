@@ -100,7 +100,7 @@ Text that says what a thing is for helps the first time and gets in the way afte
 <MokaThemeProvider Theme="MokaTheme.Default.WithDescriptions(false)">
 ```
 
-`Lead` and `LeadContent` go, and `Said` stays. Warnings and empty states never hide. Your own help text can follow the same choice by carrying the `moka-about` class.
+`Lead` and `LeadContent` go, and `Said` stays. Warnings and empty states never hide. Your own help text can follow the same choice by carrying the `moka-about` class, and a field's helper text, a list row's second line or a card's subtitle by being marked help: see [Help and Facts](/getting-started/theming#help-and-facts).
 
 ## A compact title
 

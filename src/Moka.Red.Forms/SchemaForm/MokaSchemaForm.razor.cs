@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Icons;
 using Moka.Red.Core.Utilities;
 using Moka.Red.Forms.NumericField;
@@ -111,6 +112,18 @@ public partial class MokaSchemaForm : MokaVisualComponentBase
 	/// <summary>What the settings are for. Left out, the schema's <c>description</c>.</summary>
 	[Parameter]
 	public string? Lead { get; set; }
+
+	/// <summary>
+	///     What the fields' descriptions are. JSON Schema's <c>description</c> says what a setting is for, so the default,
+	///     <see cref="MokaTextKind.Help" />, hides them under a theme with descriptions turned off, as it hides
+	///     <see cref="Lead" />. <see cref="MokaTextKind.Fact" /> keeps them all showing. A property with
+	///     <c>"x-always-show-description": true</c> always shows its own.
+	/// </summary>
+	[Parameter]
+	public MokaTextKind DescriptionKind { get; set; } = MokaTextKind.Help;
+
+	private MokaTextKind HelperKindOf(MokaSchemaField field) =>
+		field.Description is null || field.AlwaysShowDescription ? MokaTextKind.Fact : DescriptionKind;
 
 	/// <summary>An icon in an accent tile before the title.</summary>
 	[Parameter]

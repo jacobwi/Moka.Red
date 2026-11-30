@@ -76,6 +76,7 @@ Read the schema once and keep it. A schema read again from the same JSON counts 
 | `Refusal` | `string?` | - | Why the last save was refused, shown under the fields |
 | `Title` | `string?` | - | The form's title. Left out, the schema's `title`, else "Settings" |
 | `Lead` | `string?` | - | What the settings are for. Left out, the schema's `description` |
+| `DescriptionKind` | `MokaTextKind` | `Help` | What the settings' descriptions say. JSON Schema's `description` says what a setting is for, so a theme with descriptions turned off hides them, as it hides `Lead`. `Fact` keeps them all showing; a setting with `"x-always-show-description": true` keeps its own |
 | `Icon` | `MokaIconDefinition?` | - | An icon in an accent tile before the title |
 | `Status` | `RenderFragment?` | - | Beside the title: what just happened |
 | `HeaderActions` | `RenderFragment?` | - | Controls at the end of the header, such as a button that tests a connection |
@@ -102,7 +103,7 @@ Read the schema once and keep it. A schema read again from the same JSON counts 
 | `WithDefaults(values)` | A copy where each setting that isn't set takes its `default` |
 | `Check(values, setSecrets, text)` | What's wrong, by property name, with the form's rules and words, for checking what a server is sent |
 
-`MokaSchemaField` carries what the property said: `Name`, `Title`, `Description`, `Kind` (`Text`, `WholeNumber`, `Number`, `Toggle`, `Choice`), `Required`, `ReadOnly`, `WriteOnly`, `Advanced`, `Multiline`, `Default`, `Placeholder`, `Format`, `Pattern`, `MinLength`, `MaxLength`, `Minimum`, `Maximum`, `ExclusiveMinimum`, `ExclusiveMaximum`, `MultipleOf` and `Choices` (each a `MokaSchemaChoice` with its `Value` and `Label`). `Formats` lists every format the text may take, in order: the property's own `Format`, or each one an `anyOf` lists.
+`MokaSchemaField` carries what the property said: `Name`, `Title`, `Description`, `Kind` (`Text`, `WholeNumber`, `Number`, `Toggle`, `Choice`), `Required`, `ReadOnly`, `WriteOnly`, `Advanced`, `Multiline`, `AlwaysShowDescription`, `Default`, `Placeholder`, `Format`, `Pattern`, `MinLength`, `MaxLength`, `Minimum`, `Maximum`, `ExclusiveMinimum`, `ExclusiveMaximum`, `MultipleOf` and `Choices` (each a `MokaSchemaChoice` with its `Value` and `Label`). `Formats` lists every format the text may take, in order: the property's own `Format`, or each one an `anyOf` lists.
 
 ### MokaSchemaFormSave
 
@@ -126,6 +127,7 @@ The root is an object schema: `"type": "object"` (or `["object", "null"]`, as .N
 | `writeOnly: true` | A secret: see below |
 | `readOnly: true` | Shown and not editable. Nothing checks it |
 | `x-advanced: true` | Moved to the advanced group, under "Show advanced" |
+| `x-always-show-description: true` | Its `description` shows under a theme with descriptions turned off, for one that gives a rule or a warning rather than what the setting is for |
 
 A type may also be a list of one type and `"null"`, as .NET exports a nullable property, and a `null` in `enum` means the setting may be left unset.
 
@@ -140,11 +142,11 @@ A type may also be a list of one type and `"null"`, as .NET exports a nullable p
 | `exclusiveMinimum`, `exclusiveMaximum` | The limit itself, as 2020-12 writes it. Draft 4's `true` is refused |
 | `multipleOf` | Checked in decimal, so 0.3 is a multiple of 0.1 |
 
-`title` labels a field (the property name otherwise), `description` goes under it and is tied to it for screen readers, `default` fills a setting that isn't set, and the first of `examples` is the placeholder. A `default` that doesn't fit its own setting is a problem.
+`title` labels a field (the property name otherwise), `description` goes under it and is tied to it for screen readers (a theme with descriptions turned off hides it, see `DescriptionKind`), `default` fills a setting that isn't set, and the first of `examples` is the placeholder. A `default` that doesn't fit its own setting is a problem.
 
 Keywords the form doesn't know are ignored, `$schema`, `$id`, `$comment`, `deprecated` and other `x-` keywords included. Keywords that change what a value may be and that a form can't honour are problems, so no rule is dropped quietly: nested objects, arrays, `$ref`, `allOf`, `not`, `if`, `then`, `else`, `const` on its own and the other object and array keywords.
 
-`x-advanced` and `x-multiline` are this library's extension keywords (`MokaFormSchema.AdvancedKeyword` and `MultilineKeyword`). JSON Schema has none for either, and the `x-` prefix keeps them apart from any it may get.
+`x-advanced`, `x-multiline` and `x-always-show-description` are this library's extension keywords (`MokaFormSchema.AdvancedKeyword`, `MultilineKeyword` and `AlwaysShowDescriptionKeyword`). JSON Schema has none of them, and the `x-` prefix keeps them apart from any it may get.
 
 ## A host name or an address
 

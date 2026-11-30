@@ -90,6 +90,14 @@ public partial class MokaAppearancePanel
 	[Parameter]
 	public bool Compact { get; set; }
 
+	/// <summary>
+	///     Whether the lines under the palette cards and the System color mode say what each is for
+	///     (<see cref="MokaTextKind.Help" />), so a theme with descriptions turned off hides them, or what is so
+	///     (<see cref="MokaTextKind.Fact" />, the default).
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HintKind { get; set; }
+
 	/// <summary>Whether a button puts every choice back while any differs from <see cref="Defaults" />. Default true.</summary>
 	[Parameter]
 	public bool ShowReset { get; set; } = true;

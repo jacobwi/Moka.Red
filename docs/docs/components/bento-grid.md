@@ -53,6 +53,7 @@ order: 86
 | `RowStart` | `int?` | - | Explicit row start position |
 | `Title` | `string?` | - | Item title. On a card, the card's name in its head |
 | `Description` | `string?` | - | Item description text |
+| `DescriptionKind` | `MokaTextKind` | `Fact` | `Help` when `Description` says what the item is for, so a theme with descriptions turned off hides it. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `Clickable` | `bool` | `false` | Makes the item a button: hover effect, pointer cursor, tab stop, Enter and Space |
 | `OnClick` | `EventCallback` | - | Click callback |
 | `Card` | `MokaBoardCard?` | - | The board card this item draws. Sets its size, and adds its tools while the board is customized |

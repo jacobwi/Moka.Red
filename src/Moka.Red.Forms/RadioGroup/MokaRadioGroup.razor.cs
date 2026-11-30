@@ -35,6 +35,14 @@ public partial class MokaRadioGroup<TValue> : MokaVisualInputBase<TValue>, IRadi
 	[Parameter]
 	public string? HelperText { get; set; }
 
+	/// <summary>
+	///     Whether <see cref="HelperText" /> says what the group is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default), such as a rule
+	///     or a warning. An error always shows.
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HelperKind { get; set; }
+
 	/// <summary>Layout direction. Default Column (vertical).</summary>
 	[Parameter]
 	public MokaDirection Orientation { get; set; } = MokaDirection.Column;

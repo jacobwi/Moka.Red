@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Icons;
 using Moka.Red.Core.Theming;
 using Moka.Red.Core.Utilities;
@@ -52,6 +53,14 @@ public partial class MokaTextField
 	/// <summary>Helper text displayed below the input.</summary>
 	[Parameter]
 	public string? HelperText { get; set; }
+
+	/// <summary>
+	///     Whether <see cref="HelperText" /> says what the field is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default), such as a rule
+	///     or a warning. An error always shows.
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HelperKind { get; set; }
 
 	/// <summary>
 	///     Content beside the field's box, in its row, such as a button that acts on the value. The label stays above

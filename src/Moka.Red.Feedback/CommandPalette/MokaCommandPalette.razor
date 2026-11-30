@@ -109,7 +109,7 @@
 					</div>
 					@if (!string.IsNullOrEmpty(command.Description))
 					{
-						<div class="moka-command-palette__item-desc">@command.Description</div>
+						<div class="@DescriptionClass(command)">@command.Description</div>
 					}
 				</div>
 				@if (command.Children is not null)

@@ -15,6 +15,7 @@ order: 124
 | `Value` | `string` | -- | The number or value to show |
 | `Label` | `string?` | -- | Description under the value |
 | `HelpText` | `string?` | -- | More context, under the label |
+| `HelpTextKind` | `MokaTextKind` | `Fact` | `Help` when `HelpText` says what the figure counts, so a theme with descriptions turned off hides it. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `Prefix` | `string?` | -- | Text before the value, such as `$` |
 | `Suffix` | `string?` | -- | Unit after the value, such as `GB today` |
 | `Trend` | `double?` | -- | Percentage change. Positive is up, negative is down |

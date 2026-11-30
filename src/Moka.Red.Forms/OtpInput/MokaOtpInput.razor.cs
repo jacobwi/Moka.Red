@@ -45,5 +45,6 @@ public partial class MokaOtpInput : MokaCodeInputBase
 
 	private string MessageCssClass => new CssBuilder("moka-otp-helper")
 		.AddClass("moka-otp-helper--error", HasError)
+		.AddClass("moka-about", MessageIsHelp)
 		.Build();
 }

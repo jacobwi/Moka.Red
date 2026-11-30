@@ -19,6 +19,7 @@ order: 120
 | `Placeholder` | `string?` | -- | Text of a first option that can't be chosen, shown while the value matches no item |
 | `Label` | `string?` | -- | Field label |
 | `HelperText` | `string?` | -- | Help text below the field |
+| `HelperKind` | `MokaTextKind` | `Fact` | Whether the helper text says what the field is for (`Help`, hidden under a theme with descriptions turned off) or what is so. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `Actions` | `RenderFragment?` | - | Content beside the box, in its row, such as a button. See [A button beside the box](/components/forms#a-button-beside-the-box) |
 | `ErrorText` | `string?` | -- | Error message (puts the field in error state) |
 | `Required` | `bool` | `false` | Marks the field as required |

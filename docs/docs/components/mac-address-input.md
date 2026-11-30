@@ -16,6 +16,7 @@ order: 76
 | `ValueChanged` | `EventCallback<string?>` | -- | Callback when value changes |
 | `Label` | `string?` | -- | Field label. It names the group for screen readers |
 | `HelperText` | `string?` | -- | Helper text displayed below the input |
+| `HelperKind` | `MokaTextKind` | `Fact` | Whether the helper text says what the field is for (`Help`, hidden under a theme with descriptions turned off) or what is so. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `ErrorText` | `string?` | -- | Error text below the input. Wins over a validation message |
 | `Required` | `bool` | `false` | Shows a required marker and sets `aria-required` on every octet |
 | `MacSeparator` | `string` | `":"` | Separator between octets, `":"` or `"-"` |

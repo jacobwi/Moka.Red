@@ -26,6 +26,7 @@ order: 87
 |------|------|---------|-------------|
 | `Text` | `string?` | -- | Primary line |
 | `SecondaryText` | `string?` | -- | Smaller second line, one line ending in an ellipsis unless it wraps |
+| `SecondaryKind` | `MokaTextKind` | `Fact` | `Help` when `SecondaryText` says what the row is for, so a theme with descriptions turned off hides it. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `WrapSecondaryText` | `bool?` | `null` | `true` wraps `SecondaryText` onto more lines, `false` keeps it to one; null follows the list's `WrapSecondaryText` |
 | `Icon` | `MokaIconDefinition?` | -- | Leading icon |
 | `IconContent` | `RenderFragment?` | -- | Anything in the leading icon's place, such as an emoji, a small picture or a `MokaIdenticon`, in the icon's box and spacing; something bigger, such as an avatar, widens the box. Wins over `Icon`; hidden from screen readers like the icon |

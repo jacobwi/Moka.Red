@@ -38,5 +38,6 @@ public partial class MokaPinInput : MokaCodeInputBase
 
 	private string MessageCssClass => new CssBuilder("moka-pin-helper")
 		.AddClass("moka-pin-helper--error", HasError)
+		.AddClass("moka-about", MessageIsHelp)
 		.Build();
 }

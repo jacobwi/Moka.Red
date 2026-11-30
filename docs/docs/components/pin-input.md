@@ -20,6 +20,7 @@ The digits are the field's own text, set in the monospace font and spaced to lan
 | `Masked` | `bool` | `true` | Shows a dot for each digit and makes the field a password field |
 | `Label` | `string?` | -- | Label above the boxes. It names the field; without one the field is named "PIN", unless you pass `aria-label` |
 | `HelperText` | `string?` | -- | Hint text below the boxes |
+| `HelperKind` | `MokaTextKind` | `Fact` | Whether the helper text says what the field is for (`Help`, hidden under a theme with descriptions turned off) or what is so. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `ErrorText` | `string?` | -- | Error text below the boxes. Wins over a validation message |
 | `Required` | `bool` | `false` | Shows a required marker and sets `aria-required` on the field |
 | `Disabled` | `bool` | `false` | Disables the field |

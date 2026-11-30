@@ -63,7 +63,7 @@
 							}
 							@if (ModeShows(MokaColorMode.System))
 							{
-								<MokaRadioItem TValue="MokaColorMode" Value="MokaColorMode.System" Label="@Text.ColorModeSystem" Hint="@Text.ColorModeSystemHint" Disabled="ModeDisabled(MokaColorMode.System)">
+								<MokaRadioItem TValue="MokaColorMode" Value="MokaColorMode.System" Label="@Text.ColorModeSystem" Hint="@Text.ColorModeSystemHint" HintKind="HintKind" Disabled="ModeDisabled(MokaColorMode.System)">
 									<Preview>
 										<span class="moka-appearance-panel__split">
 											@Mock(PreviewTheme(CurrentPalette, dark: false))
@@ -84,7 +84,7 @@
 					<MokaRadioGroup TValue="string" Value="@CurrentPalette.Id" ValueChanged="SetPaletteAsync" AriaLabel="@Text.Palette" Cards MinColumn="var(--_appearance-card)" Disabled="Disabled">
 						@foreach (MokaAppearancePalette palette in ShownPalettes)
 						{
-							<MokaRadioItem TValue="string" Value="@palette.Id" Label="@palette.Name" Hint="@palette.Hint" Disabled="OptionDisabled(MokaAppearanceRows.Palette, palette.Id)">
+							<MokaRadioItem TValue="string" Value="@palette.Id" Label="@palette.Name" Hint="@palette.Hint" HintKind="HintKind" Disabled="OptionDisabled(MokaAppearanceRows.Palette, palette.Id)">
 								<Preview>@Mock(PreviewTheme(palette, IsDarkNow))</Preview>
 							</MokaRadioItem>
 						}

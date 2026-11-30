@@ -3,6 +3,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Moka.Red.Core.Enums;
 using Moka.Red.Feedback.CommandPalette;
 using Moka.Red.Feedback.Extensions;
 
@@ -241,6 +242,21 @@ public class MokaCommandPaletteAriaTests : BunitContext
 		Assert.Equal(options[index].Id, cut.Find("[role=combobox]").GetAttribute("aria-activedescendant"));
 		Assert.Equal([index], options.Select((o, i) => (o, i)).Where(x => x.o.GetAttribute("aria-selected") == "true").Select(x => x.i));
 		Assert.Contains("moka-command-palette__item--focused", options[index].ClassName, StringComparison.Ordinal);
+	}
+
+	// A theme with descriptions turned off hides a description that says what a command is for, and keeps one that says
+	// where a setting sits.
+	[Fact]
+	public async Task ADescriptionThatIsHelp_CarriesTheClassAThemeWithoutDescriptionsHides()
+	{
+		IRenderedComponent<MokaCommandPalette> cut = await Open([
+			new MokaCommand { Id = "a", Title = "Backups", Description = "Copies of your folders", DescriptionKind = MokaTextKind.Help },
+			new MokaCommand { Id = "b", Title = "Time zone", Description = "Settings, Clock" }
+		]);
+
+		IElement[] descriptions = [.. cut.FindAll(".moka-command-palette__item-desc")];
+		Assert.Equal(["moka-command-palette__item-desc", "moka-about"], descriptions[0].ClassList);
+		Assert.Equal(["moka-command-palette__item-desc"], descriptions[1].ClassList);
 	}
 
 	private static MokaCommand Command(string id, string title) => new() { Id = id, Title = title };

@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using Microsoft.AspNetCore.Components;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Utilities;
 using Moka.Red.Forms.Common;
 
@@ -47,6 +48,14 @@ public abstract class MokaCodeInputBase : MokaVisualInputBase<string?>
 	/// <summary>Helper text displayed below the boxes.</summary>
 	[Parameter]
 	public string? HelperText { get; set; }
+
+	/// <summary>
+	///     Whether <see cref="HelperText" /> says what the code is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default), such as a rule
+	///     or a warning. An error always shows.
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HelperKind { get; set; }
 
 	/// <summary>Error text displayed below the boxes. Wins over a validation message.</summary>
 	[Parameter]
@@ -111,6 +120,9 @@ public abstract class MokaCodeInputBase : MokaVisualInputBase<string?>
 
 	/// <summary>Whether the message element is rendered.</summary>
 	protected bool HasMessage => !string.IsNullOrEmpty(MessageText);
+
+	/// <summary>Whether the text below is help a theme with descriptions turned off hides: helper text, never an error.</summary>
+	protected bool MessageIsHelp => !HasError && HelperKind == MokaTextKind.Help;
 
 	/// <summary>Id of the message element.</summary>
 	protected string MessageId => $"{InputId}-message";

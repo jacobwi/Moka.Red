@@ -44,6 +44,7 @@ public partial class MokaIpAddressInput : MokaSegmentedInputBase
 
 	private string MessageCssClass => new CssBuilder("moka-ip-helper")
 		.AddClass("moka-ip-helper--error", HasError)
+		.AddClass("moka-about", MessageIsHelp)
 		.Build();
 
 	/// <inheritdoc />

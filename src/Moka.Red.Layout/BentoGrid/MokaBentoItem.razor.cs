@@ -56,6 +56,17 @@ public partial class MokaBentoItem : MokaVisualComponentBase
 	[Parameter]
 	public string? Description { get; set; }
 
+	/// <summary>
+	///     Whether <see cref="Description" /> says what the item is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default).
+	/// </summary>
+	[Parameter]
+	public MokaTextKind DescriptionKind { get; set; }
+
+	private string DescriptionClass => new CssBuilder("moka-bento-item__desc")
+		.AddClass("moka-about", DescriptionKind == MokaTextKind.Help)
+		.Build();
+
 	/// <summary>When true, the cell is interactive (hover effects). Default false.</summary>
 	[Parameter]
 	public bool Clickable { get; set; }

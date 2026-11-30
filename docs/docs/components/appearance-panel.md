@@ -69,6 +69,7 @@ For a scheme you already know, `ToTheme(isDark)` gives one theme.
 | `Defaults` | `MokaAppearance?` | `null` | What that button goes back to. Null is a new `MokaAppearance` |
 | `Nonce` | `string?` | - | A content security policy nonce for the previews. Pass the one you give your own provider |
 | `Size` | `MokaSize` | `Sm` | The size of the segmented controls |
+| `HintKind` | `MokaTextKind` | `Fact` | `Help` hides the lines under the palette cards and the System color mode under a theme with descriptions turned off |
 | `Disabled` | `bool` | `false` | Makes the whole panel inert, your own rows included |
 
 ### MokaAppearanceRow
@@ -77,6 +78,7 @@ For a scheme you already know, `ToTheme(isDark)` gives one theme.
 |------|------|---------|-------------|
 | `Label` | `string?` | - | The row's label |
 | `Hint` | `string?` | - | A line under the label |
+| `HintKind` | `MokaTextKind` | `Fact` | `Help` when `Hint` says what the row is for, so a theme with descriptions turned off hides it. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `ChildContent` | `RenderFragment?` | - | The control. Name it too, since a screen reader doesn't hear the label from it |
 
 ### MokaAppearance

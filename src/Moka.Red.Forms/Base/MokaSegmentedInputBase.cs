@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Utilities;
 
 namespace Moka.Red.Forms.Base;
@@ -65,6 +66,14 @@ public abstract class MokaSegmentedInputBase : MokaVisualComponentBase
 	[Parameter]
 	public string? HelperText { get; set; }
 
+	/// <summary>
+	///     Whether <see cref="HelperText" /> says what the field is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default), such as a rule
+	///     or a warning. An error always shows.
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HelperKind { get; set; }
+
 	/// <summary>Error text displayed below the input. Overrides any EditContext message.</summary>
 	[Parameter]
 	public string? ErrorText { get; set; }
@@ -123,6 +132,9 @@ public abstract class MokaSegmentedInputBase : MokaVisualComponentBase
 
 	/// <summary>Whether the message element is rendered.</summary>
 	protected bool HasMessage => !string.IsNullOrEmpty(MessageText);
+
+	/// <summary>Whether the text below is help a theme with descriptions turned off hides: helper text, never an error.</summary>
+	protected bool MessageIsHelp => !HasError && HelperKind == MokaTextKind.Help;
 
 	/// <summary>Id of the message element.</summary>
 	protected string MessageId => $"{FieldId}-message";

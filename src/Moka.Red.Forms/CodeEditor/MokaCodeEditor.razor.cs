@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.JSInterop;
 using Moka.Red.Core.Base;
 using Moka.Red.Core.Code;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Utilities;
 using Moka.Red.Forms.Common;
 
@@ -51,6 +52,14 @@ public partial class MokaCodeEditor
 	/// <summary>Helper text displayed below the editor.</summary>
 	[Parameter]
 	public string? HelperText { get; set; }
+
+	/// <summary>
+	///     Whether <see cref="HelperText" /> says what the editor is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default), such as a rule
+	///     or a warning. An error always shows.
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HelperKind { get; set; }
 
 	/// <summary>Error text displayed below the editor when in error state.</summary>
 	[Parameter]

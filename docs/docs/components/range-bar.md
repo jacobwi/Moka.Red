@@ -57,6 +57,7 @@ Use `MokaRangeSlider` for a price band or an age range. Use `MokaRangeBar` when 
 | `MoveRange` | `bool` | `false` | Dragging the range between its handles moves it whole, keeping its width. The keys still move one handle at a time |
 | `Color` | `MokaColor?` | `Primary` | The range's tone: the tint over the track, the handles, and the range's part when read-only |
 | `HelperText` | `string?` | - | Text under the bar |
+| `HelperKind` | `MokaTextKind` | `Fact` | Whether the helper text says what the field is for (`Help`, hidden under a theme with descriptions turned off) or what is so. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `ErrorText` | `string?` | - | Error text under the bar, which also shows the error state. A validation message from an `EditForm` shows the same way |
 | `Disabled` | `bool` | `false` | Takes the handles out of the tab order and stops keys and drags |
 | `Id` | `string?` | generated | Goes on the start handle, or on the group when read-only. The label's id is built from it |

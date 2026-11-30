@@ -53,6 +53,13 @@ public sealed class MokaFormSchema
 	/// <summary>The extension keyword that draws a text setting as a text area: <c>"x-multiline": true</c>.</summary>
 	public const string MultilineKeyword = "x-multiline";
 
+	/// <summary>
+	///     The extension keyword that keeps a setting's <c>description</c> showing when a theme turns descriptions off,
+	///     for one that says what is so, such as a rule or a warning, rather than what the setting is for:
+	///     <c>"x-always-show-description": true</c>.
+	/// </summary>
+	public const string AlwaysShowDescriptionKeyword = "x-always-show-description";
+
 	private readonly Dictionary<string, MokaSchemaField> _byName;
 	private readonly string _source;
 

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Utilities;
 
 namespace Moka.Red.Forms.RadioGroup;
@@ -42,6 +43,13 @@ public partial class MokaRadioItem<TValue> : MokaComponentBase
 	[Parameter]
 	public string? Hint { get; set; }
 
+	/// <summary>
+	///     Whether <see cref="Hint" /> says what the choice is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default).
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HintKind { get; set; }
+
 	/// <inheritdoc />
 	protected override string RootClass => "moka-radio-item";
 
@@ -59,6 +67,7 @@ public partial class MokaRadioItem<TValue> : MokaComponentBase
 
 	private string HintCssClass => new CssBuilder("moka-radio-item__hint")
 		.AddClass("moka-radio-item__hint--one-line", OneLineHint)
+		.AddClass("moka-about", HintKind == MokaTextKind.Help)
 		.Build();
 
 	private string? HintTitle => OneLineHint ? Hint : null;

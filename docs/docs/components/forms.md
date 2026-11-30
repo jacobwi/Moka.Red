@@ -6,7 +6,7 @@ order: 8
 
 # Forms
 
-All form inputs in `Moka.Red.Forms` share a consistent API: `Label`, `HelperText`, `ErrorText`, `Required`, `Disabled`, `Placeholder`, `@bind-Value`, and inherited `Size`, `Color`, `Variant` from `MokaVisualInputBase<TValue>`.
+All form inputs in `Moka.Red.Forms` share a consistent API: `Label`, `HelperText` with `HelperKind`, `ErrorText`, `Required`, `Disabled`, `Placeholder`, `@bind-Value`, and inherited `Size`, `Color`, `Variant` from `MokaVisualInputBase<TValue>`.
 
 A placeholder too long for its field ends in an ellipsis rather than mid-word, and so does a long value while the field isn't focused. The rule in `moka.css` reaches every library input (each has a `moka-` class) and leaves an app's own inputs alone. Keep the field's name in its `Label`: a placeholder isn't one.
 
@@ -233,6 +233,22 @@ apart from the field that should read the line too.
 ```
 
 Before 0.5.4 no field tied the line to its control.
+
+## Helper text that says what a field is for
+
+Helper text can say what a field is for, or what is so: a rule, a warning, an example. A theme with descriptions
+turned off (`MokaTheme.WithDescriptions(false)`) hides the first and keeps the second, so every field says which with
+`HelperKind`. `MokaTextKind.Fact`, the default, always shows. `MokaTextKind.Help` carries the `moka-about` class the
+theme hides. An error always shows, whatever `HelperKind` says.
+
+```razor
+<MokaSwitch @bind-Value="_snapshots" Label="Snapshots"
+            HelperText="A copy of the folder at each hour you pick." HelperKind="MokaTextKind.Help" />
+<MokaTextField @bind-Value="_name" Label="Name" HelperText="Lowercase letters, digits and dashes." />
+```
+
+A radio's `Hint` takes `HintKind` the same way. See [Help and Facts](/getting-started/theming#help-and-facts) for the
+other lines that can say either.
 
 ## A button beside the box
 
@@ -1019,6 +1035,7 @@ For a choice people judge by looking, such as a theme or a layout, set `Cards` a
 | `MinColumn` | `MokaRadioGroup` | The narrowest a card gets before the cards wrap. A CSS length or `var()`, `10rem` when unset |
 | `Preview` | `MokaRadioItem` | The picture above the name. Any markup |
 | `Hint` | `MokaRadioItem` | A line under the name |
+| `HintKind` | `MokaRadioItem` | `Fact`, the default, always shows the hint. `Help` hides it under a theme with descriptions turned off. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `WrapHints` | `MokaRadioGroup` | `true`. False keeps each hint on one line, ending in an ellipsis, with the whole hint as its `title` |
 
 `Preview` only shows with `Cards`. `Hint` shows on a plain radio too, as a quiet line under its label. The picture is hidden from screen readers because the name says what it shows, so make the name enough on its own. The chosen card gets a check by its name, and its ring follows `WithSelection`.

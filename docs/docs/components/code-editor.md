@@ -24,6 +24,7 @@ Besides these, it takes what every text input does: `Value` and `@bind-Value`, `
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
 | `Label`, `HelperText`, `ErrorText` | `string?` | -- | The field's label and the lines under it |
+| `HelperKind` | `MokaTextKind` | `Fact` | Whether the helper text says what the field is for (`Help`, hidden under a theme with descriptions turned off) or what is so. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `Required`, `Optional` | `bool` | `false` | Marks on the label |
 | `Highlighter` | `Func<string, IEnumerable<MokaCodeSpan>>?` | -- | Given the whole text, the stretches to color, with indexes into it |
 | `Diagnose` | `Func<string, IReadOnlyList<MokaCodeDiagnostic>>?` | -- | Checks the text. Runs when the value is set and `DiagnoseDelay` after typing stops |

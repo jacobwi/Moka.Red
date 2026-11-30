@@ -5,6 +5,27 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.2] - 2026-11-30
+
+### Added
+- `MokaTextKind` (`Fact`, `Help`): whether a line under a name says what a thing is for, so a theme with descriptions
+  turned off (`MokaTheme.WithDescriptions(false)`) hides it, or what is so, such as a state, a rule or a warning. `Help`
+  carries the `moka-about` class. Lines that can say either take one, `Fact` by default, so nothing changes until an
+  app says a line is help:
+  - `HelperKind` on every field in `Moka.Red.Forms` with helper text. An error always shows.
+  - `MokaRadioItem.HintKind`, `MokaListItem.SecondaryKind`, `MokaCard.SubtitleKind`, `MokaGlassCard.SubtitleKind`,
+    `MokaBentoItem.DescriptionKind`, `MokaStat.HelpTextKind`, `MokaCommand.DescriptionKind`,
+    `MokaAppearanceRow.HintKind`, and `MokaAppearancePanel.HintKind` for the lines under its palette cards and System
+    color mode.
+  - `MokaSchemaForm.DescriptionKind`, `Help` by default, since JSON Schema's `description` says what a setting is for
+    and the form's lead, from the schema's own `description`, already hid. A setting with
+    `"x-always-show-description": true` keeps its description showing (`MokaFormSchema.AlwaysShowDescriptionKeyword`,
+    `MokaSchemaField.AlwaysShowDescription`).
+
+### Changed
+- `MokaSchemaForm` hides its settings' descriptions under a theme with descriptions turned off. Set
+  `DescriptionKind="MokaTextKind.Fact"` to keep them all, or mark one setting with `x-always-show-description`.
+
 ## [0.13.1] - 2026-11-30
 
 ### Added

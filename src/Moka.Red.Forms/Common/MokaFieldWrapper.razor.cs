@@ -33,6 +33,13 @@ public partial class MokaFieldWrapper
 	[Parameter]
 	public string? HelperText { get; set; }
 
+	/// <summary>
+	///     Whether <see cref="HelperText" /> says what the field is for, so it carries the <c>moka-about</c> class a theme
+	///     with descriptions turned off hides. An error never does.
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HelperKind { get; set; }
+
 	/// <summary>Error text displayed below the input when in error state.</summary>
 	[Parameter]
 	public string? ErrorText { get; set; }
@@ -62,6 +69,7 @@ public partial class MokaFieldWrapper
 
 	private string HelperClass => new CssBuilder("moka-field-helper")
 		.AddClass("moka-field-helper--error", HasError)
+		.AddClass("moka-about", !HasError && HelperKind == MokaTextKind.Help)
 		.Build();
 
 	/// <summary>

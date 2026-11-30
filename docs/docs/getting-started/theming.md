@@ -192,7 +192,7 @@ MokaTheme theme = styled.WithSurfaces(MokaSurfaces.NearBlack).WithAccent(MokaAcc
 | Selected and focused | `WithSelection(MokaSelection)` | `Ring`, `Flat`, `Glow` |
 | Current page | `WithCurrentPlace(MokaCurrentPlace)` | `Ring` (drawn like a selected row), `Solid` (filled with the accent, with a soft glow), `SolidInset` (filled, with its glow held inside the row). Where you are in the app: the current page in the rail and side menu, the account card when one of its pages shows, and a settings list's current section. Rows picked in tables and lists keep `WithSelection` |
 | Status bar | `WithStatusBar(MokaStatusBarLook)` | `Standard`, `Accent`, `Hairline`, `Floating`, `Chips`, `Segments`, `Terminal`. For bars that don't set a `Look` of their own |
-| Descriptions | `WithDescriptions(bool)` | Shows or hides text saying what a thing is for, such as `MokaPageHeader.Lead` and anything with the `moka-about` class |
+| Descriptions | `WithDescriptions(bool)` | Shows or hides text saying what a thing is for, such as `MokaPageHeader.Lead` and anything with the `moka-about` class. Lines that can say either take a `MokaTextKind`: see [Help and Facts](#help-and-facts) |
 | Label colors | `WithLabelTone(MokaLabelTone)` | `Vivid`, `Muted`, `Pastel`. How strong the named label colors are (`MokaLabelColor`, see [Label colors](/getting-started/label-colors)) |
 | Toasts | `WithToasts(MokaToastLook)` | `Standard`, `ToneEdge`, `Tinted`, `IconTile`, `Snackbar`, `Pill`, `Terminal`. For toast hosts that don't set a `Look` of their own |
 | Toast stack | `WithToastStacking(MokaToastStacking)` | `List`, `Pile` (newer toasts cover older ones and the pile fans out on hover or focus) |
@@ -252,6 +252,34 @@ A component's own `Look` parameter wins over the theme's choice for that one com
 ```csharp
 MokaTheme theme = MokaTheme.Ember.WithNumberFont(MokaNumberFont.Title);
 ```
+
+### Help and Facts
+
+`WithDescriptions(false)` hides text saying what a thing is for and keeps text saying what is so. A line under a name can be either: a field's helper text may say what the setting does, or give a rule, a warning or an example. Such a line says which with a `MokaTextKind`. `Fact`, the default, always shows. `Help` carries the `moka-about` class, so the theme hides it.
+
+```razor
+<MokaSwitch @bind-Value="_snapshots" Label="Snapshots"
+            HelperText="A copy of the folder at each hour you pick." HelperKind="MokaTextKind.Help" />
+<MokaTextField @bind-Value="_name" Label="Name" HelperText="Lowercase letters, digits and dashes." />
+<MokaListItem Text="Backups" SecondaryText="Copies of your folders" SecondaryKind="MokaTextKind.Help" />
+```
+
+| Line | Says which with | Default |
+|------|-----------------|---------|
+| Helper text of every field in `Moka.Red.Forms` | `HelperKind` | `Fact`. An error always shows |
+| `MokaRadioItem.Hint` | `HintKind` | `Fact` |
+| `MokaListItem.SecondaryText` | `SecondaryKind` | `Fact` |
+| `MokaCard.Subtitle`, `MokaGlassCard.Subtitle` | `SubtitleKind` | `Fact` |
+| `MokaBentoItem.Description` | `DescriptionKind` | `Fact` |
+| `MokaStat.HelpText` | `HelpTextKind` | `Fact` |
+| `MokaCommand.Description` in the command palette | `DescriptionKind` | `Fact` |
+| `MokaAppearanceRow.Hint` | `HintKind` | `Fact` |
+| The lines under `MokaAppearancePanel`'s palette cards and System mode | `HintKind` on the panel | `Fact` |
+| A `MokaSchemaForm` setting's `description` | `DescriptionKind` on the form, `"x-always-show-description": true` on a setting | `Help`, since JSON Schema's `description` says what a setting is for |
+
+Always help: `MokaPageHeader.Lead` and `LeadContent`, `MokaSettingsForm.Lead`, `MokaSettingsGroup.Help`, and a `MokaDataList` item's `Help` unless `AlwaysShowHelp` is set. Never hidden: warnings, errors, empty states, `MokaPageHeader.Said` and `MokaSettingsForm.Now`.
+
+A hidden help line under a field is still the field's `aria-describedby`, so a screen reader reads it with the field.
 
 ### The Original Design
 

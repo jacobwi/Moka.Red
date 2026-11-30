@@ -28,6 +28,12 @@ public sealed class MokaSchemaField
 	/// <summary>The property's <c>description</c>, shown under the field and tied to it for screen readers.</summary>
 	public string? Description { get; internal init; }
 
+	/// <summary>
+	///     <c>x-always-show-description</c>: the description says what is so, such as a rule or a warning, so it shows
+	///     whatever the theme says about descriptions.
+	/// </summary>
+	public bool AlwaysShowDescription { get; internal init; }
+
 	/// <summary>What kind of control the field is.</summary>
 	public MokaSchemaFieldKind Kind { get; internal init; }
 

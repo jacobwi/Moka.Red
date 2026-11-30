@@ -73,40 +73,40 @@
 		{ WriteOnly: true } => SecretField(slot),
 		{ Kind: MokaSchemaFieldKind.Toggle } =>
 			@<MokaSwitch @key="slot.Token" Id="@IdOf(slot)" Value="ToggleOf(slot)" ValueChanged="slot.SetToggle"
-			             Label="@slot.Field.Title" HelperText="@slot.Field.Description" ErrorText="@ErrorTextOf(slot)"
+			             Label="@slot.Field.Title" HelperText="@slot.Field.Description" HelperKind="HelperKindOf(slot.Field)" ErrorText="@ErrorTextOf(slot)"
 			             Disabled="@(Disabled || slot.Field.ReadOnly)"/>,
 		{ Kind: MokaSchemaFieldKind.Choice, ReadOnly: true } =>
 			@<MokaTextField @key="slot.Token" Id="@IdOf(slot)" Value="@ChoiceTextOf(slot)" ReadOnly="true"
-			                Label="@slot.Field.Title" HelperText="@slot.Field.Description" Disabled="Disabled"/>,
+			                Label="@slot.Field.Title" HelperText="@slot.Field.Description" HelperKind="HelperKindOf(slot.Field)" Disabled="Disabled"/>,
 		{ Kind: MokaSchemaFieldKind.Choice } =>
 			@<MokaNativeSelect @key="slot.Token" Id="@IdOf(slot)" Items="slot.ChoiceItems"
 			                   TextSelector="slot.ChoiceText" Value="ChoiceOf(slot)" ValueChanged="slot.SetChoice"
 			                   Placeholder="@(slot.Field.Required ? Words.Choose : null)" Required="slot.Field.Required"
-			                   Label="@slot.Field.Title" HelperText="@slot.Field.Description" ErrorText="@ErrorTextOf(slot)"
+			                   Label="@slot.Field.Title" HelperText="@slot.Field.Description" HelperKind="HelperKindOf(slot.Field)" ErrorText="@ErrorTextOf(slot)"
 			                   Disabled="Disabled"/>,
 		{ Kind: MokaSchemaFieldKind.WholeNumber } =>
 			@<MokaNumericField @key="slot.Token" @ref="slot.WholeInput" TValue="long?" Id="@IdOf(slot)" Value="WholeOf(slot)"
 			                   ValueChanged="slot.SetWhole" OnBlur="slot.Left" Min="slot.Field.WholeMinimum"
 			                   Max="slot.Field.WholeMaximum" Step="slot.Field.WholeStep" Mono="true"
 			                   Placeholder="@slot.Field.Placeholder" Required="slot.Field.Required" ReadOnly="slot.Field.ReadOnly"
-			                   Label="@slot.Field.Title" HelperText="@slot.Field.Description" ErrorText="@ErrorTextOf(slot)"
+			                   Label="@slot.Field.Title" HelperText="@slot.Field.Description" HelperKind="HelperKindOf(slot.Field)" ErrorText="@ErrorTextOf(slot)"
 			                   Disabled="Disabled"/>,
 		{ Kind: MokaSchemaFieldKind.Number } =>
 			@<MokaNumericField @key="slot.Token" @ref="slot.NumberInput" TValue="double?" Id="@IdOf(slot)" Value="NumberOf(slot)"
 			                   ValueChanged="slot.SetNumber" OnBlur="slot.Left" Min="slot.Field.Minimum" Max="slot.Field.Maximum"
 			                   Step="slot.Field.MultipleOf" Mono="true" Placeholder="@slot.Field.Placeholder"
 			                   Required="slot.Field.Required" ReadOnly="slot.Field.ReadOnly" Label="@slot.Field.Title"
-			                   HelperText="@slot.Field.Description" ErrorText="@ErrorTextOf(slot)" Disabled="Disabled"/>,
+			                   HelperText="@slot.Field.Description" HelperKind="HelperKindOf(slot.Field)" ErrorText="@ErrorTextOf(slot)" Disabled="Disabled"/>,
 		{ Multiline: true } =>
 			@<MokaTextArea @key="slot.Token" Id="@IdOf(slot)" Value="@TextOf(slot)" ValueChanged="slot.SetText" OnBlur="slot.Left"
 			               AutoResize="true" Placeholder="@slot.Field.Placeholder" Required="slot.Field.Required"
-			               ReadOnly="slot.Field.ReadOnly" Label="@slot.Field.Title" HelperText="@slot.Field.Description"
+			               ReadOnly="slot.Field.ReadOnly" Label="@slot.Field.Title" HelperText="@slot.Field.Description" HelperKind="HelperKindOf(slot.Field)"
 			               ErrorText="@ErrorTextOf(slot)" Disabled="Disabled"/>,
 		_ =>
 			@<MokaTextField @key="slot.Token" Id="@IdOf(slot)" Value="@TextOf(slot)" ValueChanged="slot.SetText" OnBlur="slot.Left"
 			                InputType="@slot.Field.InputType" Mono="slot.Field.Mono" Placeholder="@slot.Field.Placeholder"
 			                Required="slot.Field.Required" ReadOnly="slot.Field.ReadOnly" Label="@slot.Field.Title"
-			                HelperText="@slot.Field.Description" ErrorText="@ErrorTextOf(slot)" Disabled="Disabled"/>
+			                HelperText="@slot.Field.Description" HelperKind="HelperKindOf(slot.Field)" ErrorText="@ErrorTextOf(slot)" Disabled="Disabled"/>
 	};
 
 	// A write-only setting shows whether it's set, never its value. Change, Clear and Keep swap the field, and move focus
@@ -119,20 +119,20 @@
 		if (mode == SecretMode.Clear)
 		{
 			return @<MokaTextField @key="slot.Token" Id="@IdOf(slot)" Value="@Words.SecretCleared" ReadOnly="true"
-			                       StartIcon="MokaIcons.Toggle.Unlock" Label="@field.Title" HelperText="@field.Description"
+			                       StartIcon="MokaIcons.Toggle.Unlock" Label="@field.Title" HelperText="@field.Description" HelperKind="HelperKindOf(field)"
 			                       ErrorText="@ErrorTextOf(slot)" Disabled="Disabled" Actions="KeepAction(slot)"/>;
 		}
 
 		if (set && mode == SecretMode.Keep)
 		{
 			return @<MokaTextField @key="slot.Token" Id="@IdOf(slot)" Value="@Words.SecretSet" ReadOnly="true"
-			                       StartIcon="MokaIcons.Toggle.Lock" Label="@field.Title" HelperText="@field.Description"
+			                       StartIcon="MokaIcons.Toggle.Lock" Label="@field.Title" HelperText="@field.Description" HelperKind="HelperKindOf(field)"
 			                       ErrorText="@ErrorTextOf(slot)" Disabled="Disabled" Actions="@(Disabled ? null : SetActions(slot))"/>;
 		}
 
 		return @<MokaPasswordField @key="slot.Token" Id="@IdOf(slot)" Value="@SecretOf(slot).Text" ValueChanged="slot.TypeSecret"
 		                           OnBlur="slot.Left" Placeholder="@field.Placeholder" Required="@(field.Required && !set)"
-		                           Label="@field.Title" HelperText="@(field.Description ?? Words.SecretHint)"
+		                           Label="@field.Title" HelperText="@(field.Description ?? Words.SecretHint)" HelperKind="HelperKindOf(field)"
 		                           ErrorText="@ErrorTextOf(slot)" Disabled="Disabled" autocomplete="new-password"
 		                           Actions="@(set && !Disabled ? KeepAction(slot) : null)"/>;
 	}

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Components;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Enums;
 using Moka.Red.Core.Utilities;
 using Moka.Red.Layout.Card;
 
@@ -38,6 +39,17 @@ public partial class MokaGlassCard : MokaVisualComponentBase
 	/// <summary>Subtitle below the title.</summary>
 	[Parameter]
 	public string? Subtitle { get; set; }
+
+	/// <summary>
+	///     Whether <see cref="Subtitle" /> says what the card is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default).
+	/// </summary>
+	[Parameter]
+	public MokaTextKind SubtitleKind { get; set; }
+
+	private string SubtitleClass => new CssBuilder("moka-glass-card__subtitle")
+		.AddClass("moka-about", SubtitleKind == MokaTextKind.Help)
+		.Build();
 
 	/// <summary>Backdrop blur amount in pixels. Default 12.</summary>
 	[Parameter]

@@ -24,6 +24,17 @@ public partial class MokaStat
 	[Parameter]
 	public string? HelpText { get; set; }
 
+	/// <summary>
+	///     Whether <see cref="HelpText" /> says what the figure is for (<see cref="MokaTextKind.Help" />), so a theme with
+	///     descriptions turned off hides it, or what is so (<see cref="MokaTextKind.Fact" />, the default).
+	/// </summary>
+	[Parameter]
+	public MokaTextKind HelpTextKind { get; set; }
+
+	private string HelpTextClass => new CssBuilder("moka-stat__help")
+		.AddClass("moka-about", HelpTextKind == MokaTextKind.Help)
+		.Build();
+
 	/// <summary>Percentage change. Positive = up (green), negative = down (red).</summary>
 	[Parameter]
 	public double? Trend { get; set; }
