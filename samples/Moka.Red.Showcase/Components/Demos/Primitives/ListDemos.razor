@@ -42,6 +42,19 @@
 	<p>Last activated: <code id="list-last-activated">@(_lastListClick ?? "nothing yet")</code></p>
 </DemoSection>
 
+<DemoSection Id="end-fit" Title="Text first in a narrow row" Description="EndFit decides who gives way in a narrow row: Keep (the default) cuts the text, Wrap wraps the end content first and Share cuts both alike.">
+	<div style="display: grid; gap: var(--moka-spacing-md); max-width: 15rem;">
+		@foreach (MokaListEndFit fit in Enum.GetValues<MokaListEndFit>())
+		{
+			<MokaList EndFit="fit" Bordered aria-label="@fit.ToString()">
+				<MokaListItem Text="home-assistant" Icon="MokaIcons.Content.Server">
+					<EndContent><span>Running, 2 days</span></EndContent>
+				</MokaListItem>
+			</MokaList>
+		}
+	</div>
+</DemoSection>
+
 <DemoSection Id="rows-that-match-a-tree" Title="Rows that match a tree" Description="RowStyle Tree gives list rows a tree's metrics, so a list above a tree reads as one sidebar.">
 	<div style="@Columns">
 		@foreach ((string key, string name, MokaListRowStyle rows) in _sidebars)

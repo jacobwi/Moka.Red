@@ -27,6 +27,9 @@ public sealed record MokaJobListText
 	/// <summary>Shown for a job someone stopped.</summary>
 	public string Canceled { get; init; } = "Canceled";
 
+	/// <summary>Shown for a job paused part of the way through.</summary>
+	public string Paused { get; init; } = "Paused";
+
 	/// <summary>The failure line for a job with no <see cref="MokaJob.Error" />.</summary>
 	public string NoReason { get; init; } = "It didn't finish.";
 
@@ -72,8 +75,9 @@ public sealed record MokaJobListText
 
 	private static string WriteSummary(MokaJobCounts counts)
 	{
-		List<string> parts = new(5);
+		List<string> parts = new(6);
 		AddCount(parts, counts.Running, "running");
+		AddCount(parts, counts.Paused, "paused");
 		AddCount(parts, counts.Queued, "queued");
 		AddCount(parts, counts.Failed, "failed");
 		AddCount(parts, counts.Canceled, "canceled");

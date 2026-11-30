@@ -17,6 +17,7 @@ order: 87
 | `Bordered` | `bool` | `false` | Border and rounded corners around the list |
 | `Hoverable` | `bool` | `true` | Highlights rows on hover |
 | `RowStyle` | `MokaListRowStyle` | `Standard` | `Tree` sizes the rows like `MokaTree`'s, for a list that sits with a tree in one sidebar. See [Rows that match a tree](#rows-that-match-a-tree) |
+| `EndFit` | `MokaListEndFit` | `Keep` | Who gives way in a narrow row: `Keep` cuts the text, `Wrap` puts the text first and `Share` cuts both. See [Text first](#text-first) |
 
 ## MokaListItem Parameters
 
@@ -94,6 +95,28 @@ order: 87
     <MokaListItem Text="Photos" Icon="MokaIcons.File.Folder" Label="MokaLabelColor.Blue" LabelMark="MokaLabelMark.TintedIcon" />
 </MokaList>
 ```
+
+## Text first
+
+In a narrow row the text and the end content share what's left. `EndFit` decides who gives way:
+
+| `EndFit` | What happens |
+|----------|--------------|
+| `Keep` (the default) | The end content keeps its width and the text is cut with an ellipsis |
+| `Wrap` | The end content gives up its room first, wrapping down to its longest word, and only then is the text cut |
+| `Share` | The text and the end content give way together, each in proportion to its width, both cut with an ellipsis |
+
+```blazor-preview
+<div style="max-width: 15rem;">
+    <MokaList EndFit="MokaListEndFit.Wrap" Bordered>
+        <MokaListItem Text="home-assistant">
+            <EndContent><span>Running, 2 days</span></EndContent>
+        </MokaListItem>
+    </MokaList>
+</div>
+```
+
+`Wrap` weighs the end content's `flex-shrink` a hundred times the text's, so it shrinks first; with `Wrap` and `Share` the text's own width is its starting size. Up to 0.12.11 a list always kept the end content whole.
 
 ## Rows That Match a Tree
 

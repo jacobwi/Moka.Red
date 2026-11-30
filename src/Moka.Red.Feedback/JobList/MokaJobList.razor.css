@@ -179,6 +179,11 @@
 	transition: transform var(--moka-transition-fast);
 }
 
+/* A paused job's bar holds where it stopped, in the paused dot's color. */
+.moka-job-list__item--paused .moka-job-list__fill {
+	background: var(--moka-color-warning);
+}
+
 /* No number yet: a bar 30% as wide as the track slides from off the left edge to off the right. */
 .moka-job-list__track--waiting .moka-job-list__fill {
 	right: auto;

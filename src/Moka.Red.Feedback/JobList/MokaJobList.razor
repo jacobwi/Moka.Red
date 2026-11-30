@@ -97,7 +97,7 @@
 				{
 					<div class="moka-job-list__meta">@meta</div>
 				}
-				@if (job.State == MokaJobState.Running)
+				@if (job.State == MokaJobState.Running || (job.State == MokaJobState.Paused && PercentOf(job) is not null))
 				{
 					double? percent = PercentOf(job);
 					<div class="@TrackClass(percent)"

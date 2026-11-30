@@ -82,7 +82,7 @@ Other attributes land on the root, and so do `Margin`, `Padding` and `Rounded`.
 |------|------|-------------|
 | `Id` | `string` | Tells this job from the others, and keeps its row when the list reorders |
 | `Name` | `string` | What the job is working on, such as a file name |
-| `State` | `MokaJobState` | `Queued` (the default), `Running`, `Done`, `Failed` or `Canceled` |
+| `State` | `MokaJobState` | `Queued` (the default), `Running`, `Done`, `Failed`, `Canceled` or `Paused` |
 | `Detail` | `string?` | Where it's going or what it's part of, such as "To Videos" |
 | `Percent` | `double?` | How much is done, 0 to 100 |
 | `Bytes` | `long?` | Bytes done so far |
@@ -103,6 +103,7 @@ With `Percent` left null the bar works it out from `Bytes` and `TotalBytes`. Whe
 | `Done` | Detail, size, "Done" | No | Remove |
 | `Failed` | `Error`, or "It didn't finish." | No | Remove, Retry |
 | `Canceled` | Detail, how far it got, "Canceled" | No | Remove, Retry |
+| `Paused` | Detail, how far it got and, without byte counts, the percent, "Paused", with the dot in the warning color | Held where it stopped, when it has a percent | Remove, Cancel |
 
 A button whose callback isn't set doesn't show. When `TotalBytes` isn't known the percent joins the numbers, since the amount doesn't say how far it is. Sizes read the way they do on [`MokaJobProgress`](/components/job-progress): "1.2 of 1.9 GB" when they share a unit, and "900 KB of 1.2 GB" when they don't.
 
@@ -165,7 +166,7 @@ The fill moves by `transform`, with a 120 ms transition, so a tick costs no layo
 | Name | Type | Default |
 |------|------|---------|
 | `ListLabel` | `string` | "Jobs" |
-| `Queued`, `Running`, `Done`, `Failed`, `Canceled` | `string` | The state's name |
+| `Queued`, `Running`, `Done`, `Failed`, `Canceled`, `Paused` | `string` | The state's name |
 | `NoReason` | `string` | "It didn't finish." |
 | `ClearFinished` | `string` | "Clear finished" |
 | `Empty` | `string` | "No jobs" |
@@ -179,7 +180,7 @@ The fill moves by `transform`, with a 120 ms transition, so a tick costs no layo
 | `TimeLeft` | `Func<TimeSpan, string>` | "1 min left" |
 | `FailureAnnouncement` | `Func<MokaJob, string>` | "{name} failed: {error}" |
 
-`MokaJobCounts` has `Queued`, `Running`, `Done`, `Failed`, `Canceled` and `Finished`, the three ways of having stopped added up.
+`MokaJobCounts` has `Queued`, `Running`, `Done`, `Failed`, `Canceled` and `Finished`, the three ways of having stopped added up, and `Paused` as an init property (0.12.12), which isn't finished.
 
 ## Accessibility
 

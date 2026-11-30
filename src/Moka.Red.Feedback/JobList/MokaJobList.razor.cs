@@ -160,7 +160,7 @@ public partial class MokaJobList : MokaVisualComponentBase
 
 	private void ReadJobs()
 	{
-		int queued = 0, running = 0, done = 0, failed = 0, canceled = 0;
+		int queued = 0, running = 0, done = 0, failed = 0, canceled = 0, paused = 0;
 		Dictionary<string, MokaJobState> states = new(AllJobs.Count);
 		HashSet<string>? repeated = null;
 		List<string>? failures = null;
@@ -186,6 +186,9 @@ public partial class MokaJobList : MokaVisualComponentBase
 				case MokaJobState.Canceled:
 					canceled++;
 					break;
+				case MokaJobState.Paused:
+					paused++;
+					break;
 				default:
 					queued++;
 					break;
@@ -197,7 +200,7 @@ public partial class MokaJobList : MokaVisualComponentBase
 			}
 		}
 
-		_counts = new MokaJobCounts(queued, running, done, failed, canceled);
+		_counts = new MokaJobCounts(queued, running, done, failed, canceled) { Paused = paused };
 		_repeatedIds = repeated;
 		_knownStates = states;
 
@@ -270,7 +273,7 @@ public partial class MokaJobList : MokaVisualComponentBase
 
 	private JobAction? MainAction(MokaJob job)
 	{
-		if (OnCancel.HasDelegate && job.State is MokaJobState.Queued or MokaJobState.Running)
+		if (OnCancel.HasDelegate && job.State is MokaJobState.Queued or MokaJobState.Running or MokaJobState.Paused)
 		{
 			return JobAction.Cancel;
 		}
@@ -301,6 +304,7 @@ public partial class MokaJobList : MokaVisualComponentBase
 			MokaJobState.Done => "moka-job-list__item--done",
 			MokaJobState.Failed => "moka-job-list__item--failed",
 			MokaJobState.Canceled => "moka-job-list__item--canceled",
+			MokaJobState.Paused => "moka-job-list__item--paused",
 			_ => "moka-job-list__item--queued"
 		})
 		.Build();
@@ -314,6 +318,7 @@ public partial class MokaJobList : MokaVisualComponentBase
 		MokaJobState.Running => MokaColor.Info,
 		MokaJobState.Done => MokaColor.Success,
 		MokaJobState.Failed => MokaColor.Error,
+		MokaJobState.Paused => MokaColor.Warning,
 		_ => MokaColor.Surface
 	};
 
@@ -323,6 +328,7 @@ public partial class MokaJobList : MokaVisualComponentBase
 		MokaJobState.Done => Text.Done,
 		MokaJobState.Failed => Text.Failed,
 		MokaJobState.Canceled => Text.Canceled,
+		MokaJobState.Paused => Text.Paused,
 		_ => Text.Queued
 	};
 
@@ -375,6 +381,10 @@ public partial class MokaJobList : MokaVisualComponentBase
 				AddFact(facts, AmountText(job));
 				facts.Add(StateWord(job.State));
 				break;
+			case MokaJobState.Paused:
+				AddHeldFacts(facts, job);
+				facts.Add(StateWord(job.State));
+				break;
 			default:
 				AddFact(facts, WholeText(job));
 				facts.Add(StateWord(job.State));
@@ -382,6 +392,16 @@ public partial class MokaJobList : MokaVisualComponentBase
 		}
 
 		return facts.Count == 0 ? null : string.Join(Text.Separator, facts);
+	}
+
+	// How far a paused job got: the amount and, without byte counts, the percent. No speed or time left while it waits.
+	private void AddHeldFacts(List<string> facts, MokaJob job)
+	{
+		AddFact(facts, AmountText(job));
+		if (job.TotalBytes is null or <= 0 && WholePercent(PercentOf(job)) is { } whole)
+		{
+			facts.Add(FormatPercent(whole));
+		}
 	}
 
 	private void AddRunningFacts(List<string> facts, MokaJob job)

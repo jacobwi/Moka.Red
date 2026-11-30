@@ -130,6 +130,35 @@
 	margin-left: auto;
 }
 
+/* EndFit: the text's basis is its own width. Wrap shrinks the end content a hundred times faster, so it gives up its
+   room, down to its longest word, before the text gives up any; Share shrinks both alike, in proportion to their
+   widths. */
+.moka-list--end-wrap ::deep .moka-list-item__content,
+.moka-list--end-share ::deep .moka-list-item__content {
+	flex-basis: auto;
+}
+
+.moka-list--end-wrap ::deep .moka-list-item__end {
+	flex-shrink: 100;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	min-width: min-content;
+	text-align: end;
+}
+
+.moka-list--end-share ::deep .moka-list-item__end {
+	flex-shrink: 1;
+	min-width: 0;
+	overflow: hidden;
+}
+
+.moka-list--end-share ::deep .moka-list-item__end > * {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .moka-list ::deep .moka-list-item__end-icon {
 	flex-shrink: 0;
 	opacity: 0.5;

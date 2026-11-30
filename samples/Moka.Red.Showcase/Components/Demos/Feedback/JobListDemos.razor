@@ -1,6 +1,10 @@
 @using Moka.Red.Feedback.JobList
 @implements IDisposable
 
+<DemoSection Id="every-state" Title="Every state" Description="Queued, running, paused, done, failed and canceled jobs. A paused job holds its bar where it stopped and keeps Cancel.">
+	<MokaJobList Jobs="_everyState" OnCancel="_ => { }" OnRetry="_ => { }" OnRemove="_ => { }"/>
+</DemoSection>
+
 <DemoSection Id="jobs-that-move-fail-and-retry" Title="Jobs that move, fail and retry">
 	<MokaJobList Jobs="_jobs"
 	             OnCancel="Cancel"
@@ -56,6 +60,16 @@
 </DemoSection>
 
 @code {
+	private static readonly MokaJob[] _everyState =
+	[
+		new("q", "photos.zip", MokaJobState.Queued) { TotalBytes = 480_000_000 },
+		new("r", "scrub pool-a", MokaJobState.Running) { Percent = 41 },
+		new("p", "scrub pool-b", MokaJobState.Paused) { Detail = "Paused by you", Percent = 63 },
+		new("d", "backup.tar", MokaJobState.Done) { TotalBytes = 2_100_000_000 },
+		new("f", "sync music", MokaJobState.Failed) { Error = "The share went away." },
+		new("c", "video.mkv", MokaJobState.Canceled) { Bytes = 300_000_000, TotalBytes = 1_400_000_000 }
+	];
+
 	private const int MostAtOnce = 2;
 
 	private const string DiskFull = "Disk full. Free some space and try again.";

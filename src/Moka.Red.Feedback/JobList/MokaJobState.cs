@@ -16,5 +16,11 @@ public enum MokaJobState
 	Failed,
 
 	/// <summary>Stopped by someone.</summary>
-	Canceled
+	Canceled,
+
+	/// <summary>
+	///     Stopped for now, part of the way through, to go on later: shown with its progress held and its own word, and
+	///     still offered Cancel.
+	/// </summary>
+	Paused
 }

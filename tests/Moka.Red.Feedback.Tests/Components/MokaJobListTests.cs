@@ -96,6 +96,7 @@ public class MokaJobListTests : BunitContext
 	[InlineData(MokaJobState.Done, "Done")]
 	[InlineData(MokaJobState.Failed, "Failed")]
 	[InlineData(MokaJobState.Canceled, "Canceled")]
+	[InlineData(MokaJobState.Paused, "Paused")]
 	public void TheDot_IsNamedForTheState_SoItIsNotColorAlone(MokaJobState state, string word)
 	{
 		IElement dot = List(new MokaJob("a", "a.zip", state)).Find(".moka-status-dot");
@@ -110,6 +111,7 @@ public class MokaJobListTests : BunitContext
 	[InlineData(MokaJobState.Done, "success")]
 	[InlineData(MokaJobState.Failed, "error")]
 	[InlineData(MokaJobState.Canceled, "surface")]
+	[InlineData(MokaJobState.Paused, "warning")]
 	public void TheDot_TakesTheStatesColor(MokaJobState state, string color)
 	{
 		IElement dot = List(new MokaJob("a", "a.zip", state)).Find(".moka-status-dot");
@@ -159,6 +161,27 @@ public class MokaJobListTests : BunitContext
 		Assert.Equal("12 of 48 MB, Canceled", Meta(List(job)));
 	}
 
+	// A paused job could only show as queued.
+	[Fact]
+	public void APausedJob_HoldsItsProgress_WithoutSpeedOrTimeLeft()
+	{
+		IRenderedComponent<MokaJobList> cut = List(Video with { State = MokaJobState.Paused });
+
+		Assert.Equal($"To Videos, {Number(1.2)} of {Number(1.9)} GB, Paused", Meta(cut));
+		Assert.Contains("moka-job-list__item--paused", cut.Find("li").ClassList);
+		Assert.Equal("62", cut.Find("[role=progressbar]").GetAttribute("aria-valuenow"));
+		Assert.DoesNotContain("moka-job-list__track--waiting", cut.Find("[role=progressbar]").ClassList);
+	}
+
+	[Fact]
+	public void APausedJobWithoutAPercent_HasNoBar()
+	{
+		IRenderedComponent<MokaJobList> cut = List(new MokaJob("a", "a.zip", MokaJobState.Paused));
+
+		Assert.Empty(cut.FindAll("[role=progressbar]"));
+		Assert.Equal("Paused", Meta(cut));
+	}
+
 	[Fact]
 	public void ASpeedAndTimeLeft_DoNotOutliveTheRun()
 	{
@@ -200,6 +223,7 @@ public class MokaJobListTests : BunitContext
 	[InlineData(MokaJobState.Done, false, false, true)]
 	[InlineData(MokaJobState.Failed, false, true, true)]
 	[InlineData(MokaJobState.Canceled, false, true, true)]
+	[InlineData(MokaJobState.Paused, true, false, true)]
 	public void TheState_SaysWhichActionsShow(MokaJobState state, bool cancel, bool retry, bool remove)
 	{
 		IRenderedComponent<MokaJobList> cut = Render<MokaJobList>(p => p
@@ -336,9 +360,10 @@ public class MokaJobListTests : BunitContext
 			new MokaJob("r", "r", MokaJobState.Running),
 			new MokaJob("f", "f", MokaJobState.Failed),
 			new MokaJob("c", "c", MokaJobState.Canceled),
-			new MokaJob("d", "d", MokaJobState.Done));
+			new MokaJob("d", "d", MokaJobState.Done),
+			new MokaJob("p", "p", MokaJobState.Paused));
 
-		Assert.Equal("1 running, 1 queued, 1 failed, 1 canceled, 1 done", cut.Find(".moka-job-list__summary").TextContent);
+		Assert.Equal("1 running, 1 paused, 1 queued, 1 failed, 1 canceled, 1 done", cut.Find(".moka-job-list__summary").TextContent);
 	}
 
 	[Fact]

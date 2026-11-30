@@ -5,6 +5,19 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.12] - 2026-11-30
+
+### Added
+- `MokaJobState.Paused`: a job stopped part of the way through, to go on later. `MokaJobList` gives it its own word
+  (`MokaJobListText.Paused`), a status dot in the warning color, its progress bar held where it stopped (when it has a
+  percent), and Cancel and Remove. `MokaJobCounts.Paused` counts them (an init property, so the record's constructor
+  doesn't change), and the summary says "1 paused".
+- `MokaList.EndFit` (`MokaListEndFit`): how a narrow row shares its width between the text and `EndContent`. `Keep`, the
+  default, keeps the end content whole and cuts the text as before; `Wrap` puts the text first, the end content
+  wrapping down to its longest word before the text is cut; `Share` cuts both in proportion to their widths.
+- `MokaPageHeader.TitleSize` (`MokaTitleSize?`): this header's title size, `Display` or `Compact` (a dialog title's
+  size), for a header used as a status line inside a page. Null keeps the theme's. Works on both designs.
+
 ## [0.12.11] - 2026-11-30
 
 ### Fixed

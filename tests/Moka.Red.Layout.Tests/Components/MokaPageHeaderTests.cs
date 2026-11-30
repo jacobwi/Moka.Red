@@ -1,5 +1,6 @@
 using AngleSharp.Dom;
 using Bunit;
+using Moka.Red.Core.Theming;
 using Moka.Red.Layout.PageHeader;
 using Moka.Red.Tests.Shared;
 
@@ -98,6 +99,18 @@ public class MokaPageHeaderTests : BunitContext
 		Assert.Equal("/devices", link.GetAttribute("href"));
 		Assert.Contains("Devices", link.TextContent, StringComparison.Ordinal);
 		Assert.NotNull(link.QuerySelector("svg"));
+	}
+
+	[Theory]
+	[InlineData(null, null)]
+	[InlineData(MokaTitleSize.Display, "moka-page-header--title-display")]
+	[InlineData(MokaTitleSize.Compact, "moka-page-header--title-compact")]
+	public void TitleSize_AddsItsClass_AndNullKeepsTheThemes(MokaTitleSize? size, string? expected)
+	{
+		IRenderedComponent<MokaPageHeader> cut = Render<MokaPageHeader>(p => p.Add(x => x.Title, "Pool").Add(x => x.TitleSize, size));
+
+		string[] classes = [.. cut.Find(".moka-page-header").ClassList.Where(static c => c.StartsWith("moka-page-header--title-", StringComparison.Ordinal))];
+		Assert.Equal(expected is null ? [] : [expected], classes);
 	}
 
 	// The link stands alone above the title and was 18 px tall, under the 24 px WCAG 2.2 asks of a target.

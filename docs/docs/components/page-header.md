@@ -30,6 +30,7 @@ order: 121
 | `Media` | `RenderFragment?` | - | A picture to the left of the titles, such as a `MokaAvatar` with `Tile` |
 | `ChildContent` | `RenderFragment?` | - | Under the lead, for tags or facts |
 | `TitleInTopBar` | `bool` | `false` | The app's top bar already names the page on a phone, so the title hides there and stays for screen readers |
+| `TitleSize` | `MokaTitleSize?` | - | This header's title size: `Display`, or `Compact`, a dialog title's size, for a header used as a status line inside a page. Null keeps the theme's (`MokaTheme.WithTitleSize`). Works on both designs. In `Moka.Red.Core.Theming` |
 | `Class` | `string?` | - | Additional CSS classes on the header |
 | `Style` | `string?` | - | Additional inline styles on the header |
 

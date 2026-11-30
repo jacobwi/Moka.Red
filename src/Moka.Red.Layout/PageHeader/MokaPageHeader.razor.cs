@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Components;
 using Moka.Red.Core.Base;
+using Moka.Red.Core.Theming;
 using Moka.Red.Core.Utilities;
 
 namespace Moka.Red.Layout.PageHeader;
@@ -65,6 +66,15 @@ public partial class MokaPageHeader : MokaVisualComponentBase
 	[Parameter]
 	public bool TitleInTopBar { get; set; }
 
+	/// <summary>
+	///     The title's size for this header alone: <see cref="MokaTitleSize.Display" />, or
+	///     <see cref="MokaTitleSize.Compact" />, the size of a dialog's title, for a header used as a status line inside a
+	///     page. Null, the default, keeps the theme's size, which <see cref="MokaTheme.WithTitleSize" /> sets. Works on both
+	///     designs.
+	/// </summary>
+	[Parameter]
+	public MokaTitleSize? TitleSize { get; set; }
+
 	private string? SafeEyebrowHref => UrlValues.SafeHref(EyebrowHref);
 
 	private string SaidClass => new CssBuilder("moka-page-header__lead")
@@ -78,6 +88,8 @@ public partial class MokaPageHeader : MokaVisualComponentBase
 	protected override string CssClass => new CssBuilder(RootClass)
 		.AddClass("moka-fill-width")
 		.AddClass("moka-page-header--title-in-top-bar", TitleInTopBar)
+		.AddClass("moka-page-header--title-display", TitleSize == MokaTitleSize.Display)
+		.AddClass("moka-page-header--title-compact", TitleSize == MokaTitleSize.Compact)
 		.AddClass(Class)
 		.Build();
 }

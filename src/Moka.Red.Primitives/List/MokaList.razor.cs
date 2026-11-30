@@ -43,6 +43,15 @@ public partial class MokaList
 	[Parameter]
 	public MokaListRowStyle RowStyle { get; set; }
 
+	/// <summary>
+	///     How a narrow row shares its width between the text and <see cref="MokaListItem.EndContent" />.
+	///     <see cref="MokaListEndFit.Keep" />, the default, keeps the end content whole and cuts the text;
+	///     <see cref="MokaListEndFit.Wrap" /> puts the text first, the end content wrapping before the text is cut; and
+	///     <see cref="MokaListEndFit.Share" /> cuts both in proportion to their widths.
+	/// </summary>
+	[Parameter]
+	public MokaListEndFit EndFit { get; set; }
+
 	/// <inheritdoc />
 	protected override string RootClass => "moka-list";
 
@@ -52,6 +61,8 @@ public partial class MokaList
 		.AddClass("moka-list--bordered", Bordered)
 		.AddClass("moka-list--hoverable", Hoverable)
 		.AddClass("moka-list--tree-rows", RowStyle == MokaListRowStyle.Tree)
+		.AddClass("moka-list--end-wrap", EndFit == MokaListEndFit.Wrap)
+		.AddClass("moka-list--end-share", EndFit == MokaListEndFit.Share)
 		.AddClass(Class)
 		.Build();
 
