@@ -94,6 +94,7 @@ public sealed class ChartAnnotationTests : BunitContext
 		IReadOnlyList<IElement> markers = cut.FindAll("button.moka-chart-plot__marker");
 		Assert.Equal(["Deploy 0.3.23, 09:00", "Incident, 12:00 to 13:00"], markers.Select(m => m.GetAttribute("aria-label")));
 		Assert.All(markers, m => Assert.Equal("button", m.GetAttribute("type")));
+		Assert.All(markers, m => Assert.Contains("moka-hit-target", m.ClassList));
 		IReadOnlyList<IRenderedComponent<MokaTooltip>> tips = cut.FindComponents<MokaTooltip>();
 		Assert.Equal(2, tips.Count);
 		Assert.Contains("Rolled back the cache", tips[0].Markup, StringComparison.Ordinal);
