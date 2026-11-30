@@ -28,6 +28,28 @@ public class MokaStatTests : BunitContext
 		Assert.Equal("moka-stat moka-stat--md", cut.Find(".moka-stat").ClassName);
 	}
 
+	// Color tinted only a tile's value, so a plain stat could show a figure in the accent only through the page's own CSS.
+	[Fact]
+	public void TintValue_TintsAPlainStatsValueFromColor()
+	{
+		IRenderedComponent<MokaStat> cut = Render<MokaStat>(p => p
+			.Add(x => x.Value, "48.2")
+			.Add(x => x.Color, MokaColor.Primary)
+			.Add(x => x.TintValue, true));
+
+		Assert.Equal("moka-stat moka-stat--md moka-stat--primary", cut.Find(".moka-stat").ClassName);
+		Assert.Equal("var(--moka-color-primary-light)",
+			ScopedCss.Declarations(Css, ".moka-stat.moka-stat--primary .moka-stat__value")["color"]);
+	}
+
+	[Fact]
+	public void TintValueOff_LeavesATilesValueInTheTextColor() =>
+		Assert.Equal("moka-stat moka-stat--tile", Render<MokaStat>(p => p
+			.Add(x => x.Value, "2")
+			.Add(x => x.Tile, true)
+			.Add(x => x.Color, MokaColor.Warning)
+			.Add(x => x.TintValue, false)).Find(".moka-stat").ClassName);
+
 	[Fact]
 	public void Tile_ReplacesTheSizeClass()
 	{
@@ -60,7 +82,7 @@ public class MokaStatTests : BunitContext
 
 		Assert.Equal($"moka-stat moka-stat--tile moka-stat--{name}", cut.Find(".moka-stat").ClassName);
 		Assert.Equal(token,
-			ScopedCss.Declarations(Css, $".moka-stat--tile.moka-stat--{name} .moka-stat__value")["color"]);
+			ScopedCss.Declarations(Css, $".moka-stat.moka-stat--{name} .moka-stat__value")["color"]);
 	}
 
 	[Fact]

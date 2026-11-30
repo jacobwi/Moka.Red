@@ -213,7 +213,7 @@ mkdirSync(join(folder, 'Moka.Red.Layout', 'DockLayout'), { recursive: true });
 mkdirSync(join(folder, 'Moka.Red.Core'), { recursive: true });
 copyFileSync(process.argv[2], script);
 writeFileSync(join(folder, 'Moka.Red.Core', 'moka-drag.js'),
-	'export function keySplitter() { return null; }\n'
+	'export function keySplitter(split, gutter, e) { return globalThis.keySizes ? globalThis.keySizes(e) : null; }\n'
 	+ 'export function resolveLength() { return null; }\n'
 	+ 'export function startSplitterDrag() {}\n'
 	+ 'export function syncSplitterValues() {}\n');
@@ -408,6 +408,35 @@ const results = {};
 	results.noDrag = {
 		listenersFromRefusedPresses, left: win.style.left ?? null, top: win.style.top ?? null, calls: ref.calls.map(c => c[0])
 	};
+}
+
+// A run of arrow keys on a splitter reaches .NET once the keys settle, with the last sizes, though no key up arrives;
+// leaving the splitter sends what's waiting at once.
+{
+	const { root, ref } = bound();
+	const split = new FakeElement('div', { 'data-moka-dock-split': 'split-1' });
+	const gutter = new FakeElement('div', { 'data-moka-dock-gutter': '0', role: 'separator' });
+	split.append(gutter);
+	root.append(split);
+	let width = 240;
+	globalThis.keySizes = e => e.key === 'ArrowRight' ? [width += 10, 600] : null;
+	const press = key => root.dispatch('keydown', { key, target: gutter, defaultPrevented: false, preventDefault() {} });
+	const reports = () => ref.calls.filter(c => c[0] === 'OnSplitResized').map(c => [c[1], c[2]]);
+	const settle = () => new Promise(resolve => setTimeout(resolve, 400));
+
+	for (let i = 0; i < 4; i++) press('ArrowRight');
+	const beforeSettling = reports().length;
+	await settle();
+	const afterFour = reports();
+
+	ref.calls.length = 0;
+	press('ArrowRight');
+	root.dispatch('focusout', { target: gutter });
+	const onLeaving = reports();
+	await settle();
+	const afterLeaving = reports();
+	delete globalThis.keySizes;
+	results.splitterKeys = { beforeSettling, afterFour, onLeaving, afterLeaving };
 }
 
 rmSync(folder, { recursive: true, force: true });

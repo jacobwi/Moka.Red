@@ -30,7 +30,8 @@ order: 124
 | `SparkLabel` | `string?` | -- | The sparkline's accessible name. Null names it after `Label` |
 | `UpIsGood` | `bool` | `true` | False colors a rise as bad and a fall as good, for latency or errors, and says "better" or "worse" to screen readers |
 | `BetterText`, `WorseText` | `string` | `"better"`, `"worse"` | What a screen reader hears after the trend when `UpIsGood` is off |
-| `Color` | `MokaColor?` | -- | The icon's color. On a tile it also tints the value |
+| `Color` | `MokaColor?` | -- | The icon's color. On a tile, or with `TintValue`, it also tints the value |
+| `TintValue` | `bool?` | `null` | Whether `Color` tints the value. Null tints a tile's value only; true tints it on any stat, for a figure in the accent; false never does |
 | `Size` | `MokaSize` | `Md` | The size of the value |
 | `Class` | `string?` | -- | Additional CSS classes |
 | `Style` | `string?` | -- | Additional inline styles |

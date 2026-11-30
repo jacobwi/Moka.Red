@@ -68,6 +68,22 @@ public sealed class MokaDockScriptTests
 		Assert.Empty(escape.GetProperty("inMenu").GetProperty("calls").EnumerateArray());
 	}
 
+	// A splitter moved with the arrow keys told .NET only on key up, so a move without one (focus leaving first, or key
+	// downs sent by a script) never raised SizeChanged, and quick presses lost steps to the redraw between them.
+	[Fact]
+	public void SplitterKeys_ReachDotNetOnceTheySettle_WithTheLastSizes_AndAtOnceWhenFocusLeaves()
+	{
+		JsonElement keys = Results().GetProperty("splitterKeys");
+
+		Assert.Equal(0, keys.GetProperty("beforeSettling").GetInt32());
+		JsonElement four = Assert.Single(keys.GetProperty("afterFour").EnumerateArray());
+		Assert.Equal("split-1", four[0].GetString());
+		Assert.Equal([280.0, 600.0], four[1].EnumerateArray().Select(n => n.GetDouble()));
+		JsonElement leaving = Assert.Single(keys.GetProperty("onLeaving").EnumerateArray());
+		Assert.Equal(290, leaving[1][0].GetDouble());
+		Assert.Single(keys.GetProperty("afterLeaving").EnumerateArray());
+	}
+
 	[Fact]
 	public void WithDraggingOff_AFloatingWindowStillMovesByItsHeader_AndNothingDocksElsewhere()
 	{

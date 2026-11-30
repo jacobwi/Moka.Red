@@ -1033,6 +1033,7 @@ For a choice people judge by looking, such as a theme or a layout, set `Cards` a
 |-----------|----|--------------|
 | `Cards` | `MokaRadioGroup` | Draws the items as cards that wrap to fit. `Orientation` doesn't apply |
 | `MinColumn` | `MokaRadioGroup` | The narrowest a card gets before the cards wrap. A CSS length or `var()`, `10rem` when unset |
+| `KeepEmptyColumns` | `MokaRadioGroup` | `true`: two or three cards in a wide group stay as wide as a full row of them. False lets them share the whole row, as a `MokaGrid` with `MinColumn` does |
 | `Preview` | `MokaRadioItem` | The picture above the name. Any markup |
 | `Hint` | `MokaRadioItem` | A line under the name |
 | `HintKind` | `MokaRadioItem` | `Fact`, the default, always shows the hint. `Help` hides it under a theme with descriptions turned off. See [Help and Facts](/getting-started/theming#help-and-facts) |

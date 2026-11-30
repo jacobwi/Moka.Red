@@ -192,6 +192,21 @@ public class MokaRadioGroupTests : BunitContext
 		Assert.DoesNotContain("color: red", style, StringComparison.Ordinal);
 	}
 
+	// auto-fill kept empty columns, so two or three cards in a wide group never filled the row. A group can now share the
+	// whole width among its cards, as a MokaGrid does.
+	[Fact]
+	public void Cards_WithoutKeepingEmptyColumns_ShareTheWholeRow()
+	{
+		IRenderedComponent<MokaRadioGroup<string>> cut = Render<MokaRadioGroup<string>>(p => p
+			.Add(x => x.Label, "Quality")
+			.Add(x => x.Cards, true)
+			.Add(x => x.KeepEmptyColumns, false)
+			.AddChildContent<MokaRadioItem<string>>(item => item.Add(x => x.Value, "a").Add(x => x.Label, "Small")));
+
+		Assert.Contains("repeat(auto-fit, minmax(min(100%, 10rem), 1fr))", cut.Find("[role=radiogroup]").GetAttribute("style"),
+			StringComparison.Ordinal);
+	}
+
 	[Fact]
 	public void Cards_IgnoreARowOrientation()
 	{

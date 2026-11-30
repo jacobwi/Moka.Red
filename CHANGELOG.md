@@ -5,6 +5,21 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.4] - 2026-11-30
+
+### Added
+- `MokaRadioGroup.KeepEmptyColumns` (on by default, as before): off, two or three cards share the whole row, as a
+  `MokaGrid` with `MinColumn` does, rather than keeping the width a full row of cards would give them.
+- `MokaStat.TintValue` (`bool?`): true lets `Color` tint the value of a stat that isn't a tile, for a figure in the
+  accent; false keeps a tile's value in the text color. Null keeps today's behavior: a tile's value takes `Color`, a
+  plain stat's doesn't.
+
+### Fixed
+- `MokaDockLayout`: a splitter moved with the arrow keys reported its size only on key up, so a move that sent no key
+  up (focus leaving first, or key presses sent by a script) never raised `SizeChanged` or `StateChanged`, and quick
+  presses lost steps to the redraw between them. A run of presses now reports once, with the last size, after 300 ms
+  of quiet or as soon as focus leaves the splitter.
+
 ## [0.13.3] - 2026-11-30
 
 ### Fixed

@@ -93,13 +93,14 @@
 	opacity: 1;
 }
 
-.moka-stat--tile.moka-stat--primary .moka-stat__value { color: var(--moka-color-primary-light); }
-.moka-stat--tile.moka-stat--secondary .moka-stat__value { color: var(--moka-color-secondary); }
-.moka-stat--tile.moka-stat--error .moka-stat__value { color: var(--moka-color-error); }
-.moka-stat--tile.moka-stat--warning .moka-stat__value { color: var(--moka-color-warning); }
-.moka-stat--tile.moka-stat--success .moka-stat__value { color: var(--moka-color-success); }
-.moka-stat--tile.moka-stat--info .moka-stat__value { color: var(--moka-color-info); }
-.moka-stat--tile.moka-stat--surface .moka-stat__value { color: var(--moka-color-on-surface); }
+/* Color tints the value on a tile, and on any stat with TintValue. */
+.moka-stat.moka-stat--primary .moka-stat__value { color: var(--moka-color-primary-light); }
+.moka-stat.moka-stat--secondary .moka-stat__value { color: var(--moka-color-secondary); }
+.moka-stat.moka-stat--error .moka-stat__value { color: var(--moka-color-error); }
+.moka-stat.moka-stat--warning .moka-stat__value { color: var(--moka-color-warning); }
+.moka-stat.moka-stat--success .moka-stat__value { color: var(--moka-color-success); }
+.moka-stat.moka-stat--info .moka-stat__value { color: var(--moka-color-info); }
+.moka-stat.moka-stat--surface .moka-stat__value { color: var(--moka-color-on-surface); }
 
 /* Three classes, to outrank the tile rule above and the Gate value rule below. */
 .moka-stat.moka-stat--mono .moka-stat__value {

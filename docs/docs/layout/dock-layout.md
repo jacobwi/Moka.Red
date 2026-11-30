@@ -123,8 +123,9 @@ The header's menu does the same from the keyboard: **Dock left**, **Dock right**
 Splitters are focusable `role="separator"` elements, named by the two groups they sit between, with `aria-valuenow`
 giving the first one's share of the pair. Dragging one or pressing the arrows (Shift for bigger steps) resizes only
 the two groups beside it; Home and End go to the limits; a double-click or Enter puts the pair back to their
-starting sizes. `MinSize` and `MaxSize` on a group bound both. The size reaches .NET once, when the drag ends or the
-key is let go.
+starting sizes. `MinSize` and `MaxSize` on a group bound both. The size reaches .NET once, when the drag ends, and for
+the arrows once they have been quiet for 300 ms or focus leaves the splitter, so a run of presses raises `SizeChanged`
+and `StateChanged` once, with the last size.
 
 ## Floating windows
 

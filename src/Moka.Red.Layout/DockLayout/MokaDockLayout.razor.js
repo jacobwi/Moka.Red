@@ -1,6 +1,7 @@
 // MokaDockLayout's browser side. Everything the pointer does stays here: splitter drags, tab and group drags with their
-// drop indicators, floating window moves and resizes with snapping. .NET hears once per gesture, when it ends. Keys
-// that only move focus (F6, the tab strip's arrows, Tab in visual order) never reach .NET either.
+// drop indicators, floating window moves and resizes with snapping. .NET hears once per gesture, when it ends; a run of
+// arrow keys on a splitter is one gesture, which ends once the keys go quiet or focus leaves the splitter. Keys that only
+// move focus (F6, the tab strip's arrows, Tab in visual order) never reach .NET either.
 //
 // One set of listeners on the layout's root handles every gutter, tab, header and window inside it, so a render that
 // adds or removes groups binds nothing. Attributes written here (data-moka-dock-narrow, data-moka-overflow, the
@@ -15,6 +16,7 @@ const EDGE_ZONE = 28;
 const HOVER_DELAY = 400;
 const WINDOW_POLL = 500;
 const CAPTURE_WAIT = 150;
+const KEY_SETTLE = 300;
 const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
 const supportsAnchors = typeof CSS !== 'undefined' && CSS.supports('anchor-name: --moka');
 
@@ -26,7 +28,7 @@ export function bind(root, ref, options) {
 	}
 
 	const state = {
-		root, ref, options: options || {}, narrow: null, drag: null, keyed: null, hover: 0,
+		root, ref, options: options || {}, narrow: null, drag: null, keyed: null, keyTimer: 0, keySending: false, hover: 0,
 		windows: new Map(), revealed: new WeakMap(), transitions: 0
 	};
 	states.set(root, state);
@@ -34,7 +36,7 @@ export function bind(root, ref, options) {
 	state.listeners = [
 		[root, 'pointerdown', e => onPointerDown(state, e)],
 		[root, 'keydown', e => onKeyDown(state, e)],
-		[root, 'keyup', e => onKeyUp(state, e)],
+		[root, 'focusout', e => onFocusOut(state, e)],
 		[root, 'dblclick', e => onDoubleClick(state, e)],
 		[root, 'focusin', e => onFocusIn(state, e)],
 		[root, 'pointerover', e => onPointerOver(state, e)],
@@ -78,6 +80,7 @@ export function unbind(root) {
 	state.mutations.disconnect();
 	state.strips?.disconnect();
 	clearTimeout(state.hover);
+	clearTimeout(state.keyTimer);
 	endDrag(state, false);
 	for (const entry of state.windows.values()) clearInterval(entry.poll);
 	states.delete(root);
@@ -749,7 +752,7 @@ function onKeyDown(state, e) {
 			return;
 		}
 		const sizes = keySplitter(split, gutter, e, splitterOptions(split, gutter));
-		if (sizes) state.keyed = { split: split.dataset.mokaDockSplit, sizes };
+		if (sizes) keyedSizes(state, split.dataset.mokaDockSplit, sizes);
 		return;
 	}
 
@@ -774,11 +777,31 @@ function onKeyDown(state, e) {
 	if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) visualTab(state, e);
 }
 
-function onKeyUp(state) {
-	if (!state.keyed) return;
+// A splitter moved by the keys tells .NET once the keys go quiet, not on key up, which a press may never send (focus can
+// leave first, or a script may send key downs alone). Waiting for the keys to settle also keeps .NET's redraw from
+// putting back the sizes of an earlier press while later ones are still coming. One report is in flight at a time, and
+// sizes from presses made meanwhile follow it, so the last press always reaches .NET.
+function keyedSizes(state, split, sizes) {
+	state.keyed = { split, sizes };
+	clearTimeout(state.keyTimer);
+	state.keyTimer = setTimeout(() => reportKeyedSizes(state), KEY_SETTLE);
+}
+
+function reportKeyedSizes(state) {
+	clearTimeout(state.keyTimer);
+	state.keyTimer = 0;
+	if (!state.keyed || state.keySending) return;
 	const { split, sizes } = state.keyed;
 	state.keyed = null;
-	state.ref.invokeMethodAsync('OnSplitResized', split, sizes);
+	state.keySending = true;
+	state.ref.invokeMethodAsync('OnSplitResized', split, sizes).finally(() => {
+		state.keySending = false;
+		if (state.keyed && !state.keyTimer) reportKeyedSizes(state);
+	});
+}
+
+function onFocusOut(state, e) {
+	if (state.keyed && e.target.closest?.('[data-moka-dock-gutter]')) reportKeyedSizes(state);
 }
 
 // The tabs pattern with automatic activation: the arrows, Home and End pick a tab, Delete closes one that can close.

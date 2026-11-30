@@ -78,6 +78,13 @@ public partial class MokaStat
 	public bool Tile { get; set; }
 
 	/// <summary>
+	///     Whether <c>Color</c> tints the value as well as the icon. Null, the default, tints a tile's value and leaves a
+	///     plain stat's in the text color; true tints it on any stat, for a figure in the accent; false never does.
+	/// </summary>
+	[Parameter]
+	public bool? TintValue { get; set; }
+
+	/// <summary>
 	///     A small picture beside the value, such as a <c>MokaSparkline</c> or a <c>MokaMeter</c>. The value and the
 	///     visual share one row: the visual takes the width the value leaves, and drops under it when too little is
 	///     left. Works the same on a tile.
@@ -122,7 +129,7 @@ public partial class MokaStat
 	protected override string CssClass => new CssBuilder(RootClass)
 		.AddClass($"moka-stat--{SizeToKebab(Size)}", !Tile)
 		.AddClass("moka-stat--tile", Tile)
-		.AddClass(Color.HasValue ? $"moka-stat--{ColorToKebab(Color.Value)}" : null, Tile)
+		.AddClass(Color.HasValue ? $"moka-stat--{ColorToKebab(Color.Value)}" : null, TintValue ?? Tile)
 		.AddClass("moka-stat--mono", Mono)
 		.AddClass(Class)
 		.Build();

@@ -62,6 +62,15 @@ public partial class MokaRadioGroup<TValue> : MokaVisualInputBase<TValue>, IRadi
 	public string? MinColumn { get; set; }
 
 	/// <summary>
+	///     With <see cref="Cards" />, keeps the columns that hold no card, so two or three cards in a wide group stay as wide
+	///     as they are in a full row, and as the cards of another group on the page. On by default. Off, however few the
+	///     cards are, they share the whole width, as a <c>MokaGrid</c> with <c>MinColumn</c> does. It writes
+	///     <c>auto-fill</c>, or <c>auto-fit</c> when off.
+	/// </summary>
+	[Parameter]
+	public bool KeepEmptyColumns { get; set; } = true;
+
+	/// <summary>
 	///     With <see cref="Cards" />, lets people look through the cards before choosing: the cards are a list whose
 	///     highlight moves with the arrow keys, Home, End and the pointer without changing the value, and Enter, Space or a
 	///     click chooses the highlighted card. <see cref="HighlightChanged" /> reports where the highlight is, for a preview.
@@ -113,9 +122,8 @@ public partial class MokaRadioGroup<TValue> : MokaVisualInputBase<TValue>, IRadi
 		.AddStyle(Style)
 		.Build();
 
-	// auto-fill rather than auto-fit, so two cards in a wide group stay the size a full row of them would be.
 	private string CardColumns =>
-		$"repeat(auto-fill, minmax(min(100%, {(CssValues.IsLengthOrVariable(MinColumn) ? CssValues.WithPixels(MinColumn.Trim()) : DefaultCardWidth)}), 1fr))";
+		$"repeat({(KeepEmptyColumns ? "auto-fill" : "auto-fit")}, minmax(min(100%, {(CssValues.IsLengthOrVariable(MinColumn) ? CssValues.WithPixels(MinColumn.Trim()) : DefaultCardWidth)}), 1fr))";
 
 	private string? WrapperStyle => new StyleBuilder()
 		.AddStyle("margin", ResolvedMargin)
