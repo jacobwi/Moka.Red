@@ -5,7 +5,7 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.14.0] - 2026-12-01
 
 ### Changed
 - Every preset now meets WCAG 2.2 AA for text (4.5:1) on the surfaces it sits on, and on the new design for the edges
