@@ -45,6 +45,25 @@ internal static class MokaColorMath
 		return MokaSrgb.FromBytes(Channel(r, targetR), Channel(g, targetG), Channel(b, targetB)).ToHex();
 	}
 
+	// The luminance under which the original light design's link shade reads at 6:1 on white and 5:1 on its darkest panel.
+	private const double LightLinkLuminance = 0.12;
+
+	// The original light design's link shade of an accent: the accent itself when it is dark enough to read as text on the
+	// light surfaces, else the same hue and saturation darkened to that luminance. Mixing toward white, as the dark scheme
+	// does, gave links at 2.9:1 on white.
+	internal static string LightLinkShade(string accent)
+	{
+		(int r, int g, int b) = ParseHex(accent);
+		MokaSrgb color = MokaSrgb.FromBytes(r, g, b);
+		if (color.RelativeLuminance <= LightLinkLuminance)
+		{
+			return accent;
+		}
+
+		(double hue, double saturation) = ToHueSaturation(r, g, b);
+		return Shade(hue, saturation, LightLinkLuminance, uppercase: false);
+	}
+
 	// The new design's pressed shade of an accent: mostly the accent, the rest the scheme's ink.
 	internal static string PressedShade(string accent, string ink)
 	{
@@ -64,7 +83,7 @@ internal static class MokaColorMath
 	// At one HSL lightness a blue is far darker than a cyan, so a fixed lightness cannot hold a contrast
 	// target across hues. Luminance only grows with lightness at a fixed hue and saturation, which is what
 	// lets a binary search find it.
-	internal static string Shade(double hue, double saturation, double luminance)
+	internal static string Shade(double hue, double saturation, double luminance, bool uppercase = true)
 	{
 		double low = 0, high = 1;
 		for (int i = 0; i < 24; i++)
@@ -80,7 +99,7 @@ internal static class MokaColorMath
 			}
 		}
 
-		return EightBit(MokaSrgb.FromHsl(hue, saturation, (low + high) / 2)).ToHex(uppercase: true);
+		return EightBit(MokaSrgb.FromHsl(hue, saturation, (low + high) / 2)).ToHex(uppercase);
 	}
 
 	// A MokaAccent is a public record, so its shades reach here unchecked. Without this a shade like "red"

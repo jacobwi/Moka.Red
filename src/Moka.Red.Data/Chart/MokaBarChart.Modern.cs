@@ -758,6 +758,12 @@ public partial class MokaBarChart : IChartColumns
 			: shown.ColorStyle;
 	}
 
+	private (string? Class, string? Style) EndPaint(int lane, int column) =>
+		lane >= 0 ? BarPaint(lane, column, _drawn[lane][column]) : (null, null);
+
+	private (string? Class, string? Style) BarPaint(int lane, int column, double value) =>
+		Diverging ? (DirectionClass(value), null) : (_shown[lane].ColorClass, BarStyle(lane, column));
+
 	private ChartLane BarLane(int column, int lane, int lanes)
 	{
 		double value = _drawn[lane][column];
@@ -777,6 +783,7 @@ public partial class MokaBarChart : IChartColumns
 			? ChartColumns.Mark("bar", low, high, null, null, value >= 0 ? PositiveKey : NegativeKey, ends,
 				$"moka-chart-hatch {DirectionClass(value)}")
 			: ChartColumns.Mark("bar", low, high, shown.ColorClass, BarStyle(lane, column), shown.Key, ends, "moka-chart-hatch");
+		(string? Class, string? Style) paint = BarPaint(lane, column, value);
 
 		List<ChartTip> tips = [];
 		bool largest = _labels == MokaValueLabels.Largest && column == _largestColumn && lane == _largestLane;
@@ -784,11 +791,12 @@ public partial class MokaBarChart : IChartColumns
 		string text = ValueLabel(value);
 		if (_labels == MokaValueLabels.Tip)
 		{
-			AddTip(tips, column, text, low, high, !upward, lanes);
+			AddTip(tips, column, text, low, high, !upward, lanes, paint);
 		}
 		else if (largest || outside)
 		{
-			AddTip(tips, column, text, low, high, !upward, largest ? LoneReach : ReachOver(column, value, c => _drawn[lane][c], lanes));
+			AddTip(tips, column, text, low, high, !upward, largest ? LoneReach : ReachOver(column, value, c => _drawn[lane][c], lanes),
+				paint);
 		}
 		else if (_labels == MokaValueLabels.Inside)
 		{
@@ -874,25 +882,28 @@ public partial class MokaBarChart : IChartColumns
 			if (_positive[column] > 0)
 			{
 				double top = AxisShare(_positive[column]);
-				AddTip(tips, column, ValueLabel(_positive[column]), Math.Min(zero, top), Math.Max(zero, top), top < zero, width);
+				AddTip(tips, column, ValueLabel(_positive[column]), Math.Min(zero, top), Math.Max(zero, top), top < zero, width,
+					EndPaint(lastUp, column));
 			}
 
 			if (_negative[column] < 0 && !largest)
 			{
 				double bottom = AxisShare(_negative[column]);
-				AddTip(tips, column, ValueLabel(_negative[column]), Math.Min(zero, bottom), Math.Max(zero, bottom), bottom < zero, 1);
+				AddTip(tips, column, ValueLabel(_negative[column]), Math.Min(zero, bottom), Math.Max(zero, bottom), bottom < zero, 1,
+					EndPaint(lastDown, column));
 			}
 		}
 
 		return new ChartLane(marks, tips);
 	}
 
-	private void AddTip(List<ChartTip> tips, int column, string text, double low, double high, bool before, double share)
+	private void AddTip(List<ChartTip> tips, int column, string text, double low, double high, bool before, double share,
+		(string? Class, string? Style) endBarPaint)
 	{
 		int edge = column == 0 ? -1 : column == _columnCount - 1 ? 1 : 0;
 		if (Horizontal)
 		{
-			ChartColumns.RowTips(tips, text, low, high, before);
+			ChartColumns.RowTips(tips, text, low, high, before, endBarPaint.Class, endBarPaint.Style);
 		}
 		else if (ChartColumns.ColumnTip(text, before ? low : high, before, share, _columnCount > 1 ? edge : 0) is { } tip)
 		{

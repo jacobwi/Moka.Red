@@ -60,7 +60,7 @@
 
 .moka-split-btn__primary:focus-visible,
 .moka-split-btn__toggle:focus-visible {
-	outline: 2px solid var(--moka-color-primary);
+	outline: var(--moka-focus-width) solid var(--moka-color-primary);
 	outline-offset: -2px;
 	z-index: 1;
 }
@@ -379,7 +379,6 @@
 
 .moka-split-btn--disabled {
 	opacity: 0.5;
-	cursor: not-allowed;
 	pointer-events: none;
 }
 

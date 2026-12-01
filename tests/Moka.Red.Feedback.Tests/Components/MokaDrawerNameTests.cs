@@ -89,8 +89,8 @@ public class MokaDrawerNameTests : BunitContext
 	[InlineData(".moka-drawer--left", "moka-drawer-slide-left var(--moka-transition-slow)")]
 	[InlineData(".moka-drawer--right", "moka-drawer-slide-right var(--moka-transition-slow)")]
 	[InlineData(".moka-drawer--top", "moka-drawer-slide-top var(--moka-transition-slow)")]
-	[InlineData(".moka-drawer--bottom", "moka-drawer-slide-bottom var(--moka-transition-slow)")]
-	[InlineData(".moka-drawer-backdrop", "moka-drawer-backdrop-in var(--moka-transition-fast)")]
+	[InlineData(".moka-drawer--bottom", "moka-slide-up var(--moka-transition-slow)")]
+	[InlineData(".moka-drawer-backdrop", "moka-fade-in var(--moka-transition-fast)")]
 	public void TheAnimations_TakeTheirTimingFromTheTokens_AndStopForReducedMotion(string selector, string animation)
 	{
 		IReadOnlyList<string> animations = ScopedCss.Values(Stylesheet, selector, "animation");

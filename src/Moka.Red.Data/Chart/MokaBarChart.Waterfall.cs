@@ -308,11 +308,11 @@ public partial class MokaBarChart
 			string text = StepText(step);
 			if (_labels == MokaValueLabels.Tip)
 			{
-				AddTip(tips, column, text, low, high, !upward, 1);
+				AddTip(tips, column, text, low, high, !upward, 1, StepPaint(step));
 			}
 			else if (_labels == MokaValueLabels.Largest && column == _largestColumn)
 			{
-				AddTip(tips, column, text, low, high, !upward, LoneReach);
+				AddTip(tips, column, text, low, high, !upward, LoneReach, StepPaint(step));
 			}
 			else if (_labels == MokaValueLabels.Inside)
 			{
@@ -360,6 +360,15 @@ public partial class MokaBarChart
 
 		return ChartColumns.Mark("bar", low, high, SeriesClass(3, null, false), null, key, ends, "moka-chart-hatch moka-chart-mark--total");
 	}
+
+	// The class or inline color that wins on a step's mark: a change takes its direction's color, a total the neutral one
+	// unless the app named its color.
+	private (string? Class, string? Style) StepPaint(Step step) => step.Kind switch
+	{
+		StepKind.Total when TotalsOwnColor => TotalKeyPaint(),
+		StepKind.Total => ("moka-chart-mark--total", null),
+		_ => (DirectionClass(step.Change), null)
+	};
 
 	private static string StepKey(StepKind kind) => kind switch
 	{

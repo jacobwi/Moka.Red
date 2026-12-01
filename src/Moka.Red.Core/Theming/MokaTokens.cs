@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Moka.Red.Core.Colors;
 
 namespace Moka.Red.Core.Theming;
 
@@ -530,7 +531,9 @@ public static partial class MokaTokens
 			Token("--moka-about-display", MokaTokenGroup.Interaction, MokaTokenKind.Other, "Whether text saying what a thing is for shows (block or none).",
 				context => context.Theme.Descriptions ? "block" : "none"),
 			Token("--moka-opacity-hover", MokaTokenGroup.Interaction, MokaTokenKind.Other, "How strong a hover tint is.", _ => "0.08"),
-			Token("--moka-focus-color", MokaTokenGroup.Interaction, MokaTokenKind.Color, "The color of focus outlines.", _ => "var(--moka-color-primary)"),
+			Token("--moka-focus-color", MokaTokenGroup.Interaction, MokaTokenKind.Color,
+				"The color of focus outlines and rings: the accent, or the text color where the accent doesn't reach 3:1 on the surface and the page.",
+				FocusColor),
 			Token("--moka-focus-width", MokaTokenGroup.Interaction, MokaTokenKind.Length, "The width of focus outlines.", _ => "2px"),
 			Token("--moka-border-width", MokaTokenGroup.Interaction, MokaTokenKind.Length, "The width of borders.", _ => "1px"),
 			Token("--moka-focus-ring", MokaTokenGroup.Interaction, MokaTokenKind.Other, "The ring around a focused control.", FocusRing),
@@ -641,7 +644,24 @@ public static partial class MokaTokens
 
 	// The ring is solid primary past a hairline of surface, so it stands out against the surface and against a filled control.
 	// The 22% and 8% glows it was measured 1.1 to 1.5:1 on every preset, short of the 3:1 a focus indicator needs (WCAG 1.4.11).
-	private const string SolidFocusRing = "0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-color-primary)";
+	private const string SolidFocusRing = "0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-focus-color)";
+
+	// The new design's accent shades are found by luminance, so they always reach it; the original design takes an accent
+	// as given, and a near-black accent on its dark page drew a ring at 1.01:1.
+	private static string FocusColor(MokaTokenContext context)
+	{
+		MokaPalette palette = context.Palette;
+		if (!MokaCssColor.TryParse(palette.Primary, out MokaSrgb accent))
+		{
+			return "var(--moka-color-primary)";
+		}
+
+		bool ReadsOn(string ground) =>
+			!MokaCssColor.TryParse(ground, out MokaSrgb under) ||
+			MokaContrast.Ratio(accent.Over(under.Opaque), under.Opaque) >= MokaContrast.LargeTextRatio;
+
+		return ReadsOn(palette.Surface) && ReadsOn(palette.Background) ? "var(--moka-color-primary)" : "var(--moka-color-on-surface)";
+	}
 
 	private static string FocusRing(MokaTokenContext context) =>
 		(context.Gate ? context.Theme.Selection == MokaSelection.Glow : context.Dark)

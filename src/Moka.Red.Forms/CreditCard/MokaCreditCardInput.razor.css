@@ -169,8 +169,8 @@
 }
 
 .moka-creditcard-input::placeholder {
-	color: var(--moka-color-on-surface);
-	opacity: 0.4;
+	color: var(--moka-color-on-surface-tertiary);
+	opacity: 1;
 }
 
 .moka-creditcard-input--number {
@@ -198,6 +198,7 @@
 }
 
 .moka-gate .moka-creditcard-input {
+	border-color: var(--moka-color-outline-strong);
 	height: var(--moka-control-height);
 	padding: 0 var(--moka-input-padding);
 	background: var(--moka-color-surface-2);
@@ -207,7 +208,7 @@
 
 .moka-gate .moka-creditcard-input.moka-creditcard-input--number { padding-right: calc(var(--moka-input-padding) * 5); }
 
-.moka-gate .moka-creditcard-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-creditcard-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-creditcard-input:focus {
 	border-color: var(--moka-color-primary);

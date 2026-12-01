@@ -10,7 +10,7 @@
    tooltip opened inside would be trapped in it. The keyframes end on the wrapper's own style, so letting go of the
    last frame changes nothing on screen. */
 .moka-fade-in.moka-fade-in--animated.moka-fade-in--none {
-	animation: moka-fade-in-none var(--moka-fade-duration, 300ms) ease-out var(--moka-fade-delay, 0ms) backwards;
+	animation: moka-fade-in var(--moka-fade-duration, 300ms) ease-out var(--moka-fade-delay, 0ms) backwards;
 }
 
 .moka-fade-in.moka-fade-in--animated.moka-fade-in--up {
@@ -32,15 +32,6 @@
 /* ============================================================
    Keyframes
    ============================================================ */
-
-@keyframes moka-fade-in-none {
-	from {
-		opacity: 0;
-	}
-	to {
-		opacity: 1;
-	}
-}
 
 @keyframes moka-fade-in-up {
 	from {

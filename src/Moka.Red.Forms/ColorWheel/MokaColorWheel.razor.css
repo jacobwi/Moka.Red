@@ -133,7 +133,7 @@
 	border-radius: var(--moka-radius-sm);
 	background: var(--moka-color-surface);
 	color: var(--moka-color-on-surface);
-	font-family: var(--moka-font-family-mono, var(--moka-font-family));
+	font-family: var(--moka-font-family-mono);
 	font-size: var(--moka-font-size-sm);
 	text-align: center;
 	outline: none;
@@ -186,13 +186,13 @@
 	height: var(--moka-control-height-sm);
 	padding: 0 var(--moka-spacing-md);
 	background: var(--moka-color-surface-2);
-	border-color: var(--moka-color-outline);
+	border-color: var(--moka-color-outline-strong);
 	border-radius: var(--moka-radius-md);
 	font-size: var(--moka-font-size-mono);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-color-wheel-hex-input:hover:not(:focus) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-color-wheel-hex-input:hover:not(:focus) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-color-wheel-hex-input:focus {
 	border-color: var(--moka-color-primary);

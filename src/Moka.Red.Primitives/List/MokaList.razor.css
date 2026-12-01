@@ -64,7 +64,6 @@
 
 .moka-list ::deep .moka-list-item--disabled {
 	opacity: 0.5;
-	cursor: not-allowed;
 	pointer-events: none;
 }
 

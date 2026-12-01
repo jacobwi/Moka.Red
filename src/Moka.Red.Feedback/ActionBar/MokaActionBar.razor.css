@@ -30,7 +30,8 @@
 	font-family: var(--moka-font-family);
 	font-size: var(--moka-font-size-base);
 	pointer-events: auto;
-	animation: moka-action-bar-in var(--moka-transition-slow);
+	/* A fade, not a slide: a transform here, even for the length of the animation, would hold a tooltip inside the bar. */
+	animation: moka-fade-in var(--moka-transition-slow);
 }
 
 .moka-action-bar__body {
@@ -115,15 +116,4 @@
 
 .moka-action-bar__ring-text {
 	position: relative;
-}
-
-/* Opacity only: a transform here, even for the length of the animation, would hold a tooltip inside the bar. */
-@keyframes moka-action-bar-in {
-	from {
-		opacity: 0;
-	}
-
-	to {
-		opacity: 1;
-	}
 }

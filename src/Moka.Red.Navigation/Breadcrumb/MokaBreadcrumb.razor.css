@@ -63,10 +63,6 @@
 	font-size: var(--moka-font-size-xs);
 }
 
-::deep .moka-breadcrumb-item__ellipsis {
-	color: var(--moka-color-on-surface-tertiary);
-}
-
 ::deep .moka-breadcrumb-item__icon {
 	opacity: 0.75;
 }

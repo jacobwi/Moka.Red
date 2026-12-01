@@ -21,7 +21,7 @@
 
 /* FadeIn */
 .moka-stagger.moka-stagger--fade-in > .moka-stagger-item {
-	animation-name: moka-stagger-fade-in;
+	animation-name: moka-fade-in;
 }
 
 /* SlideUp */
@@ -42,15 +42,6 @@
 /* ============================================================
    Keyframes
    ============================================================ */
-
-@keyframes moka-stagger-fade-in {
-	from {
-		opacity: 0;
-	}
-	to {
-		opacity: 1;
-	}
-}
 
 @keyframes moka-stagger-slide-up {
 	from {

@@ -12,7 +12,7 @@
 
 .moka-drop-overlay[data-moka-active] {
 	display: grid;
-	animation: moka-drop-overlay-in var(--moka-transition-fast);
+	animation: moka-fade-in var(--moka-transition-fast);
 }
 
 /* A form control doesn't stretch between insets, so it gets a width and a height. */
@@ -61,11 +61,6 @@
 	font-family: var(--moka-font-family-mono);
 	font-size: var(--moka-font-size-xs);
 	color: var(--moka-color-on-surface-tertiary);
-}
-
-@keyframes moka-drop-overlay-in {
-	from { opacity: 0; }
-	to { opacity: 1; }
 }
 
 /* The looks past Standard. Each draws a box of its own, so nothing above reaches it, and works on every preset. */

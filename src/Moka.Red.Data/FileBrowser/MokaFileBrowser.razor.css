@@ -153,12 +153,7 @@
 	flex: 1 1 auto;
 	padding: var(--moka-spacing-md);
 	overflow: hidden;
-	animation: moka-file-browser-appear var(--moka-transition-normal) var(--moka-transition-slow) backwards;
-}
-
-@keyframes moka-file-browser-appear {
-	from { opacity: 0; }
-	to { opacity: 1; }
+	animation: moka-fade-in var(--moka-transition-normal) var(--moka-transition-slow) backwards;
 }
 
 .moka-file-browser__head {
@@ -1487,6 +1482,12 @@ button.moka-file-browser__heading:focus-visible {
 }
 
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
+
+.moka-gate .moka-file-browser__path-input:hover:not(:focus) { border-color: var(--moka-color-outline-hover); }
+.moka-gate .moka-file-browser__path-input:focus { border-color: var(--moka-color-primary); }
+
+.moka-gate .moka-file-browser__path-input[aria-invalid="true"],
+.moka-gate .moka-file-browser__path-input[aria-invalid="true"]:hover:not(:focus) { border-color: var(--moka-color-error); }
 
 /* A crumb and a column heading are at least --moka-target-min tall to a finger. The new design's breadcrumb row and
    column head already have the room, so nothing moves. */

@@ -87,8 +87,8 @@
 }
 
 .moka-taginput-input::placeholder {
-	color: var(--moka-color-on-surface);
-	opacity: 0.4;
+	color: var(--moka-color-on-surface-tertiary);
+	opacity: 1;
 }
 
 /* Clear all */
@@ -167,13 +167,14 @@
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
 
 .moka-gate .moka-taginput-container {
+	border-color: var(--moka-color-outline-strong);
 	min-height: var(--moka-control-height);
 	padding: var(--moka-spacing-xs) var(--moka-input-padding);
 	background: var(--moka-color-surface-2);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-taginput-container:hover:not(:focus-within) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-taginput-container:hover:not(:focus-within) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-taginput-container:focus-within {
 	border-color: var(--moka-color-primary);
@@ -239,6 +240,9 @@
 	color: var(--moka-popup-row-hover-color, var(--moka-popup-color, inherit));
 	box-shadow: var(--moka-popup-row-hover-shadow, none);
 }
+
+.moka-gate .moka-taginput--error .moka-taginput-container,
+.moka-gate .moka-taginput--error .moka-taginput-container:hover:not(:focus-within) { border-color: var(--moka-color-error); }
 
 .moka-gate .moka-taginput--error .moka-taginput-container:focus-within {
 	box-shadow: var(--moka-focus-ring-error);

@@ -34,7 +34,7 @@ public class GateThemeTests
 
 	[Theory]
 	[InlineData("--moka-color-surface-raised: #141B29")]
-	[InlineData("--moka-color-outline-strong: #2C3850")]
+	[InlineData("--moka-color-outline-strong: #5F6C87")]
 	[InlineData("--moka-color-primary-bg: #172243")]
 	[InlineData("--moka-color-primary-row: color-mix(in srgb, var(--moka-color-primary) 12%, var(--moka-color-background))")]
 	[InlineData("--moka-color-success-bg: #13281F")]
@@ -56,7 +56,7 @@ public class GateThemeTests
 	[InlineData("--moka-main-padding: 28px 32px 120px")]
 	[InlineData("--moka-shadow-1: 0 0 transparent")]
 	[InlineData("--moka-shadow-popup: 0 18px 40px rgba(0, 0, 0, 0.45)")]
-	[InlineData("--moka-focus-ring: 0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-color-primary)")]
+	[InlineData("--moka-focus-ring: 0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-focus-color)")]
 	[InlineData("--moka-focus-glow: 0 0 0 3px var(--moka-color-primary-focus)")]
 	[InlineData("--moka-transition-normal: 150ms ease-out")]
 	[InlineData("--moka-opacity-disabled: 0.55")]

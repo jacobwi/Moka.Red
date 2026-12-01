@@ -125,7 +125,7 @@ public class MokaCodeBlockHighlighterTests : BunitContext
 		Assert.Empty(cut.FindAll(".moka-code-block__token"));
 	}
 
-	// Each kind reads its --moka-code-* token, with an existing color to fall back on until the theme sets the token.
+	// Each kind reads its --moka-code-* token, falling back to the token's own default from moka.css.
 	[Theory]
 	[InlineData("tag", "--moka-code-tag")]
 	[InlineData("attribute", "--moka-code-attribute")]
@@ -145,8 +145,7 @@ public class MokaCodeBlockHighlighterTests : BunitContext
 	{
 		string color = ScopedCss.Declarations(Stylesheet, $".moka-code-block__line ::deep .moka-code-block__token--{kind}")["color"];
 
-		Assert.StartsWith($"var({token}, ", color, StringComparison.Ordinal);
-		Assert.Contains("--moka-color-", color, StringComparison.Ordinal);
+		Assert.StartsWith($"var({token}, var(--moka-", color, StringComparison.Ordinal);
 	}
 
 	[Fact]

@@ -77,6 +77,11 @@
 	border-color: var(--moka-color-primary);
 }
 
+.moka-transfer-list-search-input::placeholder {
+	color: var(--moka-color-on-surface-tertiary);
+	opacity: 1;
+}
+
 /* ============================================================
    Items list
    ============================================================ */
@@ -226,14 +231,14 @@
 
 .moka-gate .moka-transfer-list-search-input {
 	padding: var(--moka-spacing-xs) var(--moka-spacing-md);
-	border-color: var(--moka-color-outline);
+	border-color: var(--moka-color-outline-strong);
 	border-radius: var(--moka-radius-md);
 	background: var(--moka-color-surface-2);
 	font-size: var(--moka-font-size-base);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-transfer-list-search-input:hover { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-transfer-list-search-input:hover { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-transfer-list-search-input:focus {
 	border-color: var(--moka-color-primary);

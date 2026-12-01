@@ -6,7 +6,7 @@
 	z-index: -1;
 	background: var(--moka-color-backdrop);
 	backdrop-filter: blur(var(--moka-backdrop-blur));
-	animation: moka-dialog-backdrop-in 0.15s ease-out;
+	animation: moka-fade-in 0.15s ease-out;
 }
 
 /* Backdrop effects. The rule above is Default: the dimmed page with the standard blur. */
@@ -303,11 +303,6 @@
 		max-height: 90vh;
 		max-height: 90dvh;
 	}
-}
-
-@keyframes moka-dialog-backdrop-in {
-	from { opacity: 0; }
-	to { opacity: 1; }
 }
 
 @keyframes moka-dialog-backdrop-out {

@@ -53,8 +53,8 @@
 }
 
 .moka-log-viewer__search-input::placeholder {
-	color: var(--moka-color-on-surface);
-	opacity: 0.4;
+	color: var(--moka-color-on-surface-tertiary);
+	opacity: 1;
 }
 
 /* Level filter buttons */
@@ -516,12 +516,12 @@
 	min-height: var(--moka-button-height-sm);
 	padding: 0 var(--moka-button-padding-sm);
 	background: var(--moka-color-surface-2);
-	border: 1px solid var(--moka-color-outline);
+	border: 1px solid var(--moka-color-outline-strong);
 	border-radius: var(--moka-radius-md);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-log-viewer__search:hover:not(:focus-within) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-log-viewer__search:hover:not(:focus-within) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-log-viewer__search:focus-within {
 	border-color: var(--moka-color-primary);
@@ -530,6 +530,7 @@
 }
 
 .moka-gate .moka-log-viewer__minimum {
+	border-color: var(--moka-color-outline-strong);
 	min-height: var(--moka-button-height-sm);
 	padding: 0 var(--moka-button-padding-sm);
 	border-radius: var(--moka-radius-md);
@@ -538,7 +539,7 @@
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-log-viewer__minimum:hover:not(:focus-visible) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-log-viewer__minimum:hover:not(:focus-visible) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-log-viewer__minimum:focus-visible {
 	border-color: var(--moka-color-primary);

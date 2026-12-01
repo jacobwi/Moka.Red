@@ -124,7 +124,7 @@
 }
 
 .moka-chart-plot__ytick--minor {
-	color: var(--moka-color-on-surface-tertiary, var(--moka-color-on-surface-variant));
+	color: var(--moka-color-on-surface-tertiary);
 }
 
 /* Labels inside sit just above their line, over the plot, so the plot takes the whole width. The grid keeps a line
@@ -283,7 +283,7 @@
 
 .moka-chart-plot--grid-hairlines .moka-chart-plot__gline--base,
 .moka-chart-plot--grid-baseline .moka-chart-plot__gline--base {
-	border-top-color: var(--moka-chart-axis, var(--moka-color-outline));
+	border-top-color: var(--moka-chart-axis, var(--moka-color-outline-variant));
 }
 
 .moka-chart-plot--grid-baseline .moka-chart-plot__gline:not(.moka-chart-plot__gline--base) {
@@ -292,7 +292,7 @@
 
 .moka-chart-plot--grid-dotted .moka-chart-plot__gline {
 	border-top-style: dotted;
-	border-top-color: var(--moka-chart-axis, var(--moka-color-outline));
+	border-top-color: var(--moka-chart-axis, var(--moka-color-outline-variant));
 }
 
 .moka-chart-plot--grid-dotted .moka-chart-plot__gline--base {
@@ -309,7 +309,7 @@
 	top: 0;
 	bottom: 0;
 	left: var(--_s);
-	border-left: var(--moka-border-width) solid var(--moka-chart-axis, var(--moka-color-outline));
+	border-left: var(--moka-border-width) solid var(--moka-chart-axis, var(--moka-color-outline-variant));
 }
 
 .moka-chart-plot--grid-baseline .moka-chart-plot__vline {
@@ -350,7 +350,7 @@
 	bottom: var(--_s);
 	left: 0;
 	height: var(--_w);
-	background: var(--moka-chart-band-2, color-mix(in srgb, var(--moka-color-on-surface) 8%, transparent));
+	background: var(--moka-chart-band-2, color-mix(in srgb, var(--moka-color-on-surface) 10%, transparent));
 }
 
 .moka-chart-plot__band-label {
@@ -477,7 +477,7 @@
 }
 
 .moka-chart-plot__marker:hover {
-	background: var(--moka-color-surface-hover, var(--moka-color-surface-variant));
+	background: var(--moka-color-surface-hover);
 }
 
 .moka-chart-plot__marker:focus-visible {
@@ -670,12 +670,12 @@
 
 .moka-chart-plot--grid-hairlines .moka-chart-plot__rlines > .moka-chart-plot__gline--base,
 .moka-chart-plot--grid-baseline .moka-chart-plot__rlines > .moka-chart-plot__gline--base {
-	border-left-color: var(--moka-chart-axis, var(--moka-color-outline));
+	border-left-color: var(--moka-chart-axis, var(--moka-color-outline-variant));
 }
 
 .moka-chart-plot--grid-dotted .moka-chart-plot__rlines > .moka-chart-plot__vgrid {
 	border-left-style: dotted;
-	border-left-color: var(--moka-chart-axis, var(--moka-color-outline));
+	border-left-color: var(--moka-chart-axis, var(--moka-color-outline-variant));
 }
 
 .moka-chart-plot--grid-dotted .moka-chart-plot__rlines > .moka-chart-plot__gline--base {
@@ -688,7 +688,7 @@
 	bottom: 0;
 	left: var(--_s);
 	width: var(--_w);
-	background: var(--moka-chart-band-2, color-mix(in srgb, var(--moka-color-on-surface) 8%, transparent));
+	background: var(--moka-chart-band-2, color-mix(in srgb, var(--moka-color-on-surface) 10%, transparent));
 }
 
 .moka-chart-plot__vthreshold {

@@ -34,8 +34,8 @@
 }
 
 .moka-timepicker-input::placeholder {
-	color: var(--moka-color-on-surface);
-	opacity: 0.4;
+	color: var(--moka-color-on-surface-tertiary);
+	opacity: 1;
 }
 
 .moka-timepicker-input--sm {
@@ -231,12 +231,13 @@
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
 
 .moka-gate .moka-timepicker-input {
+	border-color: var(--moka-color-outline-strong);
 	background: var(--moka-color-surface-2);
 	padding-right: calc(var(--moka-input-padding) * 3);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-timepicker-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-timepicker-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-timepicker-input:focus {
 	border-color: var(--moka-color-primary);
@@ -317,10 +318,15 @@
 .moka-gate .moka-timepicker-clear { color: var(--moka-popup-danger, var(--moka-color-error-soft)); }
 .moka-gate .moka-timepicker-clear:hover { background: var(--moka-color-error-bg); }
 
+.moka-gate .moka-field--error .moka-timepicker-input,
+.moka-gate .moka-field--error .moka-timepicker-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-error); }
+
 .moka-gate .moka-field--error .moka-timepicker-input:focus {
 	border-color: var(--moka-color-error);
 	box-shadow: var(--moka-focus-ring-error);
 	outline: var(--moka-focus-width) solid transparent;
 }
 
-.moka-gate .moka-timepicker-input--invalid.moka-timepicker-input:not(:disabled) { border-color: var(--moka-color-error); }
+.moka-gate .moka-timepicker-input--invalid:not(:disabled),
+.moka-gate .moka-timepicker-input--invalid:hover:not(:disabled, :focus),
+.moka-gate .moka-timepicker-input--invalid:focus { border-color: var(--moka-color-error); }

@@ -127,6 +127,7 @@
 }
 
 .moka-gate .moka-otp-digit {
+	border-color: var(--moka-color-outline-strong);
 	background: var(--moka-color-surface-2);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
@@ -134,7 +135,7 @@
 .moka-gate .moka-otp-field { font-size: var(--moka-font-size-lg); }
 
 .moka-gate .moka-otp:not(.moka-otp--disabled) .moka-otp-inputs:hover:not(:focus-within) .moka-otp-digit {
-	border-color: var(--moka-color-outline-strong);
+	border-color: var(--moka-color-outline-hover);
 }
 
 .moka-gate .moka-otp-digit[data-moka-caret],
@@ -146,6 +147,7 @@
 
 .moka-gate .moka-otp--disabled .moka-otp-inputs { opacity: var(--moka-opacity-disabled); }
 
+.moka-gate .moka-otp--error .moka-otp-digit,
 .moka-gate .moka-otp.moka-otp--error .moka-otp-inputs:hover:not(:focus-within) .moka-otp-digit { border-color: var(--moka-color-error); }
 
 .moka-gate .moka-otp--error .moka-otp-digit[data-moka-caret],

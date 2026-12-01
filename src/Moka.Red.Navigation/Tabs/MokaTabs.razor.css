@@ -178,7 +178,7 @@
 }
 
 .moka-tabs > .moka-tabs__panel:focus-visible {
-	outline: 2px solid var(--moka-color-primary);
+	outline: var(--moka-focus-width) solid var(--moka-color-primary);
 	outline-offset: 2px;
 	border-radius: var(--moka-radius-md);
 }

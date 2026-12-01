@@ -5,7 +5,7 @@
 }
 
 .moka-dropdown-menu {
-	padding: var(--moka-spacing-xxs, 2px) 0;
+	padding: var(--moka-spacing-xxs) 0;
 	min-width: 160px;
 }
 

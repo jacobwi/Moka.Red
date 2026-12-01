@@ -123,6 +123,7 @@
 
 .moka-emoji-panel__query::placeholder {
 	color: var(--moka-color-on-surface-tertiary);
+	opacity: 1;
 }
 
 .moka-emoji-panel__top ::deep .moka-emoji-panel__tone-tip {
@@ -569,10 +570,14 @@
 }
 
 .moka-gate .moka-emoji-panel__search {
+	border-color: var(--moka-color-outline-strong);
 	background: var(--moka-color-surface-2);
 }
 
+.moka-gate .moka-emoji-panel__search:hover:not(:focus-within) { border-color: var(--moka-color-outline-hover); }
+
 .moka-gate .moka-emoji-panel__search:focus-within {
+	border-color: var(--moka-color-primary);
 	box-shadow: 0 0 0 var(--moka-spacing-xs) var(--moka-color-primary-ring);
 	outline: var(--moka-focus-width) solid transparent;
 }

@@ -44,8 +44,8 @@ public sealed partial record MokaPalette
 
 		Outline = "#222C3E",
 		OutlineVariant = "#1B2433",
-		OutlineStrong = "#2C3850",
-		OutlineHover = "#36435E",
+		OutlineStrong = "#5F6C87",
+		OutlineHover = "#6A7997",
 		Backdrop = "rgba(6, 9, 14, 0.78)",
 
 		SurfaceHover = "#1A2234",
@@ -55,8 +55,8 @@ public sealed partial record MokaPalette
 		NeutralBg = "#1F2840",
 
 		OnSurface2 = "#C3CADA",
-		OnSurfaceTertiary = "#6B778C",
-		OnSurfaceQuaternary = "#3A4558",
+		OnSurfaceTertiary = "#7D899F",
+		OnSurfaceQuaternary = "#616C81",
 		Icon = "#7C879C",
 
 		Lift = "white",
@@ -132,8 +132,8 @@ public sealed partial record MokaPalette
 
 		Outline = "#DCE2EB",
 		OutlineVariant = "#E6EAF1",
-		OutlineStrong = "#C8D0DC",
-		OutlineHover = "#AEB8C8",
+		OutlineStrong = "#838A95",
+		OutlineHover = "#747D8C",
 		Backdrop = "rgba(22, 28, 42, 0.36)",
 
 		SurfaceHover = "#EBEFF5",
@@ -144,7 +144,7 @@ public sealed partial record MokaPalette
 
 		OnSurface2 = "#2F3A4C",
 		OnSurfaceTertiary = "#626D80",
-		OnSurfaceQuaternary = "#B6BFCC",
+		OnSurfaceQuaternary = "#828A97",
 		Icon = "#66718A",
 
 		Lift = "black",
@@ -200,8 +200,8 @@ public sealed partial record MokaPalette
 
 		Outline = "#27272D",
 		OutlineVariant = "#1F1F24",
-		OutlineStrong = "#33333A",
-		OutlineHover = "#44444C",
+		OutlineStrong = "#686970",
+		OutlineHover = "#76767E",
 		Backdrop = "rgba(8, 8, 10, 0.78)",
 
 		SurfaceHover = "#1F1F24",
@@ -211,8 +211,8 @@ public sealed partial record MokaPalette
 		NeutralBg = "#26262C",
 
 		OnSurface2 = "#C8C8CF",
-		OnSurfaceTertiary = "#82828C",
-		OnSurfaceQuaternary = "#44444C",
+		OnSurfaceTertiary = "#868690",
+		OnSurfaceQuaternary = "#696972",
 		Icon = "#8A8A94",
 
 		Knob = "#ECECEF"
@@ -233,8 +233,8 @@ public sealed partial record MokaPalette
 
 		Outline = "#DFDFE3",
 		OutlineVariant = "#E8E8EB",
-		OutlineStrong = "#CCCCD2",
-		OutlineHover = "#B2B2BA",
+		OutlineStrong = "#87878C",
+		OutlineHover = "#797981",
 		Backdrop = "rgba(22, 22, 28, 0.36)",
 
 		SurfaceHover = "#EBEBEE",
@@ -245,7 +245,7 @@ public sealed partial record MokaPalette
 
 		OnSurface2 = "#33333A",
 		OnSurfaceTertiary = "#666670",
-		OnSurfaceQuaternary = "#BBBBC2",
+		OnSurfaceQuaternary = "#87878D",
 		Icon = "#6C6C76"
 	};
 
@@ -276,7 +276,9 @@ public sealed partial record MokaPalette
 
 		OnSurface2 = "#C8C8CF",
 		OnSurfaceTertiary = "#84848E",
-		OnSurfaceQuaternary = "#40404A",
+		OnSurfaceQuaternary = "#61616C",
+		OutlineStrong = "#62626A",
+		OutlineHover = "#6E6E76",
 		Icon = "#84848E",
 
 		Knob = "#E8E8EC"
@@ -300,17 +302,15 @@ public sealed partial record MokaPalette
 	internal static MokaAccent AccentOf(MokaSurfaces surfaces) =>
 		surfaces == MokaSurfaces.BlueGrey ? MokaAccent.Blue : MokaAccent.Red;
 
-	// Near black's borders are the accent at a low alpha, so they move with the accent. The other families' borders are
-	// greys of their own.
+	// Near black's dividers are the accent at a low alpha, so they move with the accent. The edges of controls are greys at
+	// 3:1, since an accent tint reaches that only at 70 to 85% alpha, which reads as the accent itself on every field.
 	internal MokaPalette WithSurfaceBorders(MokaSurfaces surfaces, string accent, bool isDark) =>
 		surfaces != MokaSurfaces.NearBlack || !MokaColorMath.TryParseHex(accent, out _, out _, out _)
 			? this
 			: this with
 			{
 				Outline = MokaColorMath.Rgba(accent, isDark ? 0.12 : 0.16),
-				OutlineVariant = MokaColorMath.Rgba(accent, isDark ? 0.06 : 0.10),
-				OutlineStrong = MokaColorMath.Rgba(accent, isDark ? 0.24 : 0.30),
-				OutlineHover = MokaColorMath.Rgba(accent, isDark ? 0.32 : 0.42)
+				OutlineVariant = MokaColorMath.Rgba(accent, isDark ? 0.06 : 0.10)
 			};
 
 	// PrimaryRow, PrimaryRing and the other mixes read --moka-color-primary, so they follow on their own.
@@ -344,9 +344,8 @@ public sealed partial record MokaPalette
 		OutlineVariant = normal.OutlineVariant
 	};
 
-	// The high contrast text and borders of each surface family. The hover border and the marks of what is off (an
-	// unchecked box's edge, an off switch's track) reach 3:1 on the surfaces and the page, as WCAG 1.4.11 asks of a
-	// control's edge and state, and the hover border stays stronger than the resting one.
+	// The high contrast text and borders of each surface family: every edge and off mark above the normal palette's 3:1
+	// (the resting edge 3.6:1, the hover 4.5:1), the hover stronger than the rest.
 	internal MokaPalette WithHighContrast(bool isDark, MokaSurfaces surfaces) =>
 		(surfaces, isDark) switch
 		{
@@ -359,10 +358,10 @@ public sealed partial record MokaPalette
 			Secondary = "#BFBFC8",
 			Icon = "#A8A8B2",
 			OnSurfaceTertiary = "#9C9CA6",
-			OnSurfaceQuaternary = "#66666F",
+			OnSurfaceQuaternary = "#76767F",
 			Outline = "#44444C",
-			OutlineStrong = "#56565F",
-			OutlineHover = "#6A6A73",
+			OutlineStrong = "#75757F",
+			OutlineHover = "#86868F",
 			OutlineVariant = "#33333A"
 		},
 		(MokaSurfaces.Graphite or MokaSurfaces.NearBlack, false) => this with
@@ -374,10 +373,10 @@ public sealed partial record MokaPalette
 			Secondary = "#44444C",
 			Icon = "#52525B",
 			OnSurfaceTertiary = "#52525B",
-			OnSurfaceQuaternary = "#85858D",
+			OnSurfaceQuaternary = "#797981",
 			Outline = "#BCBCC4",
-			OutlineStrong = "#A0A0A9",
-			OutlineHover = "#808088",
+			OutlineStrong = "#797982",
+			OutlineHover = "#6A6A72",
 			OutlineVariant = "#D0D0D6"
 		},
 		(_, true) => this with
@@ -389,10 +388,10 @@ public sealed partial record MokaPalette
 			Secondary = "#BAC3D4",
 			Icon = "#A3ADBF",
 			OnSurfaceTertiary = "#97A2B6",
-			OnSurfaceQuaternary = "#5E6A82",
+			OnSurfaceQuaternary = "#6C7991",
 			Outline = "#3A4762",
-			OutlineStrong = "#48577A",
-			OutlineHover = "#5F6B84",
+			OutlineStrong = "#68789D",
+			OutlineHover = "#7C89A3",
 			OutlineVariant = "#2C374C"
 		},
 		(_, false) => this with
@@ -404,10 +403,10 @@ public sealed partial record MokaPalette
 			Secondary = "#3E4859",
 			Icon = "#4C566A",
 			OnSurfaceTertiary = "#4C566A",
-			OnSurfaceQuaternary = "#7E8899",
+			OnSurfaceQuaternary = "#737D8E",
 			Outline = "#B9C3D3",
-			OutlineStrong = "#9DA9BC",
-			OutlineHover = "#7B8596",
+			OutlineStrong = "#727D8F",
+			OutlineHover = "#636D7D",
 			OutlineVariant = "#CDD4DF"
 		}
 		};

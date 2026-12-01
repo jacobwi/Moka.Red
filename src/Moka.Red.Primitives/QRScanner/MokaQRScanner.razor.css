@@ -87,7 +87,7 @@
 	right: var(--moka-spacing-xs);
 	top: 6%;
 	height: 88%;
-	animation: moka-qr-scanner-beam 2.2s ease-in-out infinite alternate;
+	animation: moka-scan-down 2.2s ease-in-out infinite alternate;
 }
 
 .moka-qr-scanner__beam::before {
@@ -97,11 +97,6 @@
 	height: var(--moka-border-width);
 	background: var(--moka-color-primary);
 	box-shadow: 0 0 0.625rem var(--moka-color-primary);
-}
-
-@keyframes moka-qr-scanner-beam {
-	from { transform: translateY(0); }
-	to { transform: translateY(100%); }
 }
 
 .moka-qr-scanner__cover {

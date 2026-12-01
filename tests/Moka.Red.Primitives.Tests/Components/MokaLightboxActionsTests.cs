@@ -263,7 +263,7 @@ public sealed partial class MokaLightboxActionsTests : BunitContext
 		Assert.Empty(Pixels().Matches(css).Select(match => match.Value));
 		Assert.Empty(Times().Matches(css).Select(match => match.Value));
 		Assert.Equal("var(--moka-shadow-modal)", ScopedCss.Declarations(Stylesheet, ".moka-lightbox-image")["box-shadow"]);
-		Assert.Equal("moka-lightbox-in var(--moka-transition-normal)",
+		Assert.Equal("moka-fade-in var(--moka-transition-normal)",
 			ScopedCss.Declarations(Stylesheet, ".moka-lightbox")["animation"]);
 		Assert.Equal("var(--moka-radius-full)",
 			ScopedCss.Declarations(Stylesheet, ".moka-lightbox ::deep .moka-lightbox-action")["border-radius"]);

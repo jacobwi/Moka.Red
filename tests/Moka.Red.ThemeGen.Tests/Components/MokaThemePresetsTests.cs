@@ -117,7 +117,9 @@ public class MokaThemePresetsTests : BunitContext
 		// A palette color a preset leaves out keeps its initializer value. Reflection finds the
 		// initializer values, so a color added to MokaPalette later is checked too.
 		MokaPalette initializerValues = Activator.CreateInstance<MokaPalette>();
-		MokaPalette palette = Presets()[name].Palette;
+		MokaTheme preset = Presets()[name];
+		MokaPalette palette = preset.Palette;
+		MokaPalette sameScheme = preset.IsDark ? MokaPalette.Dark : MokaPalette.Light;
 
 		// An initializer both built-in palettes keep does not depend on the scheme, such as one that reads
 		// another token, so a preset may keep it too.
@@ -125,7 +127,9 @@ public class MokaThemePresetsTests : BunitContext
 			         .Where(p => p.GetCustomAttribute<RequiredMemberAttribute>() is null)
 			         .Where(p => !Equals(p.GetValue(MokaPalette.Dark), p.GetValue(MokaPalette.Light))))
 		{
-			Assert.True(!Equals(property.GetValue(initializerValues), property.GetValue(palette)),
+			// A value the built-in palette of the preset's own scheme has too is chosen, whatever the initializer says.
+			Assert.True(!Equals(property.GetValue(initializerValues), property.GetValue(palette)) ||
+			            Equals(property.GetValue(sameScheme), property.GetValue(palette)),
 				$"{name}: {property.Name} kept the MokaPalette initializer value {property.GetValue(palette)}.");
 		}
 	}

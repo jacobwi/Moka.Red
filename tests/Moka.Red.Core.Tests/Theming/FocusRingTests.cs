@@ -9,7 +9,7 @@ namespace Moka.Red.Core.Tests.Theming;
 public sealed class FocusRingTests
 {
 	private const double Indicator = 3;
-	private const string Ring = "0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-color-primary)";
+	private const string Ring = "0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-focus-color)";
 	private const string ErrorRing = "0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-color-error)";
 	private const string InnerGlow = "inset 0 0 12px var(--moka-color-primary-glow)";
 
@@ -33,6 +33,27 @@ public sealed class FocusRingTests
 
 		Assert.Equal(name == "Dark" ? $"{Ring}, {InnerGlow}" : Ring, ring);
 	}
+
+	// The original design takes an accent as given, so a near-black accent on its dark page drew the ring at 1.01:1; such
+	// an accent hands the ring to the text color.
+	[Theory]
+	[InlineData(true, "#141026")]
+	[InlineData(false, "#F4F0FF")]
+	[InlineData(false, "#FFEB3B")]
+	public void AnAccentThatDoesntShowOnThePage_HandsTheRingToTheTextColor(bool dark, string accent)
+	{
+		MokaTheme theme = (dark ? MokaTheme.Dark : MokaTheme.Light).WithAccent(accent);
+
+		Assert.Equal("var(--moka-color-on-surface)", theme.ToTokenMap()["--moka-focus-color"]);
+		Assert.True(theme.TryResolveColor("--moka-focus-color", out MokaSrgb ring));
+		Assert.True(theme.TryResolveColor("--moka-color-surface", out MokaSrgb surface));
+		Assert.True(MokaContrast.Ratio(ring, surface) >= Indicator);
+	}
+
+	[Theory]
+	[MemberData(nameof(Presets))]
+	public void TheFocusColor_IsTheAccent_OnEveryPreset(string name, bool highContrast) =>
+		Assert.Equal("var(--moka-color-primary)", Theme(name, highContrast).ToTokenMap()["--moka-focus-color"]);
 
 	[Theory]
 	[MemberData(nameof(Presets))]

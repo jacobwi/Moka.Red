@@ -10,7 +10,7 @@
 	background: var(--moka-color-backdrop);
 	backdrop-filter: blur(var(--moka-backdrop-blur));
 	z-index: var(--moka-z-modal-backdrop);
-	animation: moka-drawer-backdrop-in var(--moka-transition-fast);
+	animation: moka-fade-in var(--moka-transition-fast);
 }
 
 /* ============================================================
@@ -62,7 +62,7 @@
 	left: 0;
 	right: 0;
 	max-height: 100vh;
-	animation: moka-drawer-slide-bottom var(--moka-transition-slow);
+	animation: moka-slide-up var(--moka-transition-slow);
 }
 
 /* ============================================================
@@ -163,11 +163,6 @@
    Slide animations
    ============================================================ */
 
-@keyframes moka-drawer-backdrop-in {
-	from { opacity: 0; }
-	to { opacity: 1; }
-}
-
 @keyframes moka-drawer-slide-left {
 	from { transform: translateX(-100%); }
 	to { transform: translateX(0); }
@@ -180,11 +175,6 @@
 
 @keyframes moka-drawer-slide-top {
 	from { transform: translateY(-100%); }
-	to { transform: translateY(0); }
-}
-
-@keyframes moka-drawer-slide-bottom {
-	from { transform: translateY(100%); }
 	to { transform: translateY(0); }
 }
 

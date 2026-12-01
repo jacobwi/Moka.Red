@@ -87,7 +87,6 @@
 /* Disabled, one segment or the whole control */
 .moka-segmented ::deep .moka-segment--disabled {
 	opacity: var(--moka-opacity-disabled);
-	cursor: not-allowed;
 	pointer-events: none;
 }
 

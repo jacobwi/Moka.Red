@@ -107,6 +107,33 @@ public sealed partial class FocusOutlineTests
 		yield return head[start..].Trim();
 	}
 
+	// The focus width is a token, so a focus outline written as a literal 2px wouldn't follow a theme that changes it.
+	[Fact]
+	public void AFocusOutline_TakesItsWidthFromTheToken()
+	{
+		List<string> found = [];
+		string src = FindSrc();
+		foreach (string file in Directory.EnumerateFiles(src, "*.css", SearchOption.AllDirectories))
+		{
+			string relative = Path.GetRelativePath(src, file);
+			if (IsBuildOutput(relative))
+			{
+				continue;
+			}
+
+			string css = Comment().Replace(File.ReadAllText(file), " ");
+			foreach (Match rule in Rule().Matches(css))
+			{
+				if (rule.Groups[1].Value.Contains(":focus", StringComparison.Ordinal) && LiteralFocusWidth().IsMatch(rule.Groups[2].Value))
+				{
+					found.Add($"{relative}: {string.Join(' ', rule.Groups[1].Value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))}");
+				}
+			}
+		}
+
+		Assert.True(found.Count == 0, string.Join(Environment.NewLine, found));
+	}
+
 	private static bool IsBuildOutput(string relative) =>
 		relative.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
 		|| relative.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal);
@@ -142,4 +169,7 @@ public sealed partial class FocusOutlineTests
 
 	[GeneratedRegex(@"(?:^|[;{\s])box-shadow\s*:\s*([^;]*)")]
 	private static partial Regex BoxShadow();
+
+	[GeneratedRegex(@"(^|[;{\s])outline(-width)?\s*:[^;]*(?<![\w.-])2px")]
+	private static partial Regex LiteralFocusWidth();
 }

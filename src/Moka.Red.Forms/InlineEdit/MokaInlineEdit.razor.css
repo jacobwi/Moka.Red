@@ -118,7 +118,7 @@
 	inset-inline-end: var(--moka-spacing-sm);
 	display: inline-flex;
 	color: var(--moka-color-on-surface-tertiary);
-	animation: moka-inline-edit-spin 1s linear infinite;
+	animation: moka-turn 1s linear infinite;
 }
 
 .moka-inline-edit__error {
@@ -126,10 +126,6 @@
 	font-size: var(--moka-font-size-xs);
 	color: var(--moka-color-error);
 	white-space: normal;
-}
-
-@keyframes moka-inline-edit-spin {
-	to { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {

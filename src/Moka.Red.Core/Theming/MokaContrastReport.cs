@@ -129,7 +129,7 @@ public sealed class MokaContrastReport
 		const MokaContrastRequirement graphics = MokaContrastRequirement.Graphics;
 		const MokaContrastRequirement info = MokaContrastRequirement.Informational;
 
-		foreach (string ground in new[] { "surface", "surface-variant", "background", "surface-2" })
+		foreach (string ground in new[] { "surface", "surface-variant", "background", "surface-2", "surface-hover" })
 		{
 			string on = $"--moka-color-{ground}";
 			yield return ("--moka-color-on-surface", on, text, true, "Body text");
@@ -172,8 +172,8 @@ public sealed class MokaContrastReport
 			yield return ($"--moka-code-{part}", code, text, false, $"Code: {part}, in a label ink");
 		}
 
-		yield return ("--moka-code-comment", code, graphics, true, "Code: comments");
-		yield return ("--moka-code-punctuation", code, graphics, true, "Code: punctuation");
+		yield return ("--moka-code-comment", code, text, true, "Code: comments");
+		yield return ("--moka-code-punctuation", code, text, true, "Code: punctuation");
 
 		for (int i = 0; i < MokaLabelPalette.Names.Count; i += 3)
 		{
@@ -184,7 +184,21 @@ public sealed class MokaContrastReport
 
 		yield return ("--moka-color-outline-strong", "--moka-color-surface", graphics, true, "The edge of buttons and key caps on cards");
 		yield return ("--moka-color-outline-strong", "--moka-color-background", graphics, true, "The edge of buttons and key caps on the page");
-		yield return ("--moka-color-outline", "--moka-color-surface", more ? graphics : info, true, "Field borders");
+		bool gate = theme.Look == MokaLook.Gate;
+		if (gate)
+		{
+			yield return ("--moka-color-outline-strong", "--moka-color-surface-2", graphics, true, "A field's edge against its fill");
+			yield return ("--moka-color-on-surface-quaternary", "--moka-color-surface", graphics, true, "Marks of what is off on cards: an unchecked box's edge, an off switch");
+			yield return ("--moka-color-on-surface-quaternary", "--moka-color-background", graphics, true, "Marks of what is off on the page");
+			yield return ("--moka-color-outline", "--moka-color-surface", info, true, "Card borders");
+		}
+		else
+		{
+			yield return ("--moka-color-outline", "--moka-color-surface", more ? graphics : info, true, "Field borders");
+		}
+
+		yield return ("--moka-focus-color", "--moka-color-surface", graphics, true, "The focus ring on cards");
+		yield return ("--moka-focus-color", "--moka-color-background", graphics, true, "The focus ring on the page");
 		yield return ("--moka-color-outline-variant", "--moka-color-surface", info, true, "Dividers and card edges");
 		yield return ("--moka-color-primary", "--moka-color-surface", info, true, "The accent as a mark on cards");
 		yield return ("--moka-color-primary", "--moka-color-background", info, true, "The accent as a mark on the page");

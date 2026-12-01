@@ -41,12 +41,12 @@ nested-root-declares: 0
 --moka-color-primary-border: rgba(239, 83, 80, 0.30)
 --moka-color-primary-border-dim: rgba(239, 83, 80, 0.12)
 --moka-color-primary-glow-faint: rgba(239, 83, 80, 0.04)
---moka-color-on-surface-tertiary: #6B778C
---moka-color-on-surface-quaternary: #3A4558
+--moka-color-on-surface-tertiary: #7D899F
+--moka-color-on-surface-quaternary: #616C81
 --moka-color-surface-raised: #141B29
 --moka-color-neutral-bg: #1F2840
---moka-color-outline-strong: #2C3850
---moka-color-outline-hover: #36435E
+--moka-color-outline-strong: #5F6C87
+--moka-color-outline-hover: #6A7997
 --moka-color-on-surface-2: #C3CADA
 --moka-color-icon: #7C879C
 --moka-color-lift: white
@@ -275,7 +275,7 @@ nested-root-declares: 0
 --moka-focus-color: var(--moka-color-primary)
 --moka-focus-width: 2px
 --moka-border-width: 1px
---moka-focus-ring: 0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-color-primary)
+--moka-focus-ring: 0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-focus-color)
 --moka-focus-glow: 0 0 0 3px var(--moka-color-primary-focus)
 --moka-focus-ring-error: 0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-color-error)
 --moka-selected-glow: inset 0 0 0 1px var(--moka-color-primary-ring), inset 0 0 18px var(--moka-color-primary-glow)

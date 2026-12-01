@@ -8,7 +8,7 @@
 	display: inline-flex;
 	align-items: baseline;
 	overflow: hidden;
-	font-family: var(--moka-font-family-mono, var(--moka-font-family));
+	font-family: var(--moka-font-family-mono);
 	font-weight: var(--moka-font-weight-bold);
 	line-height: 1;
 }

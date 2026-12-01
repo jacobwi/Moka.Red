@@ -96,8 +96,8 @@
 }
 
 .moka-command-bar__search-input::placeholder {
-	color: var(--moka-color-on-surface-variant);
-	opacity: 0.6;
+	color: var(--moka-color-on-surface-tertiary);
+	opacity: 1;
 }
 
 /* On a phone the search takes its own row under the start and end zones. */
@@ -137,12 +137,12 @@
 	color: var(--moka-color-icon);
 	padding: 0 var(--moka-input-padding);
 	background: var(--moka-color-surface-2);
-	border-color: var(--moka-color-outline);
+	border-color: var(--moka-color-outline-strong);
 	border-radius: var(--moka-radius-md);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-command-bar__search:hover { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-command-bar__search:hover { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-command-bar__search:focus-within {
 	border-color: var(--moka-color-primary);

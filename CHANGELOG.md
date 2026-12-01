@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Every preset now meets WCAG 2.2 AA for text (4.5:1) on the surfaces it sits on, and on the new design for the edges
+  and states of controls (3:1). This changes how some defaults look:
+  - `MokaTheme.Dark`: text on the accent and the error color is the page's dark ink (`#060608`, 5.8:1) instead of
+    white (3.49:1); captions and timestamps (`--moka-color-on-surface-tertiary`) are `#82828c` (was `#6a6a74`, 3.2:1).
+  - `MokaTheme.Light`: the accent is `#bc2828` (was `#d32f2f`) and success `#2a732e`, warning `#9d4f00`, info
+    `#0269a2` (warning and info were 2.7 and 3.9:1 as text and under white), so each reads on white and on its own soft
+    tint; links and accent text (`--moka-color-primary-light`) are `#ba2727` (was `#ff6659`, 2.9:1); captions are
+    `#6c6c6c`; placeholders read in the caption color (were on-surface at 40%, 2.5:1).
+  - The new design's presets: the edges of fields, buttons and key caps (`--moka-color-outline-strong`), their hover
+    edge and the marks of what is off (an unchecked box, an off switch: `--moka-color-on-surface-quaternary`) reach 3:1,
+    and every field rests on the strong edge (was 1.1 to 1.3:1); Gate and Crisp's captions are lighter. Dark's
+    placeholders read in the caption color too. Near black's
+    control edges are greys at 3:1 rather than the accent at a low alpha; its dividers keep the accent's tint.
+  - High contrast raises those edges and marks further (3.6:1 at rest, 4.5:1 on hover).
+  - An app that wants a value back pins the token with `WithToken`, for example
+    `MokaTheme.Dark.WithToken("--moka-color-on-primary", "#ffffff")`.
+- `WithAccent` on the original design picks white or the dark ink, whichever reads better on the accent, and on the
+  light scheme darkens the link shade until it reads (it mixed toward white).
+- `--moka-focus-ring` reads `--moka-focus-color`, which is the accent, or the text color where an accent doesn't reach
+  3:1 on the surface and the page (a near-black accent on the original dark design drew the ring at 1.01:1).
+- `CheckContrast()` checks more pairs: text on a hovered row, code comments and punctuation as text, and on the new
+  design a field's edge against its fill, the marks of what is off and the focus ring at 3:1. A theme built by hand
+  that passed before can fail these.
+- Seeds (`FromSeed`, `WithSeed`) solve their text against a hovered row too and their marks of what is off to 3:1.
+
 ### Fixed
 - Shadow tokens never hold `none` any more: no shadow is `0 0 transparent`. `none` is a whole `box-shadow` value, so a
   rule listing a token beside a ring of its own drew nothing: the color picker's handle and range thumbs lost their
@@ -23,8 +49,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the hover border was fainter than the resting one.
 - A grey accent no longer turns the Standard chart series into four greys: an accent that reads like the secondary
   grey or the text color takes the reference hues.
-- Donut shares read in the ink a bar's printed value uses, so they show on every segment color (white on the original
-  design's green segment was 1.67:1).
+- Values printed inside chart marks (bar values, stacked segment labels, waterfall steps) and donut shares read in black
+  or white by the mark's own color, worked out with CSS relative color, with today's ink where the browser can't. White
+  on the Reference palette's orange and teal was 3.1:1, on the original light design's grey 3.5:1, and donut shares were
+  in the accent's text color on every segment (1.67:1 on the original dark design's green).
+- A pressed Soft button's label reads in the color for text on the accent's tint (4.29:1 on RedLight before).
 - A `MokaTheme.Dark` or `Light` provider inside a new-design one no longer takes the outer provider's popup, tooltip
   and control height looks.
 - The new design's page-wide keyboard outline reads `--moka-focus-color`.

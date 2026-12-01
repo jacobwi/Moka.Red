@@ -13,7 +13,8 @@
 }
 
 .moka-dialog-prompt-input::placeholder {
-	color: var(--moka-color-on-surface-variant);
+	color: var(--moka-color-on-surface-tertiary);
+	opacity: 1;
 }
 
 .moka-dialog-prompt-input:hover {
@@ -36,7 +37,7 @@
 .moka-gate .moka-dialog-prompt-input {
 	height: var(--moka-control-height);
 	padding: 0 var(--moka-input-padding);
-	border-color: var(--moka-color-outline);
+	border-color: var(--moka-color-outline-strong);
 	border-radius: var(--moka-radius-md);
 	background: var(--moka-color-surface-2);
 	font-size: var(--moka-font-size-md);
@@ -48,7 +49,7 @@
 	opacity: 1;
 }
 
-.moka-gate .moka-dialog-prompt-input:hover { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-dialog-prompt-input:hover { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-dialog-prompt-input:focus {
 	border-color: var(--moka-color-primary);

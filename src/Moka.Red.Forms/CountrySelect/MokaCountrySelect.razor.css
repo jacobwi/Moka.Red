@@ -325,3 +325,7 @@
 .moka-gate .moka-country-grid__query {
 	font-size: var(--moka-font-size-base);
 }
+
+.moka-gate .moka-country-grid__search { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-country-grid__search:hover:not(:focus-within) { border-color: var(--moka-color-outline-hover); }
+.moka-gate .moka-country-grid__search:focus-within { border-color: var(--moka-color-primary); }

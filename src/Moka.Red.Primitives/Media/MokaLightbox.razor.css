@@ -12,7 +12,7 @@
 	align-items: center;
 	justify-content: center;
 	outline: none;
-	animation: moka-lightbox-in var(--moka-transition-normal);
+	animation: moka-fade-in var(--moka-transition-normal);
 	animation-timing-function: ease-out;
 }
 
@@ -196,11 +196,6 @@
 	gap: var(--moka-spacing-sm);
 	margin-inline-start: auto;
 	pointer-events: auto;
-}
-
-@keyframes moka-lightbox-in {
-	from { opacity: 0; }
-	to { opacity: 1; }
 }
 
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */

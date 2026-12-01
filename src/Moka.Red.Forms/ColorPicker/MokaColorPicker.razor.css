@@ -58,8 +58,8 @@
 }
 
 .moka-colorpicker-input::placeholder {
-	color: var(--moka-color-on-surface);
-	opacity: 0.4;
+	color: var(--moka-color-on-surface-tertiary);
+	opacity: 1;
 }
 
 .moka-colorpicker-input--sm {
@@ -1271,11 +1271,12 @@
 }
 
 .moka-gate .moka-colorpicker-input {
+	border-color: var(--moka-color-outline-strong);
 	background: var(--moka-color-surface-2);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-colorpicker-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-colorpicker-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-colorpicker-input:focus {
 	border-color: var(--moka-color-primary);
@@ -1316,6 +1317,7 @@
 
 .moka-gate .moka-colorpicker-hex-input,
 .moka-gate .moka-colorpicker-rgb-input {
+	border-color: var(--moka-color-outline-strong);
 	height: var(--moka-control-height-sm);
 	padding: 0 var(--moka-spacing-md);
 	background: var(--moka-color-surface-2);
@@ -1327,7 +1329,7 @@
 .moka-gate .moka-colorpicker-rgb-input { padding: 0 var(--moka-spacing-xs); }
 
 .moka-gate .moka-colorpicker-hex-input:hover:not(:focus),
-.moka-gate .moka-colorpicker-rgb-input:hover:not(:focus) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-colorpicker-rgb-input:hover:not(:focus) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-colorpicker-hex-input:focus,
 .moka-gate .moka-colorpicker-rgb-input:focus {
@@ -1337,6 +1339,9 @@
 }
 
 .moka-gate .moka-colorpicker-preset { border-radius: var(--moka-radius-md); }
+
+.moka-gate .moka-field--error .moka-colorpicker-input,
+.moka-gate .moka-field--error .moka-colorpicker-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-error); }
 
 .moka-gate .moka-field--error .moka-colorpicker-input:focus {
 	border-color: var(--moka-color-error);
@@ -1374,3 +1379,10 @@
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal),
 		background-color var(--moka-transition-normal), color var(--moka-transition-normal);
 }
+
+.moka-gate .moka-colorpicker-field { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-colorpicker-field:hover:not(:focus, :disabled) { border-color: var(--moka-color-outline-hover); }
+.moka-gate .moka-colorpicker-field:focus { border-color: var(--moka-color-primary); }
+
+.moka-gate .moka-colorpicker-field--invalid,
+.moka-gate .moka-colorpicker-field--invalid:hover:not(:focus, :disabled) { border-color: var(--moka-color-error); }

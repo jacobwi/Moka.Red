@@ -216,11 +216,12 @@
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
 
 .moka-gate .moka-cascader-trigger {
+	border-color: var(--moka-color-outline-strong);
 	background: var(--moka-color-surface-2);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-cascader-trigger:hover:not(:focus) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-cascader-trigger:hover:not(:focus) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-cascader-trigger:focus {
 	border-color: var(--moka-color-primary);
@@ -228,7 +229,8 @@
 	outline: var(--moka-focus-width) solid transparent;
 }
 
-.moka-gate .moka-cascader--error .moka-cascader-trigger { border-color: var(--moka-color-error); }
+.moka-gate .moka-cascader--error .moka-cascader-trigger,
+.moka-gate .moka-cascader--error .moka-cascader-trigger:hover:not(:focus) { border-color: var(--moka-color-error); }
 .moka-gate .moka-cascader--disabled .moka-cascader-trigger { opacity: var(--moka-opacity-disabled); }
 
 .moka-gate .moka-cascader-trigger--sm { min-height: var(--moka-control-height-sm); padding: 0 var(--moka-button-padding-sm); font-size: var(--moka-font-size-sm); }

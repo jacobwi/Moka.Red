@@ -487,7 +487,7 @@
 	height: var(--moka-control-height);
 	padding: 0 var(--moka-input-padding);
 	background: var(--moka-color-surface-2);
-	border-color: var(--moka-color-outline);
+	border-color: var(--moka-color-outline-strong);
 	border-radius: var(--moka-radius-md);
 	font-size: var(--moka-font-size-md);
 	color: var(--moka-color-on-surface-tertiary);
@@ -518,7 +518,7 @@
 .moka-gate .moka-form-builder__property-textarea {
 	padding: 0 var(--moka-button-padding-sm);
 	background: var(--moka-color-surface-2);
-	border-color: var(--moka-color-outline);
+	border-color: var(--moka-color-outline-strong);
 	border-radius: var(--moka-radius-md);
 	font-size: var(--moka-font-size-md);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
@@ -529,7 +529,7 @@
 .moka-gate .moka-form-builder__property-textarea { padding: var(--moka-spacing-md) var(--moka-button-padding-sm); }
 
 .moka-gate .moka-form-builder__property-input:hover:not(:focus),
-.moka-gate .moka-form-builder__property-textarea:hover:not(:focus) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-form-builder__property-textarea:hover:not(:focus) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-form-builder__property-input:focus,
 .moka-gate .moka-form-builder__property-textarea:focus {

@@ -304,6 +304,7 @@
 }
 
 .moka-gate .moka-tree-select-trigger {
+	border-color: var(--moka-color-outline-strong);
 	min-height: var(--moka-control-height);
 	padding: 0 var(--moka-input-padding);
 	background: var(--moka-color-surface-2);
@@ -311,7 +312,7 @@
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-tree-select-trigger:hover:not(:disabled) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-tree-select-trigger:hover:not(:disabled) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-tree-select-trigger:focus-visible {
 	border-color: var(--moka-color-primary);
@@ -358,6 +359,7 @@
 }
 
 .moka-gate .moka-tree-select-search-input {
+	border-color: var(--moka-color-outline-strong);
 	height: var(--moka-control-height-sm);
 	padding: 0 var(--moka-button-padding-sm);
 	background: var(--moka-color-surface-2);
@@ -365,6 +367,8 @@
 	font-size: var(--moka-font-size-md);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
+
+.moka-gate .moka-tree-select-search-input:hover:not(:focus) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-tree-select-search-input:focus {
 	border-color: var(--moka-color-primary);

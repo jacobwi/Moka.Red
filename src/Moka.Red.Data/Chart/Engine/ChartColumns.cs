@@ -224,7 +224,13 @@ internal static class ChartColumns
 	/// <param name="low">Where the bar starts, as a share of the axis.</param>
 	/// <param name="high">Where it ends.</param>
 	/// <param name="before">Whether the value reads at the start, for a bar that runs left of zero.</param>
-	internal static void RowTips(List<ChartTip> tips, string text, double low, double high, bool before)
+	/// <param name="colorClass">
+	///     The class that colors the bar the value is printed on, so a value inside it can pick a text color that reads
+	///     on it.
+	/// </param>
+	/// <param name="colorStyle">The bar's inline color, when that isn't a class.</param>
+	internal static void RowTips(List<ChartTip> tips, string text, double low, double high, bool before, string? colorClass = null,
+		string? colorStyle = null)
 	{
 		ArgumentNullException.ThrowIfNull(tips);
 
@@ -245,7 +251,10 @@ internal static class ChartColumns
 		{
 			string from = outside is { } limit ? $" moka-chart-value--ge{Number(limit)}" : string.Empty;
 			tips.Add(new ChartTip(text,
-				$"moka-chart-value moka-chart-value--in-{(before ? "lo" : "hi")} moka-chart-value--lt{Number(within)}{from}", AtStyle(at)));
+				new CssBuilder($"moka-chart-value moka-chart-value--in-{(before ? "lo" : "hi")} moka-chart-value--lt{Number(within)}{from}")
+					.AddClass(colorClass)
+					.Build(),
+				new StyleBuilder().AddStyle("--_at", Css(Math.Clamp(at, 0, 1))).AddStyle(colorStyle).Build()));
 		}
 	}
 

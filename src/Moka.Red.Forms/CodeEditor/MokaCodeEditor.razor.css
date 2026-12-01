@@ -198,23 +198,23 @@
 }
 
 .moka-code-editor__highlight ::deep .moka-code-editor__token--tag {
-	color: var(--moka-code-tag, var(--moka-color-primary));
+	color: var(--moka-code-tag, var(--moka-color-primary-dark));
 }
 
 .moka-code-editor__highlight ::deep .moka-code-editor__token--attribute {
-	color: var(--moka-code-attribute, var(--moka-color-info));
+	color: var(--moka-code-attribute, var(--moka-color-on-surface-variant));
 }
 
 .moka-code-editor__highlight ::deep .moka-code-editor__token--string {
-	color: var(--moka-code-string, var(--moka-color-success));
+	color: var(--moka-code-string, var(--moka-label-green-ink));
 }
 
 .moka-code-editor__highlight ::deep .moka-code-editor__token--type {
-	color: var(--moka-code-type, color-mix(in srgb, var(--moka-color-info) 45%, var(--moka-color-error)));
+	color: var(--moka-code-type, var(--moka-label-cyan-ink));
 }
 
 .moka-code-editor__highlight ::deep .moka-code-editor__token--directive {
-	color: var(--moka-code-directive, var(--moka-color-warning));
+	color: var(--moka-code-directive, var(--moka-color-primary));
 }
 
 .moka-code-editor__marks ::deep .moka-code-editor__mark {
@@ -360,13 +360,14 @@
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
 
 .moka-gate .moka-code-editor__frame {
+	border-color: var(--moka-color-outline-strong);
 	background: var(--moka-color-surface-2);
 	border-radius: var(--moka-radius-lg);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
 .moka-gate .moka-code-editor__frame:hover:not(:focus-within) {
-	border-color: var(--moka-color-outline-strong);
+	border-color: var(--moka-color-outline-hover);
 }
 
 .moka-gate .moka-code-editor__frame:focus-within {
@@ -374,6 +375,9 @@
 	box-shadow: var(--moka-focus-ring);
 	outline: var(--moka-focus-width) solid transparent;
 }
+
+.moka-gate .moka-code-editor--error .moka-code-editor__frame,
+.moka-gate .moka-code-editor--error .moka-code-editor__frame:hover:not(:focus-within) { border-color: var(--moka-color-error); }
 
 .moka-gate .moka-code-editor--error .moka-code-editor__frame:focus-within {
 	box-shadow: var(--moka-focus-ring-error);
@@ -421,26 +425,6 @@
 
 .moka-gate .moka-code-editor__highlight ::deep .moka-code-editor__token--constant {
 	color: color-mix(in srgb, var(--moka-color-info-text) 45%, var(--moka-color-error-text));
-}
-
-.moka-gate .moka-code-editor__highlight ::deep .moka-code-editor__token--tag {
-	color: var(--moka-code-tag, var(--moka-color-primary-text));
-}
-
-.moka-gate .moka-code-editor__highlight ::deep .moka-code-editor__token--attribute {
-	color: var(--moka-code-attribute, var(--moka-color-info-text));
-}
-
-.moka-gate .moka-code-editor__highlight ::deep .moka-code-editor__token--string {
-	color: var(--moka-code-string, var(--moka-color-success-text));
-}
-
-.moka-gate .moka-code-editor__highlight ::deep .moka-code-editor__token--type {
-	color: var(--moka-code-type, color-mix(in srgb, var(--moka-color-info-text) 45%, var(--moka-color-error-text)));
-}
-
-.moka-gate .moka-code-editor__highlight ::deep .moka-code-editor__token--directive {
-	color: var(--moka-code-directive, var(--moka-color-warning-text));
 }
 
 .moka-gate .moka-code-editor[data-moka-live] .moka-code-editor__input::selection {

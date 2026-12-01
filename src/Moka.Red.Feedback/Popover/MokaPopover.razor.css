@@ -24,15 +24,10 @@
 	max-width: calc(100vw - 16px);
 	font-family: var(--moka-font-family);
 	font-size: var(--moka-font-size-sm);
-	animation: moka-popover-in 0.1s ease-out;
+	animation: moka-fade-in 0.1s ease-out;
 
 	--_offset-x: var(--moka-popover-offset-x, 0px);
 	--_offset-y: var(--moka-popover-offset-y, 4px);
-}
-
-@keyframes moka-popover-in {
-	from { opacity: 0; }
-	to { opacity: 1; }
 }
 
 /* Bottom positions */

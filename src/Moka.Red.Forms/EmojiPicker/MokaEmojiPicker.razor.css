@@ -103,12 +103,19 @@
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
 
 .moka-gate .moka-emoji-picker__button {
+	border-color: var(--moka-color-outline-strong);
 	background: var(--moka-color-surface-2);
 	border-radius: var(--moka-radius-lg);
 }
 
-.moka-gate .moka-emoji-picker__button:hover:not(:disabled) {
-	border-color: var(--moka-color-outline-strong);
+.moka-gate .moka-emoji-picker__button:hover:not(:disabled),
+.moka-gate .moka-emoji-picker__button[aria-expanded="true"] {
+	border-color: var(--moka-color-outline-hover);
+}
+
+.moka-gate .moka-emoji-picker--error .moka-emoji-picker__button,
+.moka-gate .moka-emoji-picker--error .moka-emoji-picker__button:hover:not(:disabled) {
+	border-color: var(--moka-color-error);
 }
 
 .moka-gate .moka-emoji-picker__button[aria-expanded="true"] { background: var(--moka-color-surface-raised); }

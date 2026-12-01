@@ -45,7 +45,7 @@
 }
 
 .moka-fab__button:focus-visible {
-	outline: 2px solid var(--moka-color-primary);
+	outline: var(--moka-focus-width) solid var(--moka-color-primary);
 	outline-offset: 2px;
 }
 
@@ -167,7 +167,6 @@
 
 .moka-fab--disabled {
 	opacity: 0.5;
-	cursor: not-allowed;
 	pointer-events: none;
 }
 

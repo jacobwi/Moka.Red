@@ -46,6 +46,7 @@
 	color: var(--moka-color-on-surface-tertiary);
 	font-family: var(--moka-font-family-mono);
 	font-size: var(--moka-font-size-xs);
+	opacity: 1;
 }
 
 /* Error state */
@@ -61,12 +62,16 @@
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
 
 .moka-gate .moka-numericfield-input {
+	border-color: var(--moka-color-outline-strong);
 	background: var(--moka-color-surface-2);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-numericfield-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-numericfield-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-hover); }
 .moka-gate .moka-numericfield-input:focus { border-color: var(--moka-color-primary); }
+
+.moka-gate .moka-numericfield--error .moka-numericfield-input,
+.moka-gate .moka-numericfield--error .moka-numericfield-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-error); }
 
 .moka-gate .moka-numericfield-input--sm { height: var(--moka-control-height-sm); padding: 0 var(--moka-button-padding-sm); font-size: var(--moka-font-size-sm); }
 .moka-gate .moka-numericfield-input--md { height: var(--moka-control-height); padding: 0 var(--moka-input-padding); font-size: var(--moka-font-size-md); }

@@ -105,7 +105,7 @@ public class ToggleColorTests : BunitContext
 	{
 		Assert.Equal("var(--_switch-tone, var(--moka-color-primary))",
 			ScopedCss.Declarations(SwitchCss, ".moka-switch-input:checked + .moka-switch-track")["background"]);
-		Assert.Equal("2px solid var(--_switch-tone, var(--moka-color-primary))",
+		Assert.Equal("var(--moka-focus-width) solid var(--_switch-tone, var(--moka-color-primary))",
 			ScopedCss.Declarations(SwitchCss, ".moka-switch-input:focus-visible + .moka-switch-track")["outline"]);
 	}
 
@@ -125,7 +125,7 @@ public class ToggleColorTests : BunitContext
 	[Fact]
 	public void Checkbox_FocusRingAndGateHover_ReadTheTone()
 	{
-		Assert.Equal("2px solid var(--_checkbox-tone, var(--moka-color-primary))",
+		Assert.Equal("var(--moka-focus-width) solid var(--_checkbox-tone, var(--moka-color-primary))",
 			ScopedCss.Declarations(CheckboxCss, ".moka-checkbox-input:focus-visible + .moka-checkbox-box")["outline"]);
 		Assert.Equal("var(--_checkbox-tone, var(--moka-color-primary))",
 			ScopedCss.Declarations(CheckboxCss,

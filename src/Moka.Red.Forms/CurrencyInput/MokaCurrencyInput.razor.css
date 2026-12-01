@@ -61,8 +61,8 @@
 }
 
 .moka-currency-input::placeholder {
-	color: var(--moka-color-on-surface);
-	opacity: 0.4;
+	color: var(--moka-color-on-surface-tertiary);
+	opacity: 1;
 	text-align: right;
 }
 
@@ -109,13 +109,14 @@
 }
 
 .moka-gate .moka-currency-input {
+	border-color: var(--moka-color-outline-strong);
 	background: var(--moka-color-surface-2);
 	padding-left: calc(var(--moka-input-padding) * 2.5);
 	padding-right: var(--moka-input-padding);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-currency-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-currency-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-currency-input:focus {
 	border-color: var(--moka-color-primary);
@@ -142,6 +143,9 @@
 }
 
 .moka-gate .moka-currency-wrapper:has(.moka-currency-code) .moka-currency-input { padding-right: calc(var(--moka-input-padding) * 3.5); }
+
+.moka-gate .moka-currency-wrapper--error .moka-currency-input,
+.moka-gate .moka-currency-wrapper--error .moka-currency-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-error); }
 
 .moka-gate .moka-currency-wrapper--error .moka-currency-input:focus {
 	border-color: var(--moka-color-error);

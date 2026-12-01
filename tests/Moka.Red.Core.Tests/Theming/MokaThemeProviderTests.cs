@@ -36,7 +36,7 @@ public class MokaThemeProviderTests : BunitContext
 	public void Generates_CssVariables()
 	{
 		string css = MokaTheme.Light.ToCssVariables();
-		Assert.Contains("--moka-color-primary: #d32f2f", css, StringComparison.Ordinal);
+		Assert.Contains("--moka-color-primary: #bc2828", css, StringComparison.Ordinal);
 	}
 
 	// Through HeadContent these were dropped whenever anything else on the page used HeadContent

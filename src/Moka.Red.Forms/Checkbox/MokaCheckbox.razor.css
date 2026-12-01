@@ -36,7 +36,7 @@
 }
 
 .moka-checkbox-input:focus-visible + .moka-checkbox-box {
-	outline: 2px solid var(--_checkbox-tone, var(--moka-color-primary));
+	outline: var(--moka-focus-width) solid var(--_checkbox-tone, var(--moka-color-primary));
 	outline-offset: 2px;
 }
 

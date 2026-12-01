@@ -44,7 +44,7 @@
 }
 
 .moka-switch-input:focus-visible + .moka-switch-track {
-	outline: 2px solid var(--_switch-tone, var(--moka-color-primary));
+	outline: var(--moka-focus-width) solid var(--_switch-tone, var(--moka-color-primary));
 	outline-offset: 2px;
 }
 

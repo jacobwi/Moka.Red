@@ -64,7 +64,7 @@
 				{
 					@if (part.RingLabel is { } label)
 					{
-						<g class="@RingShareClass(part)">
+						<g class="@RingShareClass(part)" style="@part.ColorStyle">
 							<text x="@label.X" y="@label.Y" font-size="@ShareFontText" text-anchor="middle"
 							      dominant-baseline="central">@label.Text</text>
 						</g>

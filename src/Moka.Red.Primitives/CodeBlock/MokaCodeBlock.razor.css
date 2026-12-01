@@ -117,22 +117,22 @@
 
 /* The token spans are built in C#, so they carry no scope attribute and these rules reach them through ::deep. */
 .moka-code-block__line ::deep .moka-code-block__token--tag {
-	color: var(--moka-code-tag, var(--moka-color-primary));
+	color: var(--moka-code-tag, var(--moka-color-primary-dark));
 }
 
 .moka-code-block__line ::deep .moka-code-block__token--attribute,
 .moka-code-block__line ::deep .moka-code-block__token--key {
-	color: var(--moka-code-attribute, var(--moka-color-info));
+	color: var(--moka-code-attribute, var(--moka-color-on-surface-variant));
 }
 
 .moka-code-block__line ::deep .moka-code-block__token--string,
 .moka-code-block__line ::deep .moka-code-block__token--literal {
-	color: var(--moka-code-string, var(--moka-color-success));
+	color: var(--moka-code-string, var(--moka-label-green-ink));
 }
 
 .moka-code-block__line ::deep .moka-code-block__token--keyword,
 .moka-code-block__line ::deep .moka-code-block__token--heading {
-	color: var(--moka-code-keyword, var(--moka-color-primary));
+	color: var(--moka-code-keyword, var(--moka-label-violet-ink));
 }
 
 .moka-code-block__line ::deep .moka-code-block__token--heading {
@@ -140,12 +140,12 @@
 }
 
 .moka-code-block__line ::deep .moka-code-block__token--type {
-	color: var(--moka-code-type, color-mix(in srgb, var(--moka-color-info) 45%, var(--moka-color-error)));
+	color: var(--moka-code-type, var(--moka-label-cyan-ink));
 }
 
 .moka-code-block__line ::deep .moka-code-block__token--number,
 .moka-code-block__line ::deep .moka-code-block__token--constant {
-	color: var(--moka-code-number, var(--moka-color-warning));
+	color: var(--moka-code-number, var(--moka-label-amber-ink));
 }
 
 .moka-code-block__line ::deep .moka-code-block__token--comment {
@@ -154,11 +154,11 @@
 }
 
 .moka-code-block__line ::deep .moka-code-block__token--punctuation {
-	color: var(--moka-code-punctuation, var(--moka-color-on-surface-variant));
+	color: var(--moka-code-punctuation, var(--moka-color-on-surface-tertiary));
 }
 
 .moka-code-block__line ::deep .moka-code-block__token--directive {
-	color: var(--moka-code-directive, var(--moka-color-warning));
+	color: var(--moka-code-directive, var(--moka-color-primary));
 }
 
 .moka-code-block__line ::deep .moka-code-block__token--value {
@@ -194,36 +194,4 @@
 .moka-gate .moka-code-block__line-number {
 	color: var(--moka-color-on-surface-tertiary);
 	opacity: 1;
-}
-
-.moka-gate .moka-code-block__line ::deep .moka-code-block__token--tag {
-	color: var(--moka-code-tag, var(--moka-color-primary-text));
-}
-
-.moka-gate .moka-code-block__line ::deep .moka-code-block__token--attribute,
-.moka-gate .moka-code-block__line ::deep .moka-code-block__token--key {
-	color: var(--moka-code-attribute, var(--moka-color-info-text));
-}
-
-.moka-gate .moka-code-block__line ::deep .moka-code-block__token--string,
-.moka-gate .moka-code-block__line ::deep .moka-code-block__token--literal {
-	color: var(--moka-code-string, var(--moka-color-success-text));
-}
-
-.moka-gate .moka-code-block__line ::deep .moka-code-block__token--keyword,
-.moka-gate .moka-code-block__line ::deep .moka-code-block__token--heading {
-	color: var(--moka-code-keyword, var(--moka-color-primary-text));
-}
-
-.moka-gate .moka-code-block__line ::deep .moka-code-block__token--type {
-	color: var(--moka-code-type, color-mix(in srgb, var(--moka-color-info-text) 45%, var(--moka-color-error-text)));
-}
-
-.moka-gate .moka-code-block__line ::deep .moka-code-block__token--number,
-.moka-gate .moka-code-block__line ::deep .moka-code-block__token--constant {
-	color: var(--moka-code-number, var(--moka-color-warning-text));
-}
-
-.moka-gate .moka-code-block__line ::deep .moka-code-block__token--directive {
-	color: var(--moka-code-directive, var(--moka-color-warning-text));
 }

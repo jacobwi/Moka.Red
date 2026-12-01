@@ -29,7 +29,6 @@
 
 .moka-fileupload-dropzone--disabled {
 	opacity: 0.5;
-	cursor: not-allowed;
 	pointer-events: none;
 }
 
@@ -428,7 +427,6 @@
 .moka-fileupload-term--disabled,
 .moka-fileupload-slot--disabled {
 	opacity: var(--moka-opacity-disabled);
-	cursor: not-allowed;
 	pointer-events: none;
 }
 
@@ -1452,3 +1450,11 @@
 	border-color: var(--moka-color-outline-hover);
 	background-color: var(--moka-color-surface-hover);
 }
+
+/* The Field look's box. Its states keep the order of the rules above, so the same state wins on both designs. */
+.moka-gate .moka-fileupload-field[data-moka-drag-check="ok"] { border-color: var(--moka-color-success); }
+.moka-gate .moka-fileupload-field[data-moka-drag-check]:not([data-moka-drag-check="ok"]) { border-color: var(--moka-color-error); }
+.moka-gate .moka-fileupload-field { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-fileupload-field:hover { border-color: var(--moka-color-outline-hover); }
+.moka-gate .moka-fileupload-field:has(> .moka-fileupload-native:focus-visible) { border-color: var(--moka-color-primary); }
+.moka-gate .moka-fileupload-field--dragging { border-color: var(--moka-color-primary); }

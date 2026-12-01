@@ -16,7 +16,7 @@ public class MokaThemeTests
 	{
 		string css = MokaTheme.Light.ToCssVariables();
 
-		Assert.Contains("--moka-color-primary: #d32f2f", css, StringComparison.Ordinal);
+		Assert.Contains("--moka-color-primary: #bc2828", css, StringComparison.Ordinal);
 		Assert.Contains("--moka-color-on-primary: #ffffff", css, StringComparison.Ordinal);
 		Assert.Contains("--moka-color-secondary:", css, StringComparison.Ordinal);
 		Assert.Contains("--moka-color-surface:", css, StringComparison.Ordinal);

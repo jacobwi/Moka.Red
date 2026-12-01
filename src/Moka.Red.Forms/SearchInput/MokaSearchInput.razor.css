@@ -82,8 +82,8 @@
 }
 
 .moka-search-input::placeholder {
-	color: var(--moka-color-on-surface);
-	opacity: 0.4;
+	color: var(--moka-color-on-surface-tertiary);
+	opacity: 1;
 }
 
 /* Clear button */
@@ -128,12 +128,7 @@
 
 /* MokaIcon renders the svg, so it carries its own scope and needs ::deep from here. */
 .moka-search-spinner ::deep .moka-search-spinner-svg {
-	animation: moka-search-spin 1s linear infinite;
-}
-
-@keyframes moka-search-spin {
-	from { transform: rotate(0deg); }
-	to { transform: rotate(360deg); }
+	animation: moka-turn 1s linear infinite;
 }
 
 /* Shortcut hint. The cap is a MokaKbd, which draws its own chrome in its own scope, so this places it and
@@ -164,6 +159,7 @@
 }
 
 .moka-gate .moka-search-input {
+	border-color: var(--moka-color-outline-strong);
 	background: var(--moka-color-surface-2);
 	border-radius: var(--moka-radius-md);
 	padding-left: calc(var(--moka-input-padding) * 3);
@@ -171,7 +167,7 @@
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-search-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-search-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-search-input:focus {
 	border-color: var(--moka-color-primary);

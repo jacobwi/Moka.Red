@@ -232,12 +232,13 @@ public sealed partial record MokaPalette
 	/// <summary>A border on <see cref="InfoBg" />.</summary>
 	public string InfoLine { get; init; } = "color-mix(in srgb, var(--moka-color-info) 30%, transparent)";
 
-	/// <summary>Default light palette with Moka Red (#d32f2f) as primary.</summary>
+	/// <summary>Default light palette with Moka Red (#bc2828) as primary.</summary>
 	public static MokaPalette Light { get; } = new()
 	{
-		Primary = "#d32f2f",
-		PrimaryLight = "#ff6659",
+		Primary = "#bc2828",
+		PrimaryLight = MokaColorMath.LightLinkShade("#bc2828"),
 		PrimaryDark = "#9a0007",
+		PrimaryText = "var(--moka-color-primary-dark)",
 		OnPrimary = "#ffffff",
 
 		Secondary = "#455a64",
@@ -254,17 +255,17 @@ public sealed partial record MokaPalette
 
 		Error = "#b00020",
 		OnError = "#ffffff",
-		Warning = "#f57c00",
+		Warning = "#9d4f00",
 		OnWarning = "#ffffff",
-		Success = "#2e7d32",
+		Success = "#2a732e",
 		OnSuccess = "#ffffff",
-		Info = "#0288d1",
+		Info = "#0269a2",
 		OnInfo = "#ffffff",
 
 		ErrorDim = "rgba(176, 0, 32, 0.10)",
-		WarningDim = "rgba(245, 124, 0, 0.12)",
-		SuccessDim = "rgba(46, 125, 50, 0.12)",
-		InfoDim = "rgba(2, 136, 209, 0.12)",
+		WarningDim = "rgba(157, 79, 0, 0.12)",
+		SuccessDim = "rgba(42, 115, 46, 0.12)",
+		InfoDim = "rgba(2, 105, 162, 0.12)",
 
 		Outline = "#c4c4c4",
 		OutlineVariant = "#e0e0e0",
@@ -272,13 +273,13 @@ public sealed partial record MokaPalette
 		SurfaceHover = "#f0f0f0",
 		Surface2 = "#f8f8f8",
 		Surface3 = "#eeeeee",
-		PrimaryGlow = "rgba(211, 47, 47, 0.08)",
-		PrimaryGlowMd = "rgba(211, 47, 47, 0.15)",
-		PrimaryGlowStrong = "rgba(211, 47, 47, 0.25)",
-		PrimaryBorder = "rgba(211, 47, 47, 0.20)",
-		PrimaryBorderDim = "rgba(211, 47, 47, 0.08)",
-		PrimaryGlowFaint = "rgba(211, 47, 47, 0.03)",
-		OnSurfaceTertiary = "#888888",
+		PrimaryGlow = "rgba(188, 40, 40, 0.08)",
+		PrimaryGlowMd = "rgba(188, 40, 40, 0.15)",
+		PrimaryGlowStrong = "rgba(188, 40, 40, 0.25)",
+		PrimaryBorder = "rgba(188, 40, 40, 0.20)",
+		PrimaryBorderDim = "rgba(188, 40, 40, 0.08)",
+		PrimaryGlowFaint = "rgba(188, 40, 40, 0.03)",
+		OnSurfaceTertiary = "#6c6c6c",
 		OnSurfaceQuaternary = "#bbbbbb"
 	};
 
@@ -288,7 +289,7 @@ public sealed partial record MokaPalette
 		Primary = "#ef5350",
 		PrimaryLight = "#ff6b68",
 		PrimaryDark = "#c62828",
-		OnPrimary = "#ffffff",
+		OnPrimary = "#060608",
 
 		Secondary = "#a0a0aa",
 		SecondaryLight = "#e8e8ec",
@@ -303,7 +304,7 @@ public sealed partial record MokaPalette
 		OnBackground = "#e8e8ec",
 
 		Error = "#ef5350",
-		OnError = "#ffffff",
+		OnError = "#060608",
 		Warning = "#ffab40",
 		OnWarning = "#060608",
 		Success = "#00e676",
@@ -328,7 +329,7 @@ public sealed partial record MokaPalette
 		PrimaryBorder = "rgba(239, 83, 80, 0.20)",
 		PrimaryBorderDim = "rgba(239, 83, 80, 0.08)",
 		PrimaryGlowFaint = "rgba(239, 83, 80, 0.03)",
-		OnSurfaceTertiary = "#6a6a74",
+		OnSurfaceTertiary = "#82828c",
 		OnSurfaceQuaternary = "#40404a"
 	};
 }

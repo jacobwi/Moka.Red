@@ -36,7 +36,7 @@
 .moka-reconnect::backdrop {
 	background: var(--moka-color-backdrop);
 	backdrop-filter: blur(var(--moka-backdrop-blur));
-	animation: moka-reconnect-fade 300ms ease-out 250ms both;
+	animation: moka-fade-in 300ms ease-out 250ms both;
 }
 
 @keyframes moka-reconnect-in {
@@ -49,11 +49,6 @@
 		opacity: 1;
 		transform: none;
 	}
-}
-
-@keyframes moka-reconnect-fade {
-	from { opacity: 0; }
-	to { opacity: 1; }
 }
 
 .moka-reconnect__mark {

@@ -69,11 +69,12 @@
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
 
 .moka-gate .moka-native-select-input {
+	border-color: var(--moka-color-outline-strong);
 	background-color: var(--moka-color-surface-2);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-native-select-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-native-select-input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-hover); }
 .moka-gate .moka-native-select-input:focus { border-color: var(--moka-color-primary); }
 
 .moka-gate .moka-native-select-input--sm { padding-left: var(--moka-button-padding-sm); }

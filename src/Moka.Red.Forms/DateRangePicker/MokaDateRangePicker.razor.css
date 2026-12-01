@@ -52,8 +52,8 @@
 }
 
 .moka-daterange__input::placeholder {
-	color: var(--moka-color-on-surface);
-	opacity: 0.5;
+	color: var(--moka-color-on-surface-tertiary);
+	opacity: 1;
 }
 
 .moka-daterange__input:disabled {
@@ -250,7 +250,6 @@
 
 .moka-daterange__day--disabled {
 	opacity: 0.3;
-	cursor: not-allowed;
 	pointer-events: none;
 }
 
@@ -304,11 +303,11 @@
 
 .moka-gate .moka-daterange__input {
 	background: var(--moka-color-surface-2);
-	border-color: var(--moka-color-outline);
+	border-color: var(--moka-color-outline-strong);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
 
-.moka-gate .moka-daterange__input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-daterange__input:hover:not(:disabled, :focus) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-daterange__input:focus {
 	border-color: var(--moka-color-primary);

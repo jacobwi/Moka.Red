@@ -12,7 +12,6 @@ public sealed record MokaTheme
 	// The accent's alpha in the original dark design's borders, so WithAccent re-tints them as MokaPalette.Dark has them.
 	private const double MatrixDarkOutline = 0.12;
 	private const double MatrixDarkOutlineVariant = 0.06;
-	private const double MatrixAccentTextFloor = 3;
 
 	/// <summary>The theme's colors, written as the <c>--moka-color-*</c> tokens.</summary>
 	public required MokaPalette Palette { get; init; }
@@ -943,7 +942,9 @@ public sealed record MokaTheme
 		{
 			Primary = color,
 			OnPrimary = MatrixTextOn(r, g, b),
-			PrimaryLight = MokaColorMath.Mix(r, g, b, MokaSrgb.White, MokaColorMath.MatrixShadeMix),
+			PrimaryLight = IsDark
+				? MokaColorMath.Mix(r, g, b, MokaSrgb.White, MokaColorMath.MatrixShadeMix)
+				: MokaColorMath.LightLinkShade(color),
 			PrimaryDark = MokaColorMath.Mix(r, g, b, MokaSrgb.Black, MokaColorMath.MatrixShadeMix)
 		};
 
@@ -956,18 +957,15 @@ public sealed record MokaTheme
 			: palette;
 	}
 
-	// The original design writes white on its accent, its own red included at 3.49:1. An accent white falls under 3:1 on
-	// (a yellow, a pale tint) takes the page's dark ink, when that reads better.
+	// Text on the original design's accent: white or the page's dark ink, whichever reads better on it.
 	private string MatrixTextOn(int r, int g, int b)
 	{
-		MokaPalette scheme = IsDark ? MokaPalette.Dark : MokaPalette.Light;
+		string ink = IsDark ? MokaPalette.Dark.Background : MokaPalette.Light.OnSurface;
 		MokaSrgb fill = MokaSrgb.FromBytes(r, g, b);
-		double white = MokaContrast.Ratio(MokaSrgb.White, fill);
-		string ink = IsDark ? scheme.Background : scheme.OnSurface;
-		return white < MatrixAccentTextFloor && MokaColorMath.TryParseHex(ink, out int ir, out int ig, out int ib) &&
-		       MokaContrast.Ratio(MokaSrgb.FromBytes(ir, ig, ib), fill) > white
+		return MokaColorMath.TryParseHex(ink, out int ir, out int ig, out int ib) &&
+		       MokaContrast.Ratio(MokaSrgb.FromBytes(ir, ig, ib), fill) > MokaContrast.Ratio(MokaSrgb.White, fill)
 			? ink
-			: scheme.OnPrimary;
+			: "#ffffff";
 	}
 
 	/// <summary>

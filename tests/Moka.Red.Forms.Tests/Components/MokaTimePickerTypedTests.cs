@@ -411,9 +411,13 @@ public class MokaTimePickerTypedTests : BunitContext
 		Assert.Equal("text", ScopedCss.Declarations(Css, ".moka-timepicker-input--typed")["cursor"]);
 		Assert.Equal("var(--moka-color-error)", ScopedCss.Declarations(Css, ".moka-timepicker-input--invalid")["border-color"]);
 		Assert.Equal("var(--moka-focus-ring-error)", ScopedCss.Declarations(Css, ".moka-timepicker-input--invalid:focus")["box-shadow"]);
-		Assert.Equal(
-			"var(--moka-color-error)",
-			ScopedCss.Declarations(Css, ".moka-gate .moka-timepicker-input--invalid.moka-timepicker-input:not(:disabled)")["border-color"]);
+		Assert.All(
+			[
+				".moka-gate .moka-timepicker-input--invalid:not(:disabled)",
+				".moka-gate .moka-timepicker-input--invalid:hover:not(:disabled, :focus)",
+				".moka-gate .moka-timepicker-input--invalid:focus"
+			],
+			selector => Assert.Equal("var(--moka-color-error)", ScopedCss.Declarations(Css, selector)["border-color"]));
 	}
 
 	// A parent bound to the time: it takes every change and passes it back.

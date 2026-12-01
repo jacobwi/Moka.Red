@@ -20,7 +20,7 @@
 	justify-content: center;
 	z-index: 10;
 	border-radius: inherit;
-	animation: moka-loading-fade-in 0.2s ease-out;
+	animation: moka-fade-in 0.2s ease-out;
 }
 
 .moka-loading-overlay--fullscreen {
@@ -44,9 +44,4 @@
 	max-height: 100%;
 	padding: var(--moka-spacing-lg);
 	overflow: hidden;
-}
-
-@keyframes moka-loading-fade-in {
-	from { opacity: 0; }
-	to { opacity: 1; }
 }

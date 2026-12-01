@@ -4,7 +4,7 @@
 	background: var(--moka-color-backdrop);
 	backdrop-filter: blur(var(--moka-backdrop-blur));
 	z-index: var(--moka-z-modal-backdrop);
-	animation: moka-cp-fade-in 0.1s ease-out;
+	animation: moka-fade-in 0.1s ease-out;
 }
 
 .moka-command-palette {
@@ -66,8 +66,8 @@
 }
 
 .moka-command-palette__input::placeholder {
-	color: var(--moka-color-on-surface);
-	opacity: 0.4;
+	color: var(--moka-color-on-surface-tertiary);
+	opacity: 1;
 }
 
 .moka-command-palette__results {
@@ -190,11 +190,6 @@ a.moka-command-palette__item {
 	border-top: 1px solid var(--moka-color-outline-variant);
 	font-size: var(--moka-font-size-xs);
 	color: var(--moka-color-on-surface-tertiary);
-}
-
-@keyframes moka-cp-fade-in {
-	from { opacity: 0; }
-	to { opacity: 1; }
 }
 
 @keyframes moka-cp-scale-in {

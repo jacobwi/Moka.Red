@@ -222,6 +222,9 @@ public partial class MokaThemePresets : ComponentBase
 				SuccessDim = CssColor.WithAlpha(core.Success, isDark ? 0.15 : 0.12),
 				InfoDim = CssColor.WithAlpha(core.Info, isDark ? 0.15 : 0.12),
 
+				// Text on the accent's tint: the light shade on dark, the deep one on light, as the built-in palettes have it.
+				PrimaryText = (isDark ? MokaPalette.Dark : MokaPalette.Light).PrimaryText,
+
 				PrimaryGlow = accent.PrimaryGlow,
 				PrimaryGlowMd = accent.PrimaryGlowMd,
 				PrimaryGlowStrong = accent.PrimaryGlowStrong,

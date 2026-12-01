@@ -7,6 +7,6 @@
 	min-height: 100vh;
 	background: #1a1a1a;
 	color: #e0e0e0;
-	font-family: var(--moka-font-family, -apple-system, system-ui, sans-serif);
+	font-family: var(--moka-font-family);
 	font-size: 13px;
 }

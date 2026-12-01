@@ -42,14 +42,14 @@
    its tooltip's fixed popup (gotcha 30), and the fade back is over before the tooltip's delay. */
 .moka-attr--clickable:hover:not(.moka-attr--disabled):not(:has(.moka-attr-dismiss:is(:hover, :focus-visible))) { filter: brightness(0.9); }
 .moka-attr--clickable:active:not(.moka-attr--disabled):not(:has(.moka-attr-dismiss:is(:hover, :focus-visible))) { filter: brightness(0.85); transform: scale(0.97); }
-.moka-attr--disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+.moka-attr--disabled { opacity: 0.5; pointer-events: none; }
 
 /* Selected state - stronger ring */
 .moka-attr--selected { box-shadow: inset 0 0 0 1.5px currentColor; }
 
 /* Focus visible, on the attribute whether it is the button or holds it */
 .moka-attr:focus-visible,
-.moka-attr:has(> .moka-attr-action:focus-visible) { outline: 2px solid var(--moka-color-primary); outline-offset: 2px; }
+.moka-attr:has(> .moka-attr-action:focus-visible) { outline: var(--moka-focus-width) solid var(--moka-color-primary); outline-offset: 2px; }
 
 /* A dismissible attribute is a span holding its own button, when it has one, beside the remove button. The span draws
    the box, so its button is bare, and the button's ::after covers the whole attribute so a click anywhere but the

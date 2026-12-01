@@ -498,7 +498,6 @@
 
 .moka-btn--disabled {
 	opacity: var(--moka-opacity-disabled);
-	cursor: not-allowed;
 	pointer-events: none;
 }
 
@@ -581,7 +580,7 @@
 .moka-btn--pressed {
 	--_btn-press: var(--moka-color-primary);
 	--_btn-press-bg: var(--moka-color-primary-bg);
-	--_btn-press-ink: var(--moka-color-primary-light);
+	--_btn-press-ink: var(--moka-color-primary-text);
 	--_btn-press-solid: var(--moka-button-primary-bg);
 	--_btn-press-on: var(--moka-button-primary-color);
 	outline: var(--moka-border-width) solid transparent;

@@ -27,12 +27,7 @@
 .moka-spinner-circular {
 	width: 100%;
 	height: 100%;
-	animation: moka-spin 0.8s linear infinite;
-}
-
-@keyframes moka-spin {
-	from { transform: rotate(0deg); }
-	to { transform: rotate(360deg); }
+	animation: moka-turn 0.8s linear infinite;
 }
 
 /* Dots */
@@ -96,7 +91,7 @@
 	border: 3px solid transparent;
 	border-top-color: currentColor;
 	border-right-color: currentColor;
-	animation: moka-spin 0.7s linear infinite;
+	animation: moka-turn 0.7s linear infinite;
 }
 
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */

@@ -22,7 +22,7 @@
 	z-index: -1;
 	background: var(--moka-color-backdrop);
 	backdrop-filter: blur(var(--moka-backdrop-blur));
-	animation: moka-cheatsheet-backdrop-in 0.15s ease-out;
+	animation: moka-fade-in 0.15s ease-out;
 }
 
 /* ============================================================
@@ -180,11 +180,6 @@
 /* ============================================================
    Animations
    ============================================================ */
-
-@keyframes moka-cheatsheet-backdrop-in {
-	from { opacity: 0; }
-	to { opacity: 1; }
-}
 
 @keyframes moka-cheatsheet-in {
 	from {

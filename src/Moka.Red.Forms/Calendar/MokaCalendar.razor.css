@@ -113,7 +113,6 @@
 
 .moka-calendar__day--disabled {
 	opacity: var(--moka-opacity-disabled);
-	cursor: not-allowed;
 	pointer-events: none;
 }
 

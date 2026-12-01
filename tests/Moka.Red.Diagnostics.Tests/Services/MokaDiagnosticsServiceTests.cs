@@ -98,7 +98,7 @@ public class MokaDiagnosticsServiceTests
 		ThemeTokenGroup palette = groups.First(g => g.Name == "Color");
 		ThemeToken primary = palette.Tokens.First(t => t.CssVariable == "--moka-color-primary");
 
-		Assert.Equal("#d32f2f", primary.Value);
+		Assert.Equal(MokaTheme.Light.Palette.Primary, primary.Value);
 	}
 
 	[Fact]

@@ -57,16 +57,16 @@ p {
 /* Sortable ghost - injected to document.body during drag, outside scoped CSS */
 .moka-sortable-ghost {
 	box-shadow: var(--moka-shadow-popup);
-	border-radius: var(--moka-radius-sm, 4px);
+	border-radius: var(--moka-radius-sm);
 	opacity: 0.9;
-	background: var(--moka-color-surface, #0c0c10);
+	background: var(--moka-color-surface);
 	rotate: 1deg;
 }
 
 .moka-sortable-placeholder {
-	border: 2px dashed var(--moka-color-primary, #d32f2f);
-	border-radius: var(--moka-radius-sm, 4px);
-	background: color-mix(in srgb, var(--moka-color-primary, #d32f2f) 6%, transparent);
+	border: 2px dashed var(--moka-color-primary);
+	border-radius: var(--moka-radius-sm);
+	background: color-mix(in srgb, var(--moka-color-primary) 6%, transparent);
 	opacity: 0.5;
 }
 
@@ -76,10 +76,11 @@ p {
 
 :root {
 	/* Primary */
-	--moka-color-primary: #d32f2f;
-	--moka-color-primary-light: #ff6659;
+	--moka-color-primary: #bc2828;
+	--moka-color-primary-light: #ba2727;
 	--moka-color-primary-dark: #9a0007;
 	--moka-color-on-primary: #ffffff;
+	--moka-color-primary-text: var(--moka-color-primary-dark);
 
 	/* Secondary */
 	--moka-color-secondary: #455a64;
@@ -98,18 +99,18 @@ p {
 	/* Semantic */
 	--moka-color-error: #b00020;
 	--moka-color-on-error: #ffffff;
-	--moka-color-warning: #f57c00;
+	--moka-color-warning: #9d4f00;
 	--moka-color-on-warning: #ffffff;
-	--moka-color-success: #2e7d32;
+	--moka-color-success: #2a732e;
 	--moka-color-on-success: #ffffff;
-	--moka-color-info: #0288d1;
+	--moka-color-info: #0269a2;
 	--moka-color-on-info: #ffffff;
 
 	/* Semantic dim fills (chips, pills, soft badges) */
 	--moka-color-error-dim: rgba(176, 0, 32, 0.10);
-	--moka-color-warning-dim: rgba(245, 124, 0, 0.12);
-	--moka-color-success-dim: rgba(46, 125, 50, 0.12);
-	--moka-color-info-dim: rgba(2, 136, 209, 0.12);
+	--moka-color-warning-dim: rgba(157, 79, 0, 0.12);
+	--moka-color-success-dim: rgba(42, 115, 46, 0.12);
+	--moka-color-info-dim: rgba(2, 105, 162, 0.12);
 
 	/* Outlines */
 	--moka-color-outline: #c4c4c4;
@@ -252,19 +253,19 @@ p {
 	--moka-color-surface-3: #eeeeee;
 
 	/* Accent glow tokens */
-	--moka-color-primary-glow: rgba(211, 47, 47, 0.08);
-	--moka-color-primary-glow-md: rgba(211, 47, 47, 0.15);
-	--moka-color-primary-glow-strong: rgba(211, 47, 47, 0.25);
-	--moka-color-primary-border: rgba(211, 47, 47, 0.20);
-	--moka-color-primary-border-dim: rgba(211, 47, 47, 0.08);
-	--moka-color-primary-glow-faint: rgba(211, 47, 47, 0.03);
+	--moka-color-primary-glow: rgba(188, 40, 40, 0.08);
+	--moka-color-primary-glow-md: rgba(188, 40, 40, 0.15);
+	--moka-color-primary-glow-strong: rgba(188, 40, 40, 0.25);
+	--moka-color-primary-border: rgba(188, 40, 40, 0.20);
+	--moka-color-primary-border-dim: rgba(188, 40, 40, 0.08);
+	--moka-color-primary-glow-faint: rgba(188, 40, 40, 0.03);
 
 	/* Text scale (tertiary/quaternary) */
-	--moka-color-on-surface-tertiary: #888888;
+	--moka-color-on-surface-tertiary: #6c6c6c;
 	--moka-color-on-surface-quaternary: #bbbbbb;
 
 	/* Focus ring */
-	--moka-focus-ring: 0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-color-primary);
+	--moka-focus-ring: 0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-focus-color);
 	--moka-focus-glow: 0 0 0 3px var(--moka-color-primary-glow);
 	--moka-selected-glow: 0 0 0 2px var(--moka-color-primary-glow-md);
 	--moka-selected-bar: none;
@@ -356,9 +357,6 @@ p {
 	--moka-label-slate-bg: color-mix(in srgb, #64748B 16%, var(--moka-color-surface));
 	--moka-label-slate-ink: #3E4856;
 
-	/* Read the same in both schemes, so declared on :root only. */
-	--moka-button-primary-color: var(--moka-color-on-primary);
-
 	/* Code colors. Tags take the dark accent shade here and the light one under .moka-dark. */
 	--moka-code-tag: var(--moka-color-primary-dark);
 }
@@ -380,7 +378,6 @@ p {
 	--moka-color-primary-ring: var(--moka-color-primary-border);
 	--moka-color-primary-pill: var(--moka-color-primary-glow-md);
 	--moka-color-primary-focus: var(--moka-color-primary-glow);
-	--moka-color-primary-text: var(--moka-color-primary-light);
 
 	--moka-color-success-bg: var(--moka-color-success-dim);
 	--moka-color-success-ink: var(--moka-color-success);
@@ -400,6 +397,7 @@ p {
 	--moka-color-info-text: var(--moka-color-on-surface);
 	--moka-color-info-line: color-mix(in srgb, var(--moka-color-info) 30%, transparent);
 	--moka-button-primary-bg: var(--moka-color-primary);
+	--moka-button-primary-color: var(--moka-color-on-primary);
 	--moka-button-primary-border: var(--moka-color-primary);
 	--moka-button-primary-hover-bg: color-mix(in srgb, var(--moka-color-primary) 85%, var(--moka-color-lift));
 	--moka-button-primary-hover-border: color-mix(in srgb, var(--moka-color-primary) 85%, var(--moka-color-lift));
@@ -458,6 +456,8 @@ p {
 	--moka-color-primary: #ef5350;
 	--moka-color-primary-light: #ff6b68;
 	--moka-color-primary-dark: #c62828;
+	--moka-color-on-primary: #060608;
+	--moka-color-primary-text: var(--moka-color-primary-light);
 	--moka-color-secondary: #a0a0aa;
 	--moka-color-secondary-light: #e8e8ec;
 	--moka-color-secondary-dark: #6a6a74;
@@ -469,6 +469,7 @@ p {
 	--moka-color-background: #060608;
 	--moka-color-on-background: #e8e8ec;
 	--moka-color-error: #ef5350;
+	--moka-color-on-error: #060608;
 	--moka-color-warning: #ffab40;
 	--moka-color-on-warning: #060608;
 	--moka-color-success: #00e676;
@@ -496,12 +497,12 @@ p {
 	--moka-color-primary-glow-faint: rgba(239, 83, 80, 0.03);
 
 	/* Text scale */
-	--moka-color-on-surface-tertiary: #6a6a74;
+	--moka-color-on-surface-tertiary: #82828c;
 	--moka-color-on-surface-quaternary: #40404a;
 
 	/* Focus ring - solid accent, with the signature inner glow */
 	--moka-focus-color: var(--moka-color-primary);
-	--moka-focus-ring: 0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-color-primary), inset 0 0 12px var(--moka-color-primary-glow);
+	--moka-focus-ring: 0 0 0 1px var(--moka-color-surface), 0 0 0 3px var(--moka-focus-color), inset 0 0 12px var(--moka-color-primary-glow);
 	--moka-focus-glow: 0 0 0 3px var(--moka-color-primary-glow);
 	--moka-selected-glow: inset 0 0 20px var(--moka-color-primary-glow), 0 0 12px var(--moka-color-primary-glow);
 	--moka-current-bg: var(--moka-color-primary-row);
@@ -648,6 +649,27 @@ p {
 	to { transform: rotate(360deg); }
 }
 
+/* Scoped stylesheets name these as they are: CSS isolation renames only the keyframes a stylesheet declares itself. */
+@keyframes moka-fade-in {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+
+@keyframes moka-slide-up {
+	from { transform: translateY(100%); }
+	to { transform: translateY(0); }
+}
+
+@keyframes moka-scan-down {
+	from { transform: translateY(0); }
+	to { transform: translateY(100%); }
+}
+
+@keyframes moka-dot-pulse {
+	0%, 100% { opacity: 1; transform: scale(1); }
+	50% { opacity: 0.3; transform: scale(0.75); }
+}
+
 /* ===== Scrollbar Utilities ===== */
 
 .moka-thin-scrollbar::-webkit-scrollbar {
@@ -767,7 +789,7 @@ p {
 
 /* Text saying what a thing is for, as against what is so right now. MokaTheme.WithDescriptions hides it. */
 .moka-about {
-	display: var(--moka-about-display, block);
+	display: var(--moka-about-display);
 }
 
 /* Off screen but still read by screen readers: text only assistive technology needs, such as a

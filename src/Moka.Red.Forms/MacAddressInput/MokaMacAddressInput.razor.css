@@ -34,7 +34,7 @@
 
 .moka-mac-octet {
 	text-align: center;
-	font-family: var(--moka-font-family-mono, var(--moka-font-family));
+	font-family: var(--moka-font-family-mono);
 	font-weight: var(--moka-font-weight-medium);
 	border: 1px solid var(--moka-color-outline);
 	border-radius: var(--moka-radius-md);
@@ -92,7 +92,6 @@
 
 .moka-mac--disabled .moka-mac-octet {
 	opacity: 0.5;
-	cursor: not-allowed;
 	pointer-events: none;
 }
 
@@ -140,6 +139,7 @@
 .moka-gate .moka-mac--disabled .moka-mac-separator { color: var(--moka-color-on-surface-quaternary); }
 
 .moka-gate .moka-mac-octet {
+	border-color: var(--moka-color-outline-strong);
 	background: var(--moka-color-surface-2);
 	transition: border-color var(--moka-transition-normal), box-shadow var(--moka-transition-normal);
 }
@@ -149,7 +149,7 @@
 .moka-gate .moka-mac-octet--md { width: var(--moka-control-height-lg); height: var(--moka-control-height); font-size: var(--moka-font-size-mono); }
 .moka-gate .moka-mac-octet--lg { width: calc(var(--moka-control-height) + var(--moka-spacing-xl)); height: var(--moka-control-height-lg); font-size: var(--moka-font-size-mono); }
 
-.moka-gate .moka-mac-octet:hover:not(:focus) { border-color: var(--moka-color-outline-strong); }
+.moka-gate .moka-mac-octet:hover:not(:focus) { border-color: var(--moka-color-outline-hover); }
 
 .moka-gate .moka-mac-octet:focus {
 	border-color: var(--moka-color-primary);
@@ -157,6 +157,7 @@
 	outline: var(--moka-focus-width) solid transparent;
 }
 
+.moka-gate .moka-mac--error .moka-mac-octet,
 .moka-gate .moka-mac--error .moka-mac-octet:hover:not(:focus) { border-color: var(--moka-color-error); }
 .moka-gate .moka-mac--disabled .moka-mac-octet { opacity: var(--moka-opacity-disabled); }
 

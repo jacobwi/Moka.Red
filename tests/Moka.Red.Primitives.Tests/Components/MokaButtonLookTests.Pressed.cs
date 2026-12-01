@@ -180,6 +180,17 @@ public sealed partial class MokaButtonLookTests
 		}
 	}
 
+	// The accent's label sits on the accent's tint, so it takes the token made for text there (WCAG 1.4.3). The light
+	// accent measured 4.29:1 on RedLight's 26% soft tint, and the original light design's 4.0:1. On the original design the
+	// token is the light accent on dark and the deep one on light.
+	[Fact]
+	public void TheAccentTone_WritesItsLabelInTheTextColorForTheTint()
+	{
+		Assert.Equal("var(--moka-color-primary-text)", Declarations(".moka-btn--pressed")["--_btn-press-ink"]);
+		Assert.Equal("var(--moka-color-primary-light)", MokaTheme.Dark.Palette.PrimaryText);
+		Assert.Equal("var(--moka-color-primary-dark)", MokaTheme.Light.Palette.PrimaryText);
+	}
+
 	// Forced colors drop fills and shadows; a transparent outline is drawn there in the system color.
 	[Fact]
 	public void APressedButton_KeepsARingUnderForcedColors() =>

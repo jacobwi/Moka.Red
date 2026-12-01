@@ -10,8 +10,7 @@ public sealed class ThemeColorFollowTests
 	public static TheoryData<string> NewDesignPresets =>
 		["Red", "RedLight", "Gate", "GateLight", "Crisp", "CrispLight", "Matrix", "MatrixLight", "Ember", "EmberLight"];
 
-	private static readonly string[] OutlineTokens =
-		["--moka-color-outline", "--moka-color-outline-variant", "--moka-color-outline-strong", "--moka-color-outline-hover"];
+	private static readonly string[] DividerTokens = ["--moka-color-outline", "--moka-color-outline-variant"];
 
 	private static readonly string[] EdgeGrounds =
 		["--moka-color-surface", "--moka-color-surface-variant", "--moka-color-background", "--moka-color-surface-2"];
@@ -42,7 +41,7 @@ public sealed class ThemeColorFollowTests
 		MokaTheme theme = Preset(preset).WithAccent(MokaAccent.Blue);
 		MokaSrgb accent = Resolve(theme, "--moka-color-primary");
 
-		foreach (string token in OutlineTokens)
+		foreach (string token in DividerTokens)
 		{
 			MokaSrgb outline = Resolve(theme, token);
 			Assert.True(SameHue(accent, outline), $"{token} is {MokaCssColor.Format(outline, MokaCssFormat.LegacyRgba)} on a {theme.Palette.Primary} accent");
@@ -55,19 +54,46 @@ public sealed class ThemeColorFollowTests
 		MokaTheme theme = MokaTheme.GateLight.WithSurfaces(MokaSurfaces.NearBlack);
 		MokaSrgb accent = Resolve(theme, "--moka-color-primary");
 
-		Assert.All(OutlineTokens, token => Assert.True(SameHue(accent, Resolve(theme, token)), token));
+		Assert.All(DividerTokens, token => Assert.True(SameHue(accent, Resolve(theme, token)), token));
 	}
 
 	[Theory]
-	[InlineData("Matrix", "rgba(239, 83, 80, 0.12)", "rgba(239, 83, 80, 0.06)", "rgba(239, 83, 80, 0.24)", "rgba(239, 83, 80, 0.32)")]
-	[InlineData("MatrixLight", "rgba(198, 40, 40, 0.16)", "rgba(198, 40, 40, 0.1)", "rgba(198, 40, 40, 0.3)", "rgba(198, 40, 40, 0.42)")]
-	public void NearBlackPresets_KeepTheirRedBorders(string preset, string outline, string variant, string strong, string hover)
+	[InlineData("Matrix", "rgba(239, 83, 80, 0.12)", "rgba(239, 83, 80, 0.06)")]
+	[InlineData("MatrixLight", "rgba(198, 40, 40, 0.16)", "rgba(198, 40, 40, 0.1)")]
+	public void NearBlackPresets_KeepTheirRedDividers(string preset, string outline, string variant)
 	{
 		MokaPalette palette = Preset(preset).Palette;
 
-		Assert.Equal(
-			[outline, variant, strong, hover],
-			new[] { palette.Outline, palette.OutlineVariant, palette.OutlineStrong, palette.OutlineHover }.Select(Normalized));
+		Assert.Equal([outline, variant], new[] { palette.Outline, palette.OutlineVariant }.Select(Normalized));
+	}
+
+	// A field's edge, a button's border and the marks of what is off are a control's edge and state, which WCAG 1.4.11
+	// holds to 3:1; on the new design they read 1.3 to 2.0:1. The hover edge stays stronger than the resting one.
+	[Theory]
+	[MemberData(nameof(NewDesignPresets))]
+	public void ControlEdgesAndOffMarks_ReachThreeToOne(string preset)
+	{
+		MokaTheme theme = Preset(preset);
+
+		AssertReachesOnEdgeGrounds(theme, "--moka-color-outline-strong", 3);
+		AssertReachesOnEdgeGrounds(theme, "--moka-color-on-surface-quaternary", 3);
+		AssertReachesOnEdgeGrounds(theme, "--moka-color-outline-hover", 3.5);
+	}
+
+	// Captions, timestamps and table headings are text, 4.5:1 on every surface they sit on, a hovered row's included.
+	[Theory]
+	[MemberData(nameof(NewDesignPresets))]
+	[InlineData("Dark")]
+	[InlineData("Light")]
+	public void TertiaryText_ReachesFourPointFive(string preset)
+	{
+		MokaTheme theme = Preset(preset);
+		foreach (string ground in EdgeGrounds.Append("--moka-color-surface-hover"))
+		{
+			MokaSrgb back = Resolve(theme, ground);
+			double ratio = MokaContrast.Ratio(Resolve(theme, "--moka-color-on-surface-tertiary"), back);
+			Assert.True(ratio >= 4.5, $"tertiary on {ground}: {ratio:0.00}");
+		}
 	}
 
 	[Theory]
@@ -107,22 +133,40 @@ public sealed class ThemeColorFollowTests
 	[InlineData(false, "#FFE000")]
 	[InlineData(false, "#FF9800")]
 	[InlineData(false, "#F4F0FF")]
-	public void OriginalDesign_TextOnAnyAccent_ReachesThreeToOne(bool dark, string accent)
+	public void OriginalDesign_TextOnAnyAccent_ReachesFourPointFive(bool dark, string accent)
 	{
 		MokaTheme theme = (dark ? MokaTheme.Dark : MokaTheme.Light).WithAccent(accent);
 
 		double ratio = MokaContrast.Ratio(Resolve(theme, "--moka-button-primary-color"), Resolve(theme, "--moka-button-primary-bg"));
 
-		Assert.True(ratio >= 3, $"{theme.Palette.OnPrimary} on {accent}: {ratio:0.00}");
+		Assert.True(ratio >= 4.5, $"{theme.Palette.OnPrimary} on {accent}: {ratio:0.00}");
 	}
 
+	// The original design's own colors give the same text as WithAccent of them.
+	[Fact]
+	public void OriginalDesign_TextOnItsOwnAccent_IsWhatWithAccentGives()
+	{
+		Assert.Equal(MokaTheme.Dark.Palette.OnPrimary, MokaTheme.Dark.WithAccent(MokaTheme.Dark.Palette.Primary).Palette.OnPrimary);
+		Assert.Equal(MokaTheme.Light.Palette.OnPrimary, MokaTheme.Light.WithAccent(MokaTheme.Light.Palette.Primary).Palette.OnPrimary);
+		Assert.Equal(MokaTheme.Light.Palette.PrimaryLight, MokaTheme.Light.WithAccent(MokaTheme.Light.Palette.Primary).Palette.PrimaryLight);
+	}
+
+	// Links and accent text on the light scheme mixed the accent toward white: the original light design's own links read
+	// at 2.88:1 on white, and a light custom accent at 1.0:1.
 	[Theory]
-	[InlineData(true, "#EF5350")]
-	[InlineData(true, "#1E88E5")]
-	[InlineData(false, "#D32F2F")]
-	[InlineData(false, "#1565C0")]
-	public void OriginalDesign_KeepsWhiteOnAnAccentItReadsOn(bool dark, string accent) =>
-		Assert.Equal("#ffffff", (dark ? MokaTheme.Dark : MokaTheme.Light).WithAccent(accent).Palette.OnPrimary);
+	[InlineData("#D32F2F")]
+	[InlineData("#42A5F5")]
+	[InlineData("#FFEB3B")]
+	[InlineData("#1565C0")]
+	public void OriginalLightDesign_LinksReadOnTheLightSurfaces(string accent)
+	{
+		MokaTheme theme = MokaTheme.Light.WithAccent(accent);
+		foreach (string ground in EdgeGrounds.Append("--moka-color-surface-3"))
+		{
+			double ratio = MokaContrast.Ratio(Resolve(theme, "--moka-color-primary-light"), Resolve(theme, ground));
+			Assert.True(ratio >= 4.5, $"{accent} link on {ground}: {ratio:0.00}");
+		}
+	}
 
 	// The rotation's first and eighth slots are the accent, the second the secondary grey and the seventh the text color,
 	// so a grey accent made four greys of eight series.

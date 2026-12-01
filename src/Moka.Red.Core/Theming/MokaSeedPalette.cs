@@ -60,7 +60,8 @@ internal static class MokaSeedPalette
 		MokaSrgb surface2 = tones.Surface(ladder.Surface2);
 		MokaSrgb raised = tones.Surface(ladder.Raised);
 		MokaSrgb variant = tones.Surface(ladder.Variant);
-		MokaSrgb[] grounds = [surface, variant, background, surface2, raised];
+		MokaSrgb hover = tones.Surface(ladder.Hover);
+		MokaSrgb[] grounds = [surface, variant, background, surface2, raised, hover];
 
 		MokaSrgb text = tones.Text(ladder.Text, grounds, Math.Max(targets.Text, MokaContrast.EnhancedTextRatio));
 		MokaSrgb text2 = tones.Text(ladder.Text2, grounds, targets.Text);
@@ -79,14 +80,14 @@ internal static class MokaSeedPalette
 			Surface = Hex(surface),
 			SurfaceRaised = Hex(raised),
 			SurfaceVariant = Hex(variant),
-			SurfaceHover = Hex(tones.Surface(ladder.Hover)),
+			SurfaceHover = Hex(hover),
 			Surface3 = Hex(tones.Surface(ladder.Surface3)),
 			NeutralBg = Hex(tones.Surface(ladder.NeutralBg)),
 			OutlineVariant = Hex(tones.Line(ladder.OutlineVariant, grounds, 0)),
 			Outline = Hex(outline),
 			OutlineStrong = Hex(outlineStrong),
 			OutlineHover = Hex(outlineHover),
-			OnSurfaceQuaternary = Hex(tones.Line(ladder.Quaternary, grounds, 0)),
+			OnSurfaceQuaternary = Hex(tones.Line(ladder.Quaternary, grounds, targets.Line)),
 			OnSurfaceTertiary = Hex(tertiary),
 			Icon = Hex(icon),
 			OnSurfaceVariant = Hex(muted),

@@ -6,7 +6,7 @@
 	z-index: -1;
 	background: var(--moka-color-backdrop);
 	backdrop-filter: blur(var(--moka-backdrop-blur));
-	animation: moka-bottom-sheet-backdrop-in 0.15s ease-out;
+	animation: moka-fade-in 0.15s ease-out;
 }
 
 .moka-bottom-sheet-wrapper {
@@ -28,7 +28,7 @@
 	flex-direction: column;
 	overflow: hidden;
 	outline: none;
-	animation: moka-bottom-sheet-slide-up 0.25s ease-out;
+	animation: moka-slide-up 0.25s ease-out;
 }
 
 /* Stretched rather than 100vh tall, so a margin keeps the sheet inside the screen. */
@@ -98,16 +98,6 @@
 	top: var(--_pane-top);
 	align-self: start;
 	max-height: calc(100dvh - var(--_pane-top) - var(--moka-action-bar-space, 0px) - var(--moka-spacing-md));
-}
-
-@keyframes moka-bottom-sheet-backdrop-in {
-	from { opacity: 0; }
-	to { opacity: 1; }
-}
-
-@keyframes moka-bottom-sheet-slide-up {
-	from { transform: translateY(100%); }
-	to { transform: translateY(0); }
 }
 
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */

@@ -98,4 +98,5 @@
 }
 
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
-.moka-gate .moka-table-builder .moka-table-builder-control { border-color: var(--moka-color-outline); border-radius: var(--moka-radius-md); }
+.moka-gate .moka-table-builder .moka-table-builder-control { border-color: var(--moka-color-outline-strong); border-radius: var(--moka-radius-md); }
+.moka-gate .moka-table-builder .moka-table-builder-control:hover:not(:focus-visible) { border-color: var(--moka-color-outline-hover); }
