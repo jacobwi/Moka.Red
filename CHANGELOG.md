@@ -5,6 +5,44 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+- Shadow tokens never hold `none` any more: no shadow is `0 0 transparent`. `none` is a whole `box-shadow` value, so a
+  rule listing a token beside a ring of its own drew nothing: the color picker's handle and range thumbs lost their
+  ring on every dark new-design preset, and under `WithElevation(Line)` or Flat popups focus and error rings listed
+  beside the popup shadow disappeared.
+- The docked flyout and, on the new design, the cascader panel animate again: a transition token in
+  `animation-duration` is invalid and computed to 0s.
+- On the original design `WithAccent` puts the page's dark ink on an accent white falls under 3:1 on (a yellow gave
+  white at 1.32:1); white stays on every accent it reads on.
+- `WithSurfaces` then `WithDark` keeps the accent the theme showed, rather than the new surfaces' own.
+- Near black's borders (`Matrix`, `Ember` and their light partners) follow the accent, as the original design's do;
+  with their own red they are unchanged.
+- High contrast raises the hover border and the marks of what is off (an unchecked box's edge, an off switch) to 3:1;
+  the hover border was fainter than the resting one.
+- A grey accent no longer turns the Standard chart series into four greys: an accent that reads like the secondary
+  grey or the text color takes the reference hues.
+- Donut shares read in the ink a bar's printed value uses, so they show on every segment color (white on the original
+  design's green segment was 1.67:1).
+- A `MokaTheme.Dark` or `Light` provider inside a new-design one no longer takes the outer provider's popup, tooltip
+  and control height looks.
+- The new design's page-wide keyboard outline reads `--moka-focus-color`.
+- A token value refused as unsafe is written as its default for the theme's color scheme, so a dark theme no longer
+  gets the light default for it. `ToTokenMap()` lists it with that default.
+- `MokaCurrencyInput`, `MokaPhoneInput`, `MokaDatePicker`, `MokaTimePicker` and `MokaColorPicker` draw the error border
+  their rules always meant to (the rules started with `::deep`, which never matched there).
+- New design: `MokaSegmentedControl` dims disabled segments and draws `Size="Lg"` large; the pagination's page size
+  select shows keyboard focus; disabled `MokaMenu` items get no hover; the table's search and filter boxes and the file
+  upload zone turn the border to the accent on focus; a docked drop target, an open emoji picker, soft button and chip
+  presses and the theme toggle switch's hover show their states.
+- Text drawn in the color for marks that are off now uses the tertiary text color: table row numbers, diff line
+  numbers, the code editor's gutter, punctuation and problem codes, the slash menu's category tag.
+- `MokaStepper` on the original light design: pending step numbers read at 9.8:1 (were white on light grey, 1.74:1).
+- `MokaOrganizationChart` draws the bar between siblings (it was 0 px wide).
+- 61 focus rules that showed focus only through a box shadow draw a transparent outline, so Windows High Contrast
+  shows focus there too.
+
 ## [0.13.5] - 2026-11-30
 
 ### Added

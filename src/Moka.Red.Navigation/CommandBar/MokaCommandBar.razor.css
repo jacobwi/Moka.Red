@@ -78,6 +78,7 @@
 	border-color: var(--moka-color-primary);
 	box-shadow: 0 0 0 1px var(--moka-color-primary);
 	background: var(--moka-color-surface);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-command-bar__search-input {

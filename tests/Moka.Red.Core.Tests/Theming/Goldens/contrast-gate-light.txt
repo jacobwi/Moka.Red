@@ -42,11 +42,11 @@ nested-root-declares: 0
 --moka-color-primary-border-dim: rgba(47, 88, 214, 0.16)
 --moka-color-primary-glow-faint: rgba(47, 88, 214, 0.05)
 --moka-color-on-surface-tertiary: #4C566A
---moka-color-on-surface-quaternary: #B6BFCC
+--moka-color-on-surface-quaternary: #7E8899
 --moka-color-surface-raised: #FAFBFD
 --moka-color-neutral-bg: #E4E9F0
 --moka-color-outline-strong: #9DA9BC
---moka-color-outline-hover: #AEB8C8
+--moka-color-outline-hover: #7B8596
 --moka-color-on-surface-2: #222B3A
 --moka-color-icon: #4C566A
 --moka-color-lift: black

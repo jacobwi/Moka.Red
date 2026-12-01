@@ -1385,6 +1385,8 @@
 	background: var(--moka-color-primary-bg);
 }
 
+.moka-gate .moka-fileupload-dropzone:has(:focus-visible) { border-color: var(--moka-color-primary); }
+
 .moka-gate .moka-fileupload-dropzone.moka-fileupload-dropzone--disabled { opacity: var(--moka-opacity-disabled); }
 
 .moka-gate .moka-fileupload-dropzone-content ::deep .moka-fileupload-icon {

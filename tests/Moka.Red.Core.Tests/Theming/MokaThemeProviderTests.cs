@@ -441,7 +441,7 @@ public class MokaThemeProviderTests : BunitContext
 		Assert.Equal(1, css.Count(c => c == '{'));
 		Assert.Equal(1, css.Count(c => c == '}'));
 		Assert.DoesNotContain("body", css, StringComparison.Ordinal);
-		Assert.DoesNotContain("--moka-color-surface:", css, StringComparison.Ordinal);
+		Assert.Contains("--moka-color-surface: #0c0c10;", css, StringComparison.Ordinal);
 	}
 
 	private BunitJSModuleInterop SetupThemeModule(bool prefersDark)

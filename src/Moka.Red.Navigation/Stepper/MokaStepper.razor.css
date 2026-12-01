@@ -85,7 +85,7 @@
 	height: 28px;
 	border-radius: 50%;
 	background-color: var(--moka-color-outline);
-	color: var(--moka-color-on-primary);
+	color: var(--moka-color-on-surface);
 	font-size: var(--moka-font-size-xs);
 	font-weight: var(--moka-font-weight-semibold);
 	flex-shrink: 0;

@@ -173,19 +173,29 @@ public class MokaThemeTests
 	[InlineData("#fff; color: red")]
 	[InlineData("#fff</style><script>alert(1)</script>")]
 	[InlineData("#fff\\")]
-	public void ToCssVariables_LeavesOutAColorThatCouldEndItsDeclaration(string hostile)
+	public void ToCssVariables_WritesTheDefaultForAColorThatCouldEndItsDeclaration(string hostile)
 	{
 		MokaTheme theme = MokaTheme.Light with { Palette = MokaPalette.Light with { Primary = hostile } };
 
 		string css = theme.ToCssVariables();
 
 		Assert.DoesNotContain(hostile, css, StringComparison.Ordinal);
-		Assert.Equal(TokenNames(MokaTheme.Light).Where(n => n != "--moka-color-primary"),
-			CssDeclarations.PropertyNames(css));
+		Assert.Equal(TokenNames(MokaTheme.Light), CssDeclarations.PropertyNames(css));
+		Assert.Equal(Token("--moka-color-primary").Fallback, theme.ToTokenMap()["--moka-color-primary"]);
+	}
+
+	// Left out, the value fell to :root's light default, since moka.css's dark rules skip a provider's root: a dark page
+	// with a white surface.
+	[Fact]
+	public void ToCssVariables_OnADarkTheme_WritesTheDarkDefaultForAnUnsafeValue()
+	{
+		MokaTheme theme = MokaTheme.Red with { Palette = MokaTheme.Red.Palette with { Surface = "#111; color: red" } };
+
+		Assert.Equal(Token("--moka-color-surface").DarkFallback, theme.ToTokenMap()["--moka-color-surface"]);
 	}
 
 	[Fact]
-	public void ToCssVariables_LeavesOutAFontThatCouldEndItsDeclaration()
+	public void ToCssVariables_WritesTheDefaultForAFontThatCouldEndItsDeclaration()
 	{
 		MokaTheme theme = MokaTheme.Dark with
 		{
@@ -195,8 +205,8 @@ public class MokaThemeTests
 		string css = theme.ToCssVariables();
 
 		Assert.DoesNotContain("body", css, StringComparison.Ordinal);
-		Assert.Equal(TokenNames(MokaTheme.Dark).Where(n => n != "--moka-font-family"),
-			CssDeclarations.PropertyNames(css));
+		Assert.Equal(TokenNames(MokaTheme.Dark), CssDeclarations.PropertyNames(css));
+		Assert.Equal(Token("--moka-font-family").Fallback, theme.ToTokenMap()["--moka-font-family"]);
 	}
 
 	// A quote or bracket left open ran to the end of the <style> element and took every token after it.
@@ -205,7 +215,7 @@ public class MokaThemeTests
 	[InlineData("\"Inter\", 'Segoe UI")]
 	[InlineData("var(--brand-font, Inter")]
 	[InlineData("Inter /* old stack")]
-	public void ToCssVariables_LeavesOutAFontThatWouldSwallowTheTokensAfterIt(string font)
+	public void ToCssVariables_WritesTheDefaultForAFontThatWouldSwallowTheTokensAfterIt(string font)
 	{
 		MokaTheme theme = MokaTheme.Dark with
 		{
@@ -215,8 +225,7 @@ public class MokaThemeTests
 		string css = theme.ToCssVariables();
 
 		Assert.DoesNotContain(font, css, StringComparison.Ordinal);
-		Assert.Equal(TokenNames(MokaTheme.Dark).Where(n => n != "--moka-font-family"),
-			CssDeclarations.PropertyNames(css));
+		Assert.Equal(TokenNames(MokaTheme.Dark), CssDeclarations.PropertyNames(css));
 	}
 
 	[Fact]
@@ -230,4 +239,6 @@ public class MokaThemeTests
 	}
 
 	private static List<string> TokenNames(MokaTheme theme) => CssDeclarations.PropertyNames(theme.ToCssVariables());
+
+	private static MokaToken Token(string name) => MokaTokens.All.Single(t => t.Name == name);
 }

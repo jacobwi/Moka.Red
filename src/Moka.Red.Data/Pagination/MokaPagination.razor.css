@@ -188,6 +188,12 @@
 	border-color: var(--moka-color-outline);
 }
 
+.moka-gate .moka-pagination-size-select:focus-visible {
+	border-color: var(--moka-color-primary);
+	box-shadow: var(--moka-focus-ring);
+	outline: var(--moka-focus-width) solid transparent;
+}
+
 .moka-gate .moka-pagination-btn,
 .moka-gate .moka-pagination-page {
 	min-width: var(--moka-button-height-sm);

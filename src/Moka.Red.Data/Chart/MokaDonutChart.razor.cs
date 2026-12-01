@@ -474,6 +474,8 @@ public partial class MokaDonutChart : MokaChartBase
 
 	private static string ArcGroupClass(Part part) => new CssBuilder("moka-donutchart-arc").AddClass(part.ColorClass).Build();
 
+	private static string RingShareClass(Part part) => new CssBuilder("moka-donutchart-ringshare").AddClass(part.ColorClass).Build();
+
 	private string? ArcStyle(Part part) => Textured
 		? new StyleBuilder().AddStyle("stroke", $"url(#{PatternId(part.Drawn)})").Build()
 		: null;

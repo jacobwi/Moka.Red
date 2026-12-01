@@ -12,6 +12,7 @@ public sealed record MokaTheme
 	// The accent's alpha in the original dark design's borders, so WithAccent re-tints them as MokaPalette.Dark has them.
 	private const double MatrixDarkOutline = 0.12;
 	private const double MatrixDarkOutlineVariant = 0.06;
+	private const double MatrixAccentTextFloor = 3;
 
 	/// <summary>The theme's colors, written as the <c>--moka-color-*</c> tokens.</summary>
 	public required MokaPalette Palette { get; init; }
@@ -888,8 +889,16 @@ public sealed record MokaTheme
 		}
 
 		var accent = new MokaAccentShades(Palette.Primary, Palette.PrimaryLight, Palette.PrimaryBg);
-		MokaPalette normal = MokaPalette.ForSurfaces(surfaces, IsDark).WithGateAccent(accent, IsDark);
-		MokaTheme rebuilt = this with { Surfaces = surfaces, Palette = normal, PaletteBeforeHighContrast = null };
+		MokaPalette normal = MokaPalette.ForSurfaces(surfaces, IsDark).WithGateAccent(accent, IsDark)
+			.WithSurfaceBorders(surfaces, accent.Color, IsDark);
+
+		// A theme that names no accent shows its surfaces' own, which the new surfaces don't share, so it names that one
+		// now: otherwise WithDark would take the new surfaces' accent.
+		MokaAccent own = MokaPalette.AccentOf(Surfaces);
+		MokaAccent? shown = Accent ??
+			(string.Equals(own.For(IsDark).Color, accent.Color, StringComparison.OrdinalIgnoreCase) ? own : null);
+
+		MokaTheme rebuilt = this with { Surfaces = surfaces, Palette = normal, PaletteBeforeHighContrast = null, Accent = shown };
 		return HighContrast ? rebuilt.TurnOnHighContrast() : rebuilt;
 	}
 
@@ -933,6 +942,7 @@ public sealed record MokaTheme
 		MokaPalette palette = MokaAccentTiers.Matrix.ApplyTo(Palette, color) with
 		{
 			Primary = color,
+			OnPrimary = MatrixTextOn(r, g, b),
 			PrimaryLight = MokaColorMath.Mix(r, g, b, MokaSrgb.White, MokaColorMath.MatrixShadeMix),
 			PrimaryDark = MokaColorMath.Mix(r, g, b, MokaSrgb.Black, MokaColorMath.MatrixShadeMix)
 		};
@@ -944,6 +954,20 @@ public sealed record MokaTheme
 				OutlineVariant = MokaColorMath.Rgba(r, g, b, MatrixDarkOutlineVariant)
 			}
 			: palette;
+	}
+
+	// The original design writes white on its accent, its own red included at 3.49:1. An accent white falls under 3:1 on
+	// (a yellow, a pale tint) takes the page's dark ink, when that reads better.
+	private string MatrixTextOn(int r, int g, int b)
+	{
+		MokaPalette scheme = IsDark ? MokaPalette.Dark : MokaPalette.Light;
+		MokaSrgb fill = MokaSrgb.FromBytes(r, g, b);
+		double white = MokaContrast.Ratio(MokaSrgb.White, fill);
+		string ink = IsDark ? scheme.Background : scheme.OnSurface;
+		return white < MatrixAccentTextFloor && MokaColorMath.TryParseHex(ink, out int ir, out int ig, out int ib) &&
+		       MokaContrast.Ratio(MokaSrgb.FromBytes(ir, ig, ib), fill) > white
+			? ink
+			: scheme.OnPrimary;
 	}
 
 	/// <summary>
@@ -966,7 +990,19 @@ public sealed record MokaTheme
 
 		if (Look == MokaLook.Gate)
 		{
-			return this with { Palette = Palette.WithGateAccent(shades, IsDark), Accent = accent };
+			// Under high contrast the borders are high contrast's own, so only the palette it puts back takes the accent's.
+			return HighContrast
+				? this with
+				{
+					Palette = Palette.WithGateAccent(shades, IsDark),
+					PaletteBeforeHighContrast = PaletteBeforeHighContrast?.WithSurfaceBorders(Surfaces, shades.Color, IsDark),
+					Accent = accent
+				}
+				: this with
+				{
+					Palette = Palette.WithGateAccent(shades, IsDark).WithSurfaceBorders(Surfaces, shades.Color, IsDark),
+					Accent = accent
+				};
 		}
 
 		if (!MokaColorMath.TryParseHex(shades.Color, out int r, out int g, out int b))
@@ -1127,15 +1163,15 @@ public sealed record MokaTheme
 	///     The CSS custom property declarations of every token, as <c>name: value; </c> in the order of
 	///     <see cref="MokaTokens.All" />, for an inline style attribute or a CSS rule. A token whose value holds any of
 	///     <c>; { } &lt; &gt; \</c> (see <see cref="CssValues.IsSafe" />), or leaves a string, bracket or comment open (see
-	///     <see cref="CssValues.IsSelfContained" />), is left out, so the <c>moka.css</c> default for it applies instead.
-	///     Worked out once per theme, and shared by equal themes.
+	///     <see cref="CssValues.IsSelfContained" />), is written as its <c>moka.css</c> default for the theme's color scheme
+	///     instead. Worked out once per theme, and shared by equal themes.
 	/// </summary>
 	/// <returns>The declarations.</returns>
 	public string ToCssVariables() => MokaThemeTokens.For(this).Css;
 
 	/// <summary>
-	///     Every token's value, by name: what <see cref="ToCssVariables" /> writes, with <see cref="Pins" /> in place. A value
-	///     <see cref="ToCssVariables" /> leaves out is missing here too. Worked out once per theme, and shared by equal themes.
+	///     Every token's value, by name: what <see cref="ToCssVariables" /> writes, with <see cref="Pins" /> in place, a value
+	///     it refuses as unsafe already replaced by its default. Worked out once per theme, and shared by equal themes.
 	/// </summary>
 	/// <returns>The values by token name.</returns>
 	public IReadOnlyDictionary<string, string> ToTokenMap() => MokaThemeTokens.For(this).Map;

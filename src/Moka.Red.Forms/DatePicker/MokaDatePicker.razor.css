@@ -25,6 +25,7 @@
 .moka-datepicker-input:focus {
 	border-color: var(--moka-color-primary);
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-primary) 20%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-datepicker-input:disabled {
@@ -243,12 +244,13 @@
 }
 
 /* Error state */
-::deep .moka-field--error .moka-datepicker-input {
+.moka-field--error .moka-datepicker-input {
 	border-color: var(--moka-color-error);
 }
 
-::deep .moka-field--error .moka-datepicker-input:focus {
+.moka-field--error .moka-datepicker-input:focus {
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-error) 20%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */
@@ -368,6 +370,7 @@
 .moka-gate .moka-datepicker-clear:hover { background: var(--moka-color-error-bg); }
 
 .moka-gate .moka-field--error .moka-datepicker-input:focus {
+	border-color: var(--moka-color-error);
 	box-shadow: var(--moka-focus-ring-error);
 	outline: var(--moka-focus-width) solid transparent;
 }

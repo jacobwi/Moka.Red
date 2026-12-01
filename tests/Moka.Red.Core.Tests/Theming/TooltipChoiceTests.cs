@@ -163,14 +163,18 @@ public class TooltipChoiceTests : BunitContext
 	}
 
 	[Fact]
-	public void EveryNewDesignRoot_ResetsTheTooltipVariables_AtNoSpecificity()
+	// Every root, the original design's included: a Dark or Light provider inside a new-design one writes no look
+	// class, so without a reset of its own it drew the outer provider's tooltips and popups in its own colors.
+	public void EveryRoot_ResetsTheTooltipAndPopupVariables_AtNoSpecificity()
 	{
 		string css = Normalized();
 
-		Assert.Contains(":where(.moka-root.moka-gate),\n.moka-tooltips-standard,", css, StringComparison.Ordinal);
-		Assert.Contains(":where(.moka-root.moka-gate),\n.moka-tooltips-no-arrow {", css, StringComparison.Ordinal);
-		Assert.Contains(":where(.moka-root.moka-gate),\n.moka-tooltips-motion-fade,", css, StringComparison.Ordinal);
-		Assert.Contains(":where(.moka-root.moka-gate),\n.moka-tooltips-size-compact,", css, StringComparison.Ordinal);
+		Assert.Contains(":where(.moka-root),\n.moka-tooltips-standard,", css, StringComparison.Ordinal);
+		Assert.Contains(":where(.moka-root),\n.moka-tooltips-no-arrow {", css, StringComparison.Ordinal);
+		Assert.Contains(":where(.moka-root),\n.moka-tooltips-motion-fade,", css, StringComparison.Ordinal);
+		Assert.Contains(":where(.moka-root),\n.moka-tooltips-size-compact,", css, StringComparison.Ordinal);
+		Assert.Contains(":where(.moka-root),\n.moka-popups-standard,", css, StringComparison.Ordinal);
+		Assert.DoesNotContain(":where(.moka-root.moka-gate)", css, StringComparison.Ordinal);
 
 		IReadOnlyDictionary<string, string> standard = ScopedCss.Declarations(MokaCss, ".moka-tooltips-standard");
 		Assert.All(LookVariables, variable => Assert.Equal("initial", standard[variable]));

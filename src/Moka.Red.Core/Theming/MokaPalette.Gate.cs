@@ -61,7 +61,7 @@ public sealed partial record MokaPalette
 
 		Lift = "white",
 		Knob = "#E7EBF3",
-		KnobShadow = "none",
+		KnobShadow = MokaShadowSet.NoShadow,
 		Paper = "#FFFFFF",
 		PaperEdge = "transparent",
 
@@ -253,7 +253,7 @@ public sealed partial record MokaPalette
 	///     The dark palette of <see cref="MokaTheme.Matrix" />: near black with red-tinted borders and the red
 	///     accent. The same colors as <see cref="MokaTheme.Dark" />, lifted where small grey text needs it to read.
 	/// </summary>
-	public static MokaPalette NearBlack { get; } = Gate.WithGateAccent(MokaAccent.Red.Dark, true) with
+	public static MokaPalette NearBlack { get; } = (Gate.WithGateAccent(MokaAccent.Red.Dark, true) with
 	{
 		Secondary = "#A0A0AA",
 		SecondaryLight = "#C8C8CF",
@@ -266,10 +266,6 @@ public sealed partial record MokaPalette
 		Background = "#060608",
 		OnBackground = "#E8E8EC",
 
-		Outline = "rgba(239, 83, 80, 0.12)",
-		OutlineVariant = "rgba(239, 83, 80, 0.06)",
-		OutlineStrong = "rgba(239, 83, 80, 0.24)",
-		OutlineHover = "rgba(239, 83, 80, 0.32)",
 		Backdrop = "rgba(6, 6, 8, 0.85)",
 
 		SurfaceHover = "#14141A",
@@ -284,16 +280,11 @@ public sealed partial record MokaPalette
 		Icon = "#84848E",
 
 		Knob = "#E8E8EC"
-	};
+	}).WithSurfaceBorders(MokaSurfaces.NearBlack, MokaAccent.Red.Dark.Color, true);
 
 	/// <summary>The light palette of <see cref="MokaTheme.MatrixLight" />: pale neutral with red-tinted borders.</summary>
-	public static MokaPalette NearBlackLight { get; } = GraphiteLight with
-	{
-		Outline = "rgba(198, 40, 40, 0.16)",
-		OutlineVariant = "rgba(198, 40, 40, 0.10)",
-		OutlineStrong = "rgba(198, 40, 40, 0.30)",
-		OutlineHover = "rgba(198, 40, 40, 0.42)"
-	};
+	public static MokaPalette NearBlackLight { get; } =
+		GraphiteLight.WithSurfaceBorders(MokaSurfaces.NearBlack, MokaAccent.Red.Light.Color, false);
 
 	internal static MokaPalette ForSurfaces(MokaSurfaces surfaces, bool isDark) => (surfaces, isDark) switch
 	{
@@ -304,6 +295,23 @@ public sealed partial record MokaPalette
 		(_, true) => Gate,
 		(_, false) => GateLight
 	};
+
+	// The accent a surface family comes with, which a theme that names none shows.
+	internal static MokaAccent AccentOf(MokaSurfaces surfaces) =>
+		surfaces == MokaSurfaces.BlueGrey ? MokaAccent.Blue : MokaAccent.Red;
+
+	// Near black's borders are the accent at a low alpha, so they move with the accent. The other families' borders are
+	// greys of their own.
+	internal MokaPalette WithSurfaceBorders(MokaSurfaces surfaces, string accent, bool isDark) =>
+		surfaces != MokaSurfaces.NearBlack || !MokaColorMath.TryParseHex(accent, out _, out _, out _)
+			? this
+			: this with
+			{
+				Outline = MokaColorMath.Rgba(accent, isDark ? 0.12 : 0.16),
+				OutlineVariant = MokaColorMath.Rgba(accent, isDark ? 0.06 : 0.10),
+				OutlineStrong = MokaColorMath.Rgba(accent, isDark ? 0.24 : 0.30),
+				OutlineHover = MokaColorMath.Rgba(accent, isDark ? 0.32 : 0.42)
+			};
 
 	// PrimaryRow, PrimaryRing and the other mixes read --moka-color-primary, so they follow on their own.
 	internal MokaPalette WithGateAccent(MokaAccentShades accent, bool isDark)
@@ -329,12 +337,16 @@ public sealed partial record MokaPalette
 		Secondary = normal.Secondary,
 		Icon = normal.Icon,
 		OnSurfaceTertiary = normal.OnSurfaceTertiary,
+		OnSurfaceQuaternary = normal.OnSurfaceQuaternary,
 		Outline = normal.Outline,
 		OutlineStrong = normal.OutlineStrong,
+		OutlineHover = normal.OutlineHover,
 		OutlineVariant = normal.OutlineVariant
 	};
 
-	// The high contrast text and borders of each surface family.
+	// The high contrast text and borders of each surface family. The hover border and the marks of what is off (an
+	// unchecked box's edge, an off switch's track) reach 3:1 on the surfaces and the page, as WCAG 1.4.11 asks of a
+	// control's edge and state, and the hover border stays stronger than the resting one.
 	internal MokaPalette WithHighContrast(bool isDark, MokaSurfaces surfaces) =>
 		(surfaces, isDark) switch
 		{
@@ -347,8 +359,10 @@ public sealed partial record MokaPalette
 			Secondary = "#BFBFC8",
 			Icon = "#A8A8B2",
 			OnSurfaceTertiary = "#9C9CA6",
+			OnSurfaceQuaternary = "#66666F",
 			Outline = "#44444C",
 			OutlineStrong = "#56565F",
+			OutlineHover = "#6A6A73",
 			OutlineVariant = "#33333A"
 		},
 		(MokaSurfaces.Graphite or MokaSurfaces.NearBlack, false) => this with
@@ -360,8 +374,10 @@ public sealed partial record MokaPalette
 			Secondary = "#44444C",
 			Icon = "#52525B",
 			OnSurfaceTertiary = "#52525B",
+			OnSurfaceQuaternary = "#85858D",
 			Outline = "#BCBCC4",
 			OutlineStrong = "#A0A0A9",
+			OutlineHover = "#808088",
 			OutlineVariant = "#D0D0D6"
 		},
 		(_, true) => this with
@@ -373,8 +389,10 @@ public sealed partial record MokaPalette
 			Secondary = "#BAC3D4",
 			Icon = "#A3ADBF",
 			OnSurfaceTertiary = "#97A2B6",
+			OnSurfaceQuaternary = "#5E6A82",
 			Outline = "#3A4762",
 			OutlineStrong = "#48577A",
+			OutlineHover = "#5F6B84",
 			OutlineVariant = "#2C374C"
 		},
 		(_, false) => this with
@@ -386,8 +404,10 @@ public sealed partial record MokaPalette
 			Secondary = "#3E4859",
 			Icon = "#4C566A",
 			OnSurfaceTertiary = "#4C566A",
+			OnSurfaceQuaternary = "#7E8899",
 			Outline = "#B9C3D3",
 			OutlineStrong = "#9DA9BC",
+			OutlineHover = "#7B8596",
 			OutlineVariant = "#CDD4DF"
 		}
 		};

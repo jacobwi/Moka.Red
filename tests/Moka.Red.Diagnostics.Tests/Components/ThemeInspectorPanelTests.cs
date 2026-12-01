@@ -66,8 +66,8 @@ public class ThemeInspectorPanelTests : DevelopmentContext
 
 	// The panel wrote token values into the style attribute as they were. A theme is anyone's to
 	// build, so a value could add declarations of its own, or load a url() as the swatch background. A value that could
-	// end its declaration isn't written by the theme at all, so it isn't listed; one that is written but isn't a color
-	// gets no swatch.
+	// end its declaration is replaced by the token's default before the theme writes it, so the panel lists the default;
+	// one that is written but isn't a color gets no swatch.
 	[Fact]
 	public void TokenValues_ThatAreNotSafe_GetNoPreviewStyle()
 	{
@@ -84,8 +84,8 @@ public class ThemeInspectorPanelTests : DevelopmentContext
 		IRenderedComponent<ThemeInspectorPanel> cut = Render<ThemeInspectorPanel>(parameters => parameters
 			.Add(p => p.Theme, theme));
 
-		Assert.DoesNotContain(cut.FindAll(".moka-diag-token-name"), name => name.TextContent == "--moka-color-primary");
-		Assert.DoesNotContain(cut.FindAll(".moka-diag-token-name"), name => name.TextContent == "--moka-spacing-md");
+		Assert.DoesNotContain("position: fixed", cut.Markup, StringComparison.Ordinal);
+		Assert.Equal(theme.ToTokenMap()["--moka-color-primary"], MokaTokens.All.Single(t => t.Name == "--moka-color-primary").DarkFallback);
 		Assert.Null(Preview(cut, "--moka-color-secondary").GetAttribute("style"));
 	}
 

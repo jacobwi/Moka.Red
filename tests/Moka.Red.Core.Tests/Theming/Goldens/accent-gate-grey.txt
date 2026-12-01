@@ -51,7 +51,7 @@ nested-root-declares: 0
 --moka-color-icon: #7C879C
 --moka-color-lift: white
 --moka-color-knob: #E7EBF3
---moka-shadow-knob: none
+--moka-shadow-knob: 0 0 transparent
 --moka-color-paper: #FFFFFF
 --moka-color-paper-edge: transparent
 --moka-color-primary-bg: #222222
@@ -128,14 +128,14 @@ nested-root-declares: 0
 --moka-label-slate: #64748B
 --moka-label-slate-bg: color-mix(in srgb, #64748B 20%, var(--moka-color-surface))
 --moka-label-slate-ink: #AAB3BF
---moka-chart-1: var(--moka-color-primary)
---moka-chart-2: var(--moka-color-secondary)
---moka-chart-3: var(--moka-color-success)
---moka-chart-4: var(--moka-color-info)
---moka-chart-5: var(--moka-color-warning)
---moka-chart-6: var(--moka-color-error)
---moka-chart-7: var(--moka-color-on-surface)
---moka-chart-8: var(--moka-color-primary)
+--moka-chart-1: #4083F3
+--moka-chart-2: #D56004
+--moka-chart-3: #019D90
+--moka-chart-4: #BB8605
+--moka-chart-5: #D9498F
+--moka-chart-6: #028039
+--moka-chart-7: #9679EB
+--moka-chart-8: #EA5A56
 --moka-chart-up: #3B82F6
 --moka-chart-down: #EF5350
 --moka-chart-muted: color-mix(in oklab, var(--moka-color-on-surface) 34%, var(--moka-color-surface))
@@ -247,14 +247,14 @@ nested-root-declares: 0
 --moka-cell-padding: 9px 16px
 --moka-pill-padding: 5px 10px
 --moka-shadow-0: none
---moka-shadow-1: none
---moka-shadow-2: none
+--moka-shadow-1: 0 0 transparent
+--moka-shadow-2: 0 0 transparent
 --moka-shadow-3: 0 18px 40px rgba(0, 0, 0, 0.45)
 --moka-shadow-4: 0 18px 50px rgba(0, 0, 0, 0.55)
 --moka-shadow-popup: 0 18px 40px rgba(0, 0, 0, 0.45)
 --moka-shadow-popup-lg: 0 18px 50px rgba(0, 0, 0, 0.55)
 --moka-shadow-modal: 0 3px 6px 2px rgba(0, 0, 0, 0.3)
---moka-shadow-subtle: none
+--moka-shadow-subtle: 0 0 transparent
 --moka-transition-fast: 120ms ease-out
 --moka-transition-normal: 150ms ease-out
 --moka-transition-slow: 200ms ease-out

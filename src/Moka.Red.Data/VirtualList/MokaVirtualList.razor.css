@@ -39,6 +39,8 @@
 .moka-virtual-list:focus-visible .moka-virtual-list__item--active {
 	background: var(--moka-color-surface-hover);
 	box-shadow: inset 0 0 0 1px var(--moka-color-primary-border);
+	outline: var(--moka-focus-width) solid transparent;
+	outline-offset: calc(var(--moka-focus-width) * -1);
 }
 
 /* Disabled state */
@@ -58,6 +60,7 @@
 .moka-gate .moka-virtual-list:focus-visible .moka-virtual-list__item--active {
 	background: var(--moka-color-primary-row);
 	box-shadow: var(--moka-selected-glow);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-gate .moka-virtual-list--disabled { opacity: var(--moka-opacity-disabled); }

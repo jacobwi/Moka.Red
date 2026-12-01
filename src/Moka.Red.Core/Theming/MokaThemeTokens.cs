@@ -37,10 +37,11 @@ internal sealed class MokaThemeTokens
 
 			// The provider writes these into a <style> element, where a semicolon or a brace in a value would add
 			// declarations or whole rules for the page and an open string or bracket would swallow every token after it.
-			// A token left out takes its moka.css fallback.
+			// Such a value gives way to the token's moka.css default for the theme's scheme, written out: left out, a dark
+			// root would take the light default from :root, and a nested root its parent's value.
 			if (!CssValues.IsSafe(value) || !CssValues.IsSelfContained(value))
 			{
-				continue;
+				value = theme.IsDark ? token.DarkFallback ?? token.Fallback : token.Fallback;
 			}
 
 			_values[i] = value;

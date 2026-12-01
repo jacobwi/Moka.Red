@@ -22,23 +22,8 @@ public sealed partial class DarkSchemeTwinTests
 		List<string> missing = [];
 		foreach ((string file, List<CssRule> rules) in Stylesheets())
 		{
-			foreach (CssRule rule in rules.Where(r => r.Media.Count == 0 && DarkClass().IsMatch(r.Selectors)))
-			{
-				if (SelectorList(rule.Selectors).All(selector => WithoutAProvider.Contains(selector, StringComparer.Ordinal)))
-				{
-					continue;
-				}
-
-				darkRules++;
-				string twinSelectors = DarkClass().Replace(rule.Selectors, ".moka-scheme-auto");
-				bool found = rules.Any(r => r.Media.Count == 1 && r.Media[0] == DarkQuery
-				                            && SelectorList(r.Selectors).SequenceEqual(SelectorList(twinSelectors))
-				                            && r.Declarations.SequenceEqual(rule.Declarations));
-				if (!found)
-				{
-					missing.Add($"{file}: {Squash(rule.Selectors)}");
-				}
-			}
+			darkRules += DarkRules(rules).Count();
+			missing.AddRange(MissingTwins(rules).Select(rule => $"{file}: {Squash(rule.Selectors)}"));
 		}
 
 		Assert.True(darkRules >= 6, $"Only {darkRules} rules on .moka-dark were found, so the stylesheets weren't read.");
@@ -52,22 +37,66 @@ public sealed partial class DarkSchemeTwinTests
 		List<string> orphans = [];
 		foreach ((string file, List<CssRule> rules) in Stylesheets())
 		{
-			foreach (CssRule twin in rules.Where(r => AutoClass().IsMatch(r.Selectors)))
-			{
-				string original = AutoClass().Replace(twin.Selectors, ".moka-dark");
-				bool found = twin.Media.Count == 1 && twin.Media[0] == DarkQuery
-				             && rules.Any(r => r.Media.Count == 0
-				                               && SelectorList(r.Selectors).SequenceEqual(SelectorList(original))
-				                               && r.Declarations.SequenceEqual(twin.Declarations));
-				if (!found)
-				{
-					orphans.Add($"{file}: {Squash(twin.Selectors)}");
-				}
-			}
+			orphans.AddRange(Orphans(rules).Select(twin => $"{file}: {Squash(twin.Selectors)}"));
 		}
 
 		Assert.True(orphans.Count == 0, "A rule on .moka-scheme-auto with no matching rule on .moka-dark:\n" + string.Join("\n", orphans));
 	}
+
+	// A rule on .moka-dark inside @container, @supports or a forced-colors query needs its twin inside the same at-rule
+	// with the dark query added, nested either way. The checks once looked only at rules outside every at-rule.
+	[Theory]
+	[InlineData("@container x (width > 20rem) { .moka-dark .a { color: red; } }", 1)]
+	[InlineData("@media (forced-colors: active) { .moka-dark .a { color: red; } } @media (prefers-color-scheme: dark) { .moka-scheme-auto .a { color: red; } }", 1)]
+	[InlineData("@container x (width > 20rem) { .moka-dark .a { color: red; } } @media (prefers-color-scheme: dark) { @container x (width > 20rem) { .moka-scheme-auto .a { color: red; } } }", 0)]
+	[InlineData("@supports (color: lab(0 0 0)) { .moka-dark .a { color: red; } @media (prefers-color-scheme: dark) { .moka-scheme-auto .a { color: red; } } }", 0)]
+	public void TheCheck_LooksInsideOtherAtRules(string css, int missing)
+	{
+		ArgumentNullException.ThrowIfNull(css);
+		Assert.Equal(missing, MissingTwins(Parse(css)).Count());
+	}
+
+	[Theory]
+	[InlineData("@media (prefers-color-scheme: dark) { @container x (width > 20rem) { .moka-scheme-auto .a { color: red; } } }", 1)]
+	[InlineData("@container x (width > 20rem) { .moka-dark .a { color: red; } @media (prefers-color-scheme: dark) { .moka-scheme-auto .a { color: red; } } }", 0)]
+	public void TheReverseCheck_LooksInsideOtherAtRules(string css, int orphans)
+	{
+		ArgumentNullException.ThrowIfNull(css);
+		Assert.Equal(orphans, Orphans(Parse(css)).Count());
+	}
+
+	private static IEnumerable<CssRule> DarkRules(List<CssRule> rules) =>
+		rules.Where(r => !r.Media.Contains(DarkQuery) && DarkClass().IsMatch(r.Selectors)
+		                 && !SelectorList(r.Selectors).All(selector => WithoutAProvider.Contains(selector, StringComparer.Ordinal)));
+
+	private static IEnumerable<CssRule> MissingTwins(List<CssRule> rules) =>
+		DarkRules(rules).Where(rule =>
+		{
+			List<string> twinSelectors = SelectorList(DarkClass().Replace(rule.Selectors, ".moka-scheme-auto"));
+			List<string> twinAtRules = [.. rule.Media, DarkQuery];
+			return !rules.Any(r => SameAtRules(r.Media, twinAtRules)
+			                       && SelectorList(r.Selectors).SequenceEqual(twinSelectors)
+			                       && r.Declarations.SequenceEqual(rule.Declarations));
+		});
+
+	private static IEnumerable<CssRule> Orphans(List<CssRule> rules) =>
+		rules.Where(r => AutoClass().IsMatch(r.Selectors)).Where(twin =>
+		{
+			List<string> atRules = [.. twin.Media];
+			if (!atRules.Remove(DarkQuery))
+			{
+				return true;
+			}
+
+			List<string> original = SelectorList(AutoClass().Replace(twin.Selectors, ".moka-dark"));
+			return !rules.Any(r => SameAtRules(r.Media, atRules)
+			                       && SelectorList(r.Selectors).SequenceEqual(original)
+			                       && r.Declarations.SequenceEqual(twin.Declarations));
+		});
+
+	// The same at-rules whichever way round they nest.
+	private static bool SameAtRules(List<string> first, List<string> second) =>
+		first.Order(StringComparer.Ordinal).SequenceEqual(second.Order(StringComparer.Ordinal));
 
 	private static IEnumerable<(string File, List<CssRule> Rules)> Stylesheets()
 	{

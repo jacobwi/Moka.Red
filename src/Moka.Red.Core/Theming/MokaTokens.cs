@@ -365,7 +365,7 @@ public static partial class MokaTokens
 			Color("--moka-color-primary-row", "The active row."),
 			Color("--moka-color-primary-ring", "A ring in the accent around the active row."),
 			Color("--moka-color-primary-pill", "A pill in the accent."),
-			Color("--moka-color-primary-focus", "The focus ring's color."),
+			Color("--moka-color-primary-focus", "The accent's soft glow behind --moka-focus-glow."),
 			Color("--moka-color-primary-text", "Accent text on the selected tint."),
 			Color("--moka-color-success-bg", "The tint behind something that succeeded."),
 			Color("--moka-color-success-ink", "Short text on the success tint."),

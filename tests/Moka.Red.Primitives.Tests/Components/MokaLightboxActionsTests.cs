@@ -290,8 +290,8 @@ public sealed partial class MokaLightboxActionsTests : BunitContext
 	[Fact]
 	public void ThePicturesShadow_FollowsTheThemesElevation()
 	{
-		Assert.DoesNotContain("--moka-shadow-modal: none", MokaTheme.Default.ToCssVariables(), StringComparison.Ordinal);
-		Assert.Contains("--moka-shadow-modal: none;",
+		Assert.DoesNotContain("--moka-shadow-modal: 0 0 transparent", MokaTheme.Default.ToCssVariables(), StringComparison.Ordinal);
+		Assert.Contains("--moka-shadow-modal: 0 0 transparent;",
 			MokaTheme.Default.WithElevation(MokaElevation.Line).ToCssVariables(), StringComparison.Ordinal);
 		Assert.Contains("--moka-shadow-modal: 0 0 0 1px var(--moka-color-primary-ring)",
 			MokaTheme.Default.WithElevation(MokaElevation.Glow).ToCssVariables(), StringComparison.Ordinal);

@@ -53,6 +53,7 @@
 .moka-tree-select-trigger:focus-visible {
 	border-color: var(--moka-color-primary);
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-primary) 25%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-tree-select-trigger:disabled {

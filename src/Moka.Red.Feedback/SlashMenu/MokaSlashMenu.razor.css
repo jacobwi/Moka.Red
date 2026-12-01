@@ -162,7 +162,7 @@
 	font-size: var(--moka-font-size-xs);
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: var(--moka-color-on-surface-quaternary);
+	color: var(--moka-color-on-surface-tertiary);
 }
 
 /* ============================================================

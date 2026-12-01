@@ -137,8 +137,11 @@
 	stroke: color-mix(in srgb, var(--moka-chart-color, var(--moka-color-primary)) 50%, var(--moka-color-surface));
 }
 
+/* A share on its segment reads in the surface color, as a bar's printed value does: it stands out from any series color
+   in both schemes, where the accent's text color only stands out from the accent. A muted segment is pale, so its
+   share reads in the text color. */
 .moka-donutchart-ringshare text {
-	fill: var(--moka-color-on-primary);
+	fill: var(--moka-chart-surface, var(--moka-color-surface));
 	font-family: var(--moka-font-family);
 	font-weight: var(--moka-font-weight-semibold);
 	font-variant-numeric: tabular-nums;
@@ -249,12 +252,20 @@
 	background: var(--moka-chart-band-2, color-mix(in srgb, var(--moka-color-on-surface) 10%, transparent));
 }
 
+.moka-chart-muted.moka-donutchart-ringshare text {
+	fill: var(--moka-color-on-surface);
+}
+
 .moka-donutchart-seg-share {
-	color: var(--moka-color-on-primary);
+	color: var(--moka-chart-surface, var(--moka-color-surface));
 	font-size: var(--moka-font-size-xs);
 	font-weight: var(--moka-font-weight-semibold);
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
+}
+
+.moka-chart-muted > .moka-donutchart-seg-share {
+	color: var(--moka-color-on-surface);
 }
 
 @container (width < 2.75rem) {

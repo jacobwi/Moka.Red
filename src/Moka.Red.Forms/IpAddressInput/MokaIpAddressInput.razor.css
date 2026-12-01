@@ -81,6 +81,7 @@
 .moka-ip-octet:focus {
 	border-color: var(--moka-color-primary);
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-primary) 20%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-ip-octet:disabled {
@@ -100,6 +101,7 @@
 
 .moka-ip--error .moka-ip-octet:focus {
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-error) 20%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-ip-helper {

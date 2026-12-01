@@ -47,7 +47,8 @@
 /* Inset, because the list scrolls and would clip a ring drawn outside the tab. */
 .moka-tabs > .moka-tabs__list > .moka-tabs__tab:focus-visible,
 .moka-tabs > .moka-tabs__list ::deep > .moka-tabs__tip > .moka-tabs__tab:focus-visible {
-	outline: none;
+	outline: var(--moka-focus-width) solid transparent;
+	outline-offset: calc(var(--moka-focus-width) * -1);
 	box-shadow: inset 0 0 0 2px var(--moka-color-primary);
 }
 

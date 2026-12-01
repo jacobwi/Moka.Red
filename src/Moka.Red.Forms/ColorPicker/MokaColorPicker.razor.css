@@ -49,6 +49,7 @@
 .moka-colorpicker-input:focus {
 	border-color: var(--moka-color-primary);
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-primary) 20%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-colorpicker-input:disabled {
@@ -352,12 +353,13 @@
 }
 
 /* Error state */
-::deep .moka-field--error .moka-colorpicker-input {
+.moka-field--error .moka-colorpicker-input {
 	border-color: var(--moka-color-error);
 }
 
-::deep .moka-field--error .moka-colorpicker-input:focus {
+.moka-field--error .moka-colorpicker-input:focus {
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-error) 20%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 /* The original panel drawn in place (Inline): the dropdown's box without the popup's placement. */
@@ -518,6 +520,7 @@
 .moka-colorpicker-track:focus-visible,
 .moka-colorpicker-ring:focus-visible {
 	box-shadow: 0 0 0 2px var(--_cp-gap), 0 0 0 4px var(--moka-color-primary), 0 0 0 7px var(--moka-color-primary-glow-md);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 /* Wheel: a hue ring around the square */
@@ -673,6 +676,7 @@
 .moka-colorpicker-token:focus-visible,
 .moka-colorpicker-tab:focus-visible {
 	box-shadow: 0 0 0 2px var(--moka-color-primary), 0 0 0 5px var(--moka-color-primary-glow-md);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 /* The eyedropper shows only where the script found the browser's EyeDropper. */
@@ -1335,6 +1339,7 @@
 .moka-gate .moka-colorpicker-preset { border-radius: var(--moka-radius-md); }
 
 .moka-gate .moka-field--error .moka-colorpicker-input:focus {
+	border-color: var(--moka-color-error);
 	box-shadow: var(--moka-focus-ring-error);
 	outline: var(--moka-focus-width) solid transparent;
 }

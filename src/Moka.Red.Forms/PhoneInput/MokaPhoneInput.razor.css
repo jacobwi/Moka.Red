@@ -52,6 +52,7 @@
 .moka-phone-input:focus {
 	border-color: var(--moka-color-primary);
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-primary) 20%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-phone-input:disabled {
@@ -65,12 +66,13 @@
 }
 
 /* Error state */
-::deep .moka-phone-wrapper--error .moka-phone-input {
+.moka-phone-wrapper--error .moka-phone-input {
 	border-color: var(--moka-color-error);
 }
 
-::deep .moka-phone-wrapper--error .moka-phone-input:focus {
+.moka-phone-wrapper--error .moka-phone-input:focus {
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-error) 20%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 /* Focus state */
@@ -155,6 +157,7 @@
 }
 
 .moka-gate .moka-phone-wrapper--error .moka-phone-input:focus {
+	border-color: var(--moka-color-error);
 	box-shadow: var(--moka-focus-ring-error);
 	outline: var(--moka-focus-width) solid transparent;
 }

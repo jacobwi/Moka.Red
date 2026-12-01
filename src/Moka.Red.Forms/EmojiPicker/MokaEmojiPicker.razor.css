@@ -110,3 +110,5 @@
 .moka-gate .moka-emoji-picker__button:hover:not(:disabled) {
 	border-color: var(--moka-color-outline-strong);
 }
+
+.moka-gate .moka-emoji-picker__button[aria-expanded="true"] { background: var(--moka-color-surface-raised); }

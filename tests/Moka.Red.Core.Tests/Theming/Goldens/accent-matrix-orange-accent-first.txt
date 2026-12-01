@@ -30,8 +30,8 @@ nested-root-declares: 0
 --moka-color-warning-dim: rgba(255, 181, 71, 0.14)
 --moka-color-success-dim: rgba(61, 214, 140, 0.14)
 --moka-color-info-dim: rgba(91, 156, 255, 0.14)
---moka-color-outline: rgba(239, 83, 80, 0.12)
---moka-color-outline-variant: rgba(239, 83, 80, 0.06)
+--moka-color-outline: rgba(208, 133, 21, 0.12)
+--moka-color-outline-variant: rgba(208, 133, 21, 0.06)
 --moka-color-surface-hover: #14141A
 --moka-color-surface-2: #0A0A0D
 --moka-color-surface-3: #1A1A22
@@ -45,13 +45,13 @@ nested-root-declares: 0
 --moka-color-on-surface-quaternary: #40404A
 --moka-color-surface-raised: #101015
 --moka-color-neutral-bg: #1A1A22
---moka-color-outline-strong: rgba(239, 83, 80, 0.24)
---moka-color-outline-hover: rgba(239, 83, 80, 0.32)
+--moka-color-outline-strong: rgba(208, 133, 21, 0.24)
+--moka-color-outline-hover: rgba(208, 133, 21, 0.32)
 --moka-color-on-surface-2: #C8C8CF
 --moka-color-icon: #84848E
 --moka-color-lift: white
 --moka-color-knob: #E8E8EC
---moka-shadow-knob: none
+--moka-shadow-knob: 0 0 transparent
 --moka-color-paper: #FFFFFF
 --moka-color-paper-edge: transparent
 --moka-color-primary-bg: #2B2011
@@ -247,14 +247,14 @@ nested-root-declares: 0
 --moka-cell-padding: 9px 16px
 --moka-pill-padding: 5px 10px
 --moka-shadow-0: none
---moka-shadow-1: none
---moka-shadow-2: none
+--moka-shadow-1: 0 0 transparent
+--moka-shadow-2: 0 0 transparent
 --moka-shadow-3: 0 18px 40px rgba(0, 0, 0, 0.45)
 --moka-shadow-4: 0 18px 50px rgba(0, 0, 0, 0.55)
 --moka-shadow-popup: 0 18px 40px rgba(0, 0, 0, 0.45)
 --moka-shadow-popup-lg: 0 18px 50px rgba(0, 0, 0, 0.55)
 --moka-shadow-modal: 0 3px 6px 2px rgba(0, 0, 0, 0.3)
---moka-shadow-subtle: none
+--moka-shadow-subtle: 0 0 transparent
 --moka-transition-fast: 120ms ease-out
 --moka-transition-normal: 150ms ease-out
 --moka-transition-slow: 200ms ease-out

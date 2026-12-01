@@ -7,7 +7,7 @@ nested-root-declares: 0
 --moka-color-primary: #42a5f5
 --moka-color-primary-light: #7bc0f8
 --moka-color-primary-dark: #2e74ac
---moka-color-on-primary: #ffffff
+--moka-color-on-primary: #060608
 --moka-color-secondary: #a0a0aa
 --moka-color-secondary-light: #e8e8ec
 --moka-color-secondary-dark: #6a6a74

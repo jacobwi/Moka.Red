@@ -148,6 +148,8 @@
 	border-radius: var(--moka-radius-popup);
 }
 
+.moka-gate .moka-dock-layout > .moka-dock-drop ::deep .moka-dock-drop__target[data-moka-on] { border-color: var(--moka-color-primary); }
+
 .moka-gate .moka-dock-layout--cards {
 	--_dock-gutter: var(--moka-grid-gap);
 	padding: var(--moka-grid-gap);

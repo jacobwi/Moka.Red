@@ -178,8 +178,6 @@
 	grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 	background: var(--moka-color-surface);
 	box-shadow: var(--moka-shadow-modal);
-	animation-duration: var(--moka-transition-normal);
-	animation-fill-mode: backwards;
 }
 
 .moka-dock-flyout--left,
@@ -197,25 +195,25 @@
 .moka-dock-flyout--left {
 	left: 0;
 	border-right: var(--moka-border-width) solid var(--moka-color-outline-variant);
-	animation-name: moka-dock-from-left;
+	animation: moka-dock-from-left var(--moka-transition-normal) backwards;
 }
 
 .moka-dock-flyout--right {
 	right: 0;
 	border-left: var(--moka-border-width) solid var(--moka-color-outline-variant);
-	animation-name: moka-dock-from-right;
+	animation: moka-dock-from-right var(--moka-transition-normal) backwards;
 }
 
 .moka-dock-flyout--top {
 	top: 0;
 	border-bottom: var(--moka-border-width) solid var(--moka-color-outline-variant);
-	animation-name: moka-dock-from-top;
+	animation: moka-dock-from-top var(--moka-transition-normal) backwards;
 }
 
 .moka-dock-flyout--bottom {
 	bottom: 0;
 	border-top: var(--moka-border-width) solid var(--moka-color-outline-variant);
-	animation-name: moka-dock-from-bottom;
+	animation: moka-dock-from-bottom var(--moka-transition-normal) backwards;
 }
 
 @keyframes moka-dock-from-left {

@@ -48,6 +48,7 @@
 .moka-daterange__input:focus {
 	border-color: var(--moka-color-primary);
 	box-shadow: 0 0 0 1px var(--moka-color-primary);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-daterange__input::placeholder {

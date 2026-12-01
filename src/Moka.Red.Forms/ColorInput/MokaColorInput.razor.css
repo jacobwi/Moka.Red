@@ -20,6 +20,7 @@
 .moka-color-input:focus-within {
 	border-color: var(--moka-color-primary);
 	box-shadow: 0 0 0 1px var(--moka-color-primary);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 /* ============================================================
@@ -56,6 +57,7 @@
 
 .moka-color-input--error:focus-within {
 	box-shadow: 0 0 0 1px var(--moka-color-error);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-color-input--disabled {
@@ -310,7 +312,7 @@
 .moka-color-input__eye:focus-visible,
 .moka-color-input__chip:focus-visible,
 .moka-color-input__custom:focus-visible {
-	outline: none;
+	outline: var(--moka-focus-width) solid transparent;
 	box-shadow: 0 0 0 2px var(--moka-color-primary), 0 0 0 5px var(--moka-color-primary-glow-md);
 }
 

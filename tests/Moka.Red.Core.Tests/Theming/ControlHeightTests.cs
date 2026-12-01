@@ -65,7 +65,7 @@ public class ControlHeightTests : BunitContext
 	[InlineData("--moka-matched-height-lg", "var(--moka-control-height-lg)")]
 	public void TheClass_SetsTheMatchedHeights_AndEveryRootResetsThem(string variable, string value)
 	{
-		Assert.Equal("initial", ScopedCss.Declarations("moka.css", ":where(.moka-root.moka-gate)")[variable]);
+		Assert.Equal("initial", ScopedCss.Declarations("moka.css", ":where(.moka-root)")[variable]);
 		Assert.Equal(value, ScopedCss.Declarations("moka.css", ".moka-control-heights-matched")[variable]);
 	}
 }

@@ -53,7 +53,7 @@
 }
 
 .moka-copy-btn--quiet:focus-visible {
-	outline: none;
+	outline: var(--moka-focus-width) solid transparent;
 	box-shadow: 0 0 0 2px var(--moka-color-primary);
 	color: var(--moka-color-on-surface);
 }

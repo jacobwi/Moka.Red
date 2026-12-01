@@ -44,7 +44,7 @@
 	font-family: var(--moka-font-family-mono);
 	font-size: var(--moka-font-size-xs);
 	font-variant-numeric: tabular-nums;
-	color: var(--moka-color-on-surface-quaternary);
+	color: var(--moka-color-on-surface-tertiary);
 	user-select: none;
 }
 
@@ -194,7 +194,7 @@
 }
 
 .moka-code-editor__highlight ::deep .moka-code-editor__token--punctuation {
-	color: var(--moka-color-on-surface-quaternary);
+	color: var(--moka-color-on-surface-tertiary);
 }
 
 .moka-code-editor__highlight ::deep .moka-code-editor__token--tag {
@@ -354,7 +354,7 @@
 .moka-code-editor__code {
 	font-family: var(--moka-font-family-mono);
 	font-size: var(--moka-font-size-xxs);
-	color: var(--moka-color-on-surface-quaternary);
+	color: var(--moka-color-on-surface-tertiary);
 }
 
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */

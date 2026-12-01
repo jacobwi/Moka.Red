@@ -17,6 +17,7 @@
 .moka-autocomplete-input:focus {
 	border-color: var(--moka-color-primary);
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-primary) 20%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-autocomplete-input--sm {
@@ -136,6 +137,7 @@
 
 .moka-autocomplete--error .moka-autocomplete-input:focus {
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-error) 20%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 /* Gate look. Only under .moka-gate, so the Matrix rules above stay as they are. */

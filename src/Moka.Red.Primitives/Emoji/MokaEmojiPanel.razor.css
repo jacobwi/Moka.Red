@@ -370,6 +370,8 @@
 .moka-emoji-panel__scroll:focus-visible ::deep .is-lit,
 .moka-emoji-panel__scroll[data-moka-keys] ::deep .is-lit {
 	box-shadow: inset 0 0 0 2px var(--moka-color-primary);
+	outline: var(--moka-focus-width) solid transparent;
+	outline-offset: calc(var(--moka-focus-width) * -1);
 }
 
 .moka-emoji-panel__scroll ::deep .moka-emoji-panel__empty {
@@ -572,6 +574,7 @@
 
 .moka-gate .moka-emoji-panel__search:focus-within {
 	box-shadow: 0 0 0 var(--moka-spacing-xs) var(--moka-color-primary-ring);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-gate .moka-emoji-panel__tab[aria-current="true"] {

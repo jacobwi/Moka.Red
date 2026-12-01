@@ -182,7 +182,8 @@
 
 /* Inset, because the strip scrolls and would clip a ring drawn outside the tab. */
 .moka-dock-tab:focus-visible {
-	outline: none;
+	outline: var(--moka-focus-width) solid transparent;
+	outline-offset: calc(var(--moka-focus-width) * -1);
 	box-shadow: inset 0 0 0 2px var(--moka-color-primary);
 }
 

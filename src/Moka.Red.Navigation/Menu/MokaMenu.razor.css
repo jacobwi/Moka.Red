@@ -461,8 +461,9 @@
 	transition: background-color var(--moka-transition-normal), color var(--moka-transition-normal);
 }
 
-.moka-gate .moka-menu ::deep .moka-menu-item:hover > .moka-menu-item__content,
-.moka-gate .moka-menu ::deep a.moka-menu-item:hover > .moka-menu-item__content {
+/* :where adds no weight, so the active row's hover rule below, as heavy and later, still wins. */
+.moka-gate .moka-menu ::deep .moka-menu-item:hover:where(:not(.moka-menu-item--disabled)) > .moka-menu-item__content,
+.moka-gate .moka-menu ::deep a.moka-menu-item:hover:where(:not(.moka-menu-item--disabled)) > .moka-menu-item__content {
 	background-color: var(--moka-color-surface-raised);
 	color: var(--moka-color-on-surface);
 }

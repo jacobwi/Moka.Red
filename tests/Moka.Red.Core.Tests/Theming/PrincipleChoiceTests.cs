@@ -155,7 +155,7 @@ public partial class PrincipleChoiceTests
 	{
 		Dictionary<string, string> tokens = Tokens(MokaTheme.Gate.WithElevation(MokaElevation.Line).ToCssVariables());
 
-		Assert.All(FloatingShadows, shadow => Assert.Equal("none", tokens[shadow]));
+		Assert.All(FloatingShadows, shadow => Assert.Equal("0 0 transparent", tokens[shadow]));
 	}
 
 	[Fact]

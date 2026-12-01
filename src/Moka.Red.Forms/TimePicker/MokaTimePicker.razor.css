@@ -25,6 +25,7 @@
 .moka-timepicker-input:focus {
 	border-color: var(--moka-color-primary);
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-primary) 20%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-timepicker-input:disabled {
@@ -204,15 +205,15 @@
 }
 
 /* Error state */
-::deep .moka-field--error .moka-timepicker-input {
+.moka-field--error .moka-timepicker-input {
 	border-color: var(--moka-color-error);
 }
 
-::deep .moka-field--error .moka-timepicker-input:focus {
+.moka-field--error .moka-timepicker-input:focus {
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-error) 20%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
-/* Typed. Its own class for the border: the error rules above sit behind ::deep with no scoped ancestor to anchor on. */
 .moka-timepicker-input--typed {
 	cursor: text;
 }
@@ -317,6 +318,7 @@
 .moka-gate .moka-timepicker-clear:hover { background: var(--moka-color-error-bg); }
 
 .moka-gate .moka-field--error .moka-timepicker-input:focus {
+	border-color: var(--moka-color-error);
 	box-shadow: var(--moka-focus-ring-error);
 	outline: var(--moka-focus-width) solid transparent;
 }

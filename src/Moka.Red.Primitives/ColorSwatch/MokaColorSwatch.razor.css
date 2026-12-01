@@ -668,7 +668,7 @@
 
 .moka-color-swatch-rainbow:focus-visible,
 .moka-color-swatch-pill:focus-visible {
-	outline: none;
+	outline: var(--moka-focus-width) solid transparent;
 	box-shadow: 0 0 0 var(--_swatch-line) var(--_swatch-ring-gap), 0 0 0 var(--_swatch-ring) var(--moka-color-primary);
 }
 
@@ -799,35 +799,44 @@
 .moka-color-swatch--look.moka-color-swatch--ring .moka-color-swatch-item:has(.moka-color-swatch-input:focus-visible) {
 	box-shadow: inset 0 0 0 1px var(--_swatch-edge), 0 0 0 var(--_swatch-line) var(--_swatch-ring-gap),
 		0 0 0 var(--_swatch-ring) var(--moka-color-primary), 0 0 0 var(--_swatch-halo-size) var(--_swatch-halo);
+	outline: var(--moka-focus-width) solid transparent;
+	outline-offset: calc(var(--moka-focus-width) * -1);
 }
 
 .moka-color-swatch--look.moka-color-swatch--tiles .moka-color-swatch-item:has(.moka-color-swatch-input:focus-visible) {
 	box-shadow: inset 0 0 0 var(--_swatch-line) var(--_swatch-ring-gap), 0 0 0 var(--_swatch-line) var(--moka-color-primary),
 		0 0 0 calc(2.5 * var(--_swatch-line)) var(--_swatch-halo);
+	outline: var(--moka-focus-width) solid transparent;
+	outline-offset: calc(var(--moka-focus-width) * -1);
 }
 
 .moka-color-swatch--look.moka-color-swatch--chips .moka-color-swatch-item:has(.moka-color-swatch-input:focus-visible) {
 	border-color: var(--moka-color-primary);
 	box-shadow: 0 0 0 calc(1.5 * var(--_swatch-line)) var(--_swatch-halo);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-color-swatch--look.moka-color-swatch--strip .moka-color-swatch-item:has(.moka-color-swatch-input:focus-visible) {
 	z-index: 2;
 	box-shadow: 0 0 0 var(--_swatch-line) var(--_swatch-ring-gap), 0 0 0 var(--_swatch-ring) var(--moka-color-primary);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-color-swatch--look.moka-color-swatch--menu .moka-color-swatch-item:has(.moka-color-swatch-input:focus-visible) {
 	background-color: var(--moka-color-surface-hover);
 	box-shadow: inset 0 0 0 1px var(--moka-color-primary);
+	outline: var(--moka-focus-width) solid transparent;
+	outline-offset: calc(var(--moka-focus-width) * -1);
 }
 
 .moka-color-swatch--look.moka-color-swatch--terminal .moka-color-swatch-item:has(.moka-color-swatch-input:focus-visible) {
 	box-shadow: 0 0 0 1px var(--moka-color-primary), 0 0 0 var(--_swatch-ring) var(--_swatch-halo),
 		inset 0 0 var(--moka-spacing-lg) var(--moka-color-primary-glow);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-color-swatch:not(.moka-color-swatch--named) .moka-color-swatch-item--none-chip:has(.moka-color-swatch-input:focus-visible) {
-	outline: none;
+	outline: var(--moka-focus-width) solid transparent;
 	box-shadow: 0 0 0 var(--_swatch-line) var(--_swatch-ring-gap), 0 0 0 var(--_swatch-ring) var(--moka-color-primary),
 		0 0 0 var(--_swatch-halo-size) var(--_swatch-halo);
 }

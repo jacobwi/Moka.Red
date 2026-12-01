@@ -288,6 +288,9 @@
 
 .moka-gate .moka-chip--soft { background-color: var(--moka-color-neutral-bg); color: var(--moka-color-on-surface-2); }
 .moka-gate .moka-chip--soft:hover:not(.moka-chip--disabled, .moka-chip--static) { background-color: var(--moka-color-surface-hover); color: var(--moka-color-on-surface); }
+/* As heavy as the original design's press rule and later, so it wins; as heavy as the tone, label and selected rules
+   below and earlier, so they keep their own colors. */
+.moka-gate .moka-chip--soft:active:where(:not(.moka-chip--disabled, .moka-chip--static)) { background-color: var(--moka-color-surface-hover); color: var(--moka-color-on-surface); }
 .moka-gate .moka-chip--soft.moka-chip--primary { background-color: var(--moka-color-primary-bg); color: var(--moka-color-primary-light); }
 .moka-gate .moka-chip--soft.moka-chip--primary:hover:not(.moka-chip--disabled, .moka-chip--static) { background-color: var(--moka-color-primary-pill); color: var(--moka-color-primary-light); }
 .moka-gate .moka-chip--soft.moka-chip--error { background-color: var(--moka-color-error-bg); color: var(--moka-color-error-ink); }

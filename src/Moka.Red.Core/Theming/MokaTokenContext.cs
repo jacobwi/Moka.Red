@@ -94,6 +94,10 @@ internal sealed record MokaShadowSet(
 	private const string LightModal = "0 8px 32px rgba(0, 0, 0, 0.2)";
 	private const string LightSubtle = "0 1px 4px rgba(0, 0, 0, 0.1)";
 
+	// No shadow, written as one: `none` is a whole box-shadow value, so a component that lists this token beside a ring of
+	// its own would draw neither.
+	internal const string NoShadow = "0 0 transparent";
+
 	private const string GateDarkPopup = "0 18px 40px rgba(0, 0, 0, 0.45)";
 	private const string GateDarkBar = "0 18px 50px rgba(0, 0, 0, 0.55)";
 	private const string GateDarkModal = "0 3px 6px 2px rgba(0, 0, 0, 0.3)";
@@ -119,14 +123,14 @@ internal sealed record MokaShadowSet(
 		{
 			bool dark = theme.IsDark;
 			var drop = new MokaShadowSet(
-				dark ? "none" : GateLightCard,
-				dark ? "none" : GateLightRaised,
+				dark ? NoShadow : GateLightCard,
+				dark ? NoShadow : GateLightRaised,
 				dark ? GateDarkPopup : GateLightPopup,
 				dark ? GateDarkBar : GateLightBar,
 				dark ? GateDarkPopup : GateLightPopup,
 				dark ? GateDarkBar : GateLightBar,
 				dark ? GateDarkModal : GateLightModal,
-				dark ? "none" : GateLightCard);
+				dark ? NoShadow : GateLightCard);
 			return theme.Elevation == MokaElevation.Shadow ? drop : drop.WithFloating(theme.Elevation, dark);
 		}
 
@@ -154,7 +158,7 @@ internal sealed record MokaShadowSet(
 	{
 		if (elevation == MokaElevation.Line)
 		{
-			return this with { Floating = "none", Bar = "none", Popup = "none", PopupLarge = "none", Modal = "none" };
+			return this with { Floating = NoShadow, Bar = NoShadow, Popup = NoShadow, PopupLarge = NoShadow, Modal = NoShadow };
 		}
 
 		string glow = dark ? "var(--moka-color-primary-glow-md)" : "var(--moka-color-primary-glow)";

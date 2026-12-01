@@ -185,6 +185,8 @@
 	background: var(--moka-color-surface);
 }
 
+.moka-gate .moka-theme-toggle-switch:hover:not(:disabled, .moka-theme-toggle-switch--disabled) { border-color: var(--moka-color-outline-hover); }
+
 .moka-gate .moka-theme-toggle-switch__thumb {
 	background: var(--moka-color-neutral-bg);
 	box-shadow: none;

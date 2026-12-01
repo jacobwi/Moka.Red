@@ -42,6 +42,7 @@
 		<None Include="..\..\src\Moka.Red.Navigation\AppShell\MokaAppShell.razor.js" Link="Css\MokaAppShell.razor.js" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="..\..\src\Moka.Red.Navigation\AppShell\MokaAccountCard.razor.css" Link="Css\MokaAccountCard.razor.css" CopyToOutputDirectory="PreserveNewest" />
 		<None Include="..\..\src\Moka.Red.Navigation\Breadcrumb\MokaBreadcrumb.razor.css" Link="Css\MokaBreadcrumb.razor.css" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="..\..\src\Moka.Red.Navigation\Stepper\MokaStepper.razor.css" Link="Css\MokaStepper.razor.css" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 	<ItemGroup>

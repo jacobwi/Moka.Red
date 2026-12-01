@@ -103,6 +103,10 @@ internal static class MokaChartPaletteValues
 	// Below this OKLCH chroma a color reads as grey, so it can't tell series apart.
 	internal const double ChromaFloor = 0.10;
 
+	// How far apart, in OKLab, the accent has to be from the rotation's greys for Standard to keep it: the data viz
+	// method's floor for series that touch.
+	private const double MinStandardDistance = 0.08;
+
 	private static readonly int[] MixPercents = [20, 40, 60, 80];
 
 	private static readonly double[] ReferenceHuesLight = [.. ReferenceLight.Select(HueOf)];
@@ -157,6 +161,19 @@ internal static class MokaChartPaletteValues
 		MokaChartPalette.AccentFirst => AccentFirst(isDark, primary),
 		_ => Rotation
 	};
+
+	// The rotation leads with the accent and follows it with the secondary grey and, seventh, the text color, so an accent
+	// that reads like either (a grey such as Silver) would give four greys of eight. Such an accent takes the reference
+	// hues, as AccentFirst does for one too grey to lead.
+	private static string[] StandardSeries(MokaPalette palette, bool isDark) =>
+		Near(palette.Primary, palette.Secondary) || Near(palette.Primary, palette.OnSurface)
+			? isDark ? ReferenceDark : ReferenceLight
+			: Rotation;
+
+	private static bool Near(string first, string second) =>
+		MokaColorMath.TryParseHex(first, out int r1, out int g1, out int b1) &&
+		MokaColorMath.TryParseHex(second, out int r2, out int g2, out int b2) &&
+		MokaSrgb.FromBytes(r1, g1, b1).ToOklab().DistanceTo(MokaSrgb.FromBytes(r2, g2, b2).ToOklab()) < MinStandardDistance;
 
 	/// <summary>The sequential ramp, low to high, for an accent on the new design.</summary>
 	internal static IReadOnlyList<string> Sequential(bool isDark, string primary) =>
@@ -236,7 +253,9 @@ internal static class MokaChartPaletteValues
 	{
 		bool dark = theme.IsDark;
 		string primary = theme.Palette.Primary;
-		List<string> values = [.. Series(theme.ChartPalette, dark, primary)];
+		List<string> values = theme.ChartPalette == MokaChartPalette.Standard
+			? [.. StandardSeries(theme.Palette, dark)]
+			: [.. Series(theme.ChartPalette, dark, primary)];
 		values.Add(dark ? "#3B82F6" : "#2563EB");
 		values.Add(dark ? "#EF5350" : "#C62828");
 		values.Add(OverSurface(34));

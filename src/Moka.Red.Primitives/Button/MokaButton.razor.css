@@ -740,6 +740,7 @@
 	background-color: var(--moka-color-surface-hover);
 	border-color: var(--moka-color-outline-hover);
 	color: var(--moka-color-on-surface);
+	filter: none;
 }
 
 .moka-gate .moka-btn--text.moka-btn--primary { color: var(--moka-color-primary-light); }
@@ -748,9 +749,13 @@
 
 .moka-gate .moka-btn--text.moka-btn--primary:hover:not(.moka-btn--disabled),
 .moka-gate .moka-btn--text.moka-btn--secondary:hover:not(.moka-btn--disabled),
-.moka-gate .moka-btn--text.moka-btn--surface:hover:not(.moka-btn--disabled) {
+.moka-gate .moka-btn--text.moka-btn--surface:hover:not(.moka-btn--disabled),
+.moka-gate .moka-btn--text.moka-btn--primary:active:not(.moka-btn--disabled),
+.moka-gate .moka-btn--text.moka-btn--secondary:active:not(.moka-btn--disabled),
+.moka-gate .moka-btn--text.moka-btn--surface:active:not(.moka-btn--disabled) {
 	background-color: var(--moka-color-surface-hover);
 	color: var(--moka-color-on-surface);
+	filter: none;
 }
 
 .moka-gate .moka-btn--soft.moka-btn--primary {
@@ -759,7 +764,8 @@
 	border-color: transparent;
 }
 
-.moka-gate .moka-btn--soft.moka-btn--primary:hover:not(.moka-btn--disabled) {
+.moka-gate .moka-btn--soft.moka-btn--primary:hover:not(.moka-btn--disabled),
+.moka-gate .moka-btn--soft.moka-btn--primary:active:not(.moka-btn--disabled) {
 	background-color: var(--moka-color-primary-pill);
 }
 
@@ -771,9 +777,12 @@
 }
 
 .moka-gate .moka-btn--soft.moka-btn--secondary:hover:not(.moka-btn--disabled),
-.moka-gate .moka-btn--soft.moka-btn--surface:hover:not(.moka-btn--disabled) {
+.moka-gate .moka-btn--soft.moka-btn--surface:hover:not(.moka-btn--disabled),
+.moka-gate .moka-btn--soft.moka-btn--secondary:active:not(.moka-btn--disabled),
+.moka-gate .moka-btn--soft.moka-btn--surface:active:not(.moka-btn--disabled) {
 	background-color: var(--moka-color-surface-hover);
 	color: var(--moka-color-on-surface);
+	filter: none;
 }
 
 .moka-gate .moka-btn--filled.moka-btn--error {
@@ -812,7 +821,9 @@
 	border-color: transparent;
 }
 
-.moka-gate .moka-btn--soft.moka-btn--error:hover:not(.moka-btn--disabled) {
+.moka-gate .moka-btn--soft.moka-btn--error:hover:not(.moka-btn--disabled),
+.moka-gate .moka-btn--soft.moka-btn--error:active:not(.moka-btn--disabled) {
+	background-color: var(--moka-color-error-bg);
 	border-color: var(--moka-color-error-line);
 }
 
@@ -852,7 +863,9 @@
 	border-color: transparent;
 }
 
-.moka-gate .moka-btn--soft.moka-btn--warning:hover:not(.moka-btn--disabled) {
+.moka-gate .moka-btn--soft.moka-btn--warning:hover:not(.moka-btn--disabled),
+.moka-gate .moka-btn--soft.moka-btn--warning:active:not(.moka-btn--disabled) {
+	background-color: var(--moka-color-warning-bg);
 	border-color: var(--moka-color-warning-line);
 }
 
@@ -892,7 +905,9 @@
 	border-color: transparent;
 }
 
-.moka-gate .moka-btn--soft.moka-btn--success:hover:not(.moka-btn--disabled) {
+.moka-gate .moka-btn--soft.moka-btn--success:hover:not(.moka-btn--disabled),
+.moka-gate .moka-btn--soft.moka-btn--success:active:not(.moka-btn--disabled) {
+	background-color: var(--moka-color-success-bg);
 	border-color: var(--moka-color-success-line);
 }
 
@@ -932,7 +947,9 @@
 	border-color: transparent;
 }
 
-.moka-gate .moka-btn--soft.moka-btn--info:hover:not(.moka-btn--disabled) {
+.moka-gate .moka-btn--soft.moka-btn--info:hover:not(.moka-btn--disabled),
+.moka-gate .moka-btn--soft.moka-btn--info:active:not(.moka-btn--disabled) {
+	background-color: var(--moka-color-info-bg);
 	border-color: var(--moka-color-info-line);
 }
 
@@ -1240,7 +1257,8 @@
 
 .moka-gate .moka-btn--text.moka-btn--primary:focus-visible { color: var(--moka-color-primary-light); }
 
-.moka-gate .moka-btn--text.moka-btn--primary:hover:not(.moka-btn--disabled) { color: var(--moka-button-text-hover-color); }
+.moka-gate .moka-btn--text.moka-btn--primary:hover:not(.moka-btn--disabled),
+.moka-gate .moka-btn--text.moka-btn--primary:active:not(.moka-btn--disabled) { color: var(--moka-button-text-hover-color); }
 
 /* Pressed toggles on the new design. Every button carries a size and a color class, so naming them gives the tinted
    rules the weight of the button looks' rules above, and being later they win: a pressed button keeps its look's shape

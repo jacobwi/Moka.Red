@@ -22,6 +22,7 @@
 .moka-cascader-trigger:focus {
 	border-color: var(--moka-color-primary);
 	box-shadow: 0 0 0 2px color-mix(in srgb, var(--moka-color-primary) 20%, transparent);
+	outline: var(--moka-focus-width) solid transparent;
 }
 
 .moka-cascader--disabled .moka-cascader-trigger {
@@ -270,7 +271,7 @@
 	-webkit-backdrop-filter: var(--moka-popup-blur, none);
 	backdrop-filter: var(--moka-popup-blur, none);
 	font-family: var(--moka-popup-font, inherit);
-	animation-duration: var(--moka-transition-normal);
+	animation: moka-cascader-in var(--moka-transition-normal);
 }
 
 .moka-gate .moka-cascader-column {

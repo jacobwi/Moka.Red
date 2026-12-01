@@ -599,7 +599,7 @@ p {
 /* Keyboard focus everywhere. The whole selector sits in :where, so it weighs nothing: a component that draws its own
    ring, or turns the outline off because something else shows focus (a lit row, a field's border), keeps its rule. */
 :where(.moka-gate :is(a, button, summary, [tabindex]):focus-visible) {
-	outline: var(--moka-focus-width) solid var(--moka-color-primary);
+	outline: var(--moka-focus-width) solid var(--moka-focus-color);
 	outline-offset: 2px;
 }
 
@@ -854,8 +854,10 @@ p {
    Look of its own carries its class too. They only set variables, which inherit, so the nearest one wins and an inner
    provider's Standard undoes an outer look. A panel's stylesheet reads each one with its own value as the fallback:
    background: var(--moka-popup-bg, var(--moka-color-surface)). Standard sets them all to initial, which makes var()
-   take that fallback, so a Standard panel looks exactly as it did. */
+   take that fallback, so a Standard panel looks exactly as it did. Every root resets them, with no weight, so a
+   provider on the original design, which writes no look class, doesn't inherit an outer provider's look. */
 
+:where(.moka-root),
 .moka-popups-standard,
 .moka-popups-flat,
 .moka-popups-elevated,
@@ -880,9 +882,10 @@ p {
 	--moka-popup-row-hover-shadow: initial;
 }
 
+/* No shadow as one shadow, not none: fields list the popup shadow beside their focus ring. */
 .moka-popups-flat {
 	--moka-popup-radius: var(--moka-radius-md);
-	--moka-popup-shadow: none;
+	--moka-popup-shadow: 0 0 transparent;
 	--moka-popup-row-radius: var(--moka-radius-sm);
 }
 
@@ -962,7 +965,7 @@ p {
    size. Like the tooltip looks, the class only sets variables, each component reads them with its own height as the
    fallback, and the reset on every new-design root lets an inner provider at Standard undo an outer one's choice. */
 
-:where(.moka-root.moka-gate) {
+:where(.moka-root) {
 	--moka-matched-height-xs: initial;
 	--moka-matched-height-sm: initial;
 	--moka-matched-height: initial;
@@ -984,7 +987,7 @@ p {
    an outer one's choices. Every look but Standard sets every variable, so a chart tooltip, which falls back to the
    popup look, takes the whole tooltip look and never half of each. */
 
-:where(.moka-root.moka-gate),
+:where(.moka-root),
 .moka-tooltips-standard,
 .moka-tooltips-flat,
 .moka-tooltips-elevated,
@@ -1080,7 +1083,7 @@ p {
 	--moka-tooltip-look-weight: var(--moka-font-weight-normal);
 }
 
-:where(.moka-root.moka-gate),
+:where(.moka-root),
 .moka-tooltips-no-arrow {
 	--moka-tooltip-arrow-display: initial;
 }
@@ -1092,7 +1095,7 @@ p {
 /* Slide starts with no gap and grows the 4 px gap every tooltip keeps from its trigger, so it moves away from whichever
    side it lands on. Only Slide puts the margin in the transition, so under the other motions a tooltip whose margin an
    app changed never moves. Grow ends at none rather than 1: any scale makes the tooltip the box its arrow is placed in. */
-:where(.moka-root.moka-gate),
+:where(.moka-root),
 .moka-tooltips-motion-fade,
 .moka-tooltips-motion-slide,
 .moka-tooltips-motion-grow,
@@ -1125,7 +1128,7 @@ p {
 	}
 }
 
-:where(.moka-root.moka-gate),
+:where(.moka-root),
 .moka-tooltips-size-compact,
 .moka-tooltips-size-standard,
 .moka-tooltips-size-roomy {

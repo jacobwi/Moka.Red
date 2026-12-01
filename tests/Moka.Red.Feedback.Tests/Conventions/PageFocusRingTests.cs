@@ -18,7 +18,7 @@ public sealed partial class PageFocusRingTests
 	{
 		Dictionary<string, string> ring = Declarations(MokaCss, ":where(.moka-gate :is(a, button, summary, [tabindex]):focus-visible)");
 
-		Assert.Equal("var(--moka-focus-width) solid var(--moka-color-primary)", ring["outline"]);
+		Assert.Equal("var(--moka-focus-width) solid var(--moka-focus-color)", ring["outline"]);
 		Assert.Equal("2px", ring["outline-offset"]);
 	}
 

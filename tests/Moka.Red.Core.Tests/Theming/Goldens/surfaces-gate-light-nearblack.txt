@@ -30,8 +30,8 @@ nested-root-declares: 0
 --moka-color-warning-dim: rgba(154, 91, 0, 0.10)
 --moka-color-success-dim: rgba(14, 122, 74, 0.10)
 --moka-color-info-dim: rgba(31, 98, 208, 0.10)
---moka-color-outline: rgba(198, 40, 40, 0.16)
---moka-color-outline-variant: rgba(198, 40, 40, 0.10)
+--moka-color-outline: rgba(47, 88, 214, 0.16)
+--moka-color-outline-variant: rgba(47, 88, 214, 0.10)
 --moka-color-surface-hover: #EBEBEE
 --moka-color-surface-2: #F8F8F9
 --moka-color-surface-3: #E9E9EC
@@ -45,8 +45,8 @@ nested-root-declares: 0
 --moka-color-on-surface-quaternary: #BBBBC2
 --moka-color-surface-raised: #FBFBFB
 --moka-color-neutral-bg: #E5E5E8
---moka-color-outline-strong: rgba(198, 40, 40, 0.30)
---moka-color-outline-hover: rgba(198, 40, 40, 0.42)
+--moka-color-outline-strong: rgba(47, 88, 214, 0.30)
+--moka-color-outline-hover: rgba(47, 88, 214, 0.42)
 --moka-color-on-surface-2: #33333A
 --moka-color-icon: #6C6C76
 --moka-color-lift: black

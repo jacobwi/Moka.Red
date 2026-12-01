@@ -1,18 +1,19 @@
+using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Moka.Red.Feedback.Tests.Conventions;
 
 /// <summary>
-///     Forced colors (Windows High Contrast) drops every box-shadow, so a control whose only focus mark is
-///     <c>--moka-focus-ring</c> and whose outline is <c>none</c> shows no focus there at all. A transparent outline draws
-///     nothing otherwise and takes the system's color under forced colors, so a focus rule that draws the ring declares an
-///     outline of its own that isn't <c>none</c>. Leaving it out left the outline to whatever else matched: the page-wide
-///     ring or the browser's, drawn beside the ring, or another rule's <c>none</c>.
+///     Forced colors (Windows High Contrast) drops every box-shadow, so a control whose only focus mark is a shadow,
+///     <c>--moka-focus-ring</c> or any other, and whose outline is <c>none</c> shows no focus there at all. A transparent
+///     outline draws nothing otherwise and takes the system's color under forced colors, so a focus rule that draws a
+///     shadow declares an outline of its own that isn't <c>none</c>. Leaving it out left the outline to whatever else
+///     matched: the page-wide ring or the browser's, drawn beside the ring, or another rule's <c>none</c>.
 /// </summary>
 public sealed partial class FocusOutlineTests
 {
 	[Fact]
-	public void AFocusRuleThatDrawsTheRing_KeepsAnOutlineForcedColorsCanShow()
+	public void AFocusRuleThatDrawsAShadow_KeepsAnOutlineForcedColorsCanShow()
 	{
 		List<string> found = [];
 		string src = FindSrc();
@@ -29,7 +30,12 @@ public sealed partial class FocusOutlineTests
 			{
 				string head = rule.Groups[1].Value;
 				string body = rule.Groups[2].Value;
-				if (!head.Contains(":focus", StringComparison.Ordinal) || PseudoElement().IsMatch(head) || !body.Contains("--moka-focus-ring", StringComparison.Ordinal))
+				if (!head.Contains(":focus", StringComparison.Ordinal) || PseudoElement().IsMatch(head))
+				{
+					continue;
+				}
+
+				if (!body.Contains("--moka-focus-ring", StringComparison.Ordinal) && !(IsFocusRule(head) && DrawsAShadow(body)))
 				{
 					continue;
 				}
@@ -42,6 +48,63 @@ public sealed partial class FocusOutlineTests
 		}
 
 		Assert.True(found.Count == 0, string.Join(Environment.NewLine, found));
+	}
+
+	// Every selector in the list is a focus state. A rule shared with :hover draws the hover look, so its shadow isn't the
+	// focus mark, and a :focus inside :not() only rules focus out.
+	private static bool IsFocusRule(string head) =>
+		TopLevelSelectors(head).All(selector => WithoutNot(selector).Contains(":focus", StringComparison.Ordinal));
+
+	private static bool DrawsAShadow(string body) =>
+		BoxShadow().Matches(body).Any(shadow => shadow.Groups[1].Value.Trim() != "none");
+
+	private static string WithoutNot(string selector)
+	{
+		StringBuilder kept = new();
+		for (int i = 0; i < selector.Length; i++)
+		{
+			if (string.CompareOrdinal(selector, i, ":not(", 0, 5) != 0)
+			{
+				kept.Append(selector[i]);
+				continue;
+			}
+
+			int depth = 0;
+			for (i += 4; i < selector.Length; i++)
+			{
+				depth += selector[i] switch { '(' => 1, ')' => -1, _ => 0 };
+				if (depth == 0)
+				{
+					break;
+				}
+			}
+		}
+
+		return kept.ToString();
+	}
+
+	// A comma inside :not() or :is() does not separate selectors.
+	private static IEnumerable<string> TopLevelSelectors(string head)
+	{
+		int depth = 0, start = 0;
+		for (int i = 0; i < head.Length; i++)
+		{
+			switch (head[i])
+			{
+				case '(':
+					depth++;
+					break;
+				case ')':
+					depth--;
+					break;
+				case ',' when depth == 0:
+					yield return head[start..i].Trim();
+					start = i + 1;
+					break;
+			}
+		}
+
+		yield return head[start..].Trim();
 	}
 
 	private static bool IsBuildOutput(string relative) =>
@@ -76,4 +139,7 @@ public sealed partial class FocusOutlineTests
 
 	[GeneratedRegex(@"(^|[;{\s])outline(-style|-width|-color)?\s*:")]
 	private static partial Regex Outline();
+
+	[GeneratedRegex(@"(?:^|[;{\s])box-shadow\s*:\s*([^;]*)")]
+	private static partial Regex BoxShadow();
 }

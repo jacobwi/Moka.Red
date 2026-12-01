@@ -270,6 +270,8 @@
 .moka-country-grid__cells:focus-visible .moka-country-grid__tile[data-moka-lit],
 .moka-country-grid[data-moka-in-grid] .moka-country-grid__tile[data-moka-lit] {
 	box-shadow: inset 0 0 0 calc(var(--moka-border-width) * 2) var(--moka-color-primary);
+	outline: var(--moka-focus-width) solid transparent;
+	outline-offset: calc(var(--moka-focus-width) * -1);
 }
 
 .moka-country-grid--disabled .moka-country-grid__tile {
