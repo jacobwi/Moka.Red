@@ -188,7 +188,7 @@ public sealed class MokaHeatmapLabelTests : BunitContext
 		string css = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Css", Css));
 
 		Assert.Contains(
-			"lab(from var(--_hm-fill, var(--moka-color-surface))\n\t\t\tclamp(0, (49.4 - (l * alpha + var(--_hm-under-l) * (1 - alpha))) * 1000, 100) 0 0 / 1)",
+			"lab(from color(from var(--_hm-fill, var(--moka-color-surface)) xyz-d65 calc(y * 0.9505) y calc(y * 1.0891))\n\t\t\tclamp(0, (49.4 - (l * alpha + var(--_hm-under-l) * (1 - alpha))) * 1000, 100) 0 0 / 1)",
 			css.ReplaceLineEndings("\n"), StringComparison.Ordinal);
 		Assert.Equal("var(--moka-color-on-surface)", ScopedCss.Declarations(Css, ".moka-heatmap--ink-halo .moka-heatmap-cell")["color"]);
 		Assert.Equal("white", ScopedCss.Declarations(Css, ".moka-heatmap--ink-light .moka-heatmap-cell")["color"]);

@@ -54,6 +54,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on the Reference palette's orange and teal was 3.1:1, on the original light design's grey 3.5:1, and donut shares were
   in the accent's text color on every segment (1.67:1 on the original dark design's green).
 - A pressed Soft button's label reads in the color for text on the accent's tint (4.29:1 on RedLight before).
+- `MokaHeatmap`'s Auto label ink, `MokaAvatar` initials on an own color and `MokaColorSwatch`'s check and dot pick black
+  or white by the color's WCAG luminance, as chart marks do; reading lab's lightness picked the worse ink near the tie
+  on saturated blues (white at 4.49:1 on `rgb(0 110 255)`, where black gives 4.67).
 - A `MokaTheme.Dark` or `Light` provider inside a new-design one no longer takes the outer provider's popup, tooltip
   and control height looks.
 - The new design's page-wide keyboard outline reads `--moka-focus-color`.

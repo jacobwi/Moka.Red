@@ -154,7 +154,7 @@ public partial class MokaColorSwatchLookCssTests
 	[Fact]
 	public void TheDot_IsBlackOrWhiteByTheColorsLightness()
 	{
-		Assert.Equal(["white", "lab(from var(--_swatch-color) clamp(0, (49.4 - l) * 1000, 100) 0 0)"],
+		Assert.Equal(["white", "lab(from color(from var(--_swatch-color) xyz-d65 calc(y * 0.9505) y calc(y * 1.0891)) clamp(0, (49.4 - l) * 1000, 100) 0 0)"],
 			ScopedCss.Values(Css, ".moka-color-swatch-dot-mark", "background-color"));
 		Assert.Equal("var(--moka-color-on-surface)", Rule(".moka-color-swatch-item--none .moka-color-swatch-dot-mark")["background-color"]);
 		Assert.Equal("var(--moka-color-on-surface)",

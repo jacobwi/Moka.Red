@@ -282,10 +282,10 @@
 	max-width: 100%;
 }
 
-/* Auto: black or white, whichever reads better on the color the cell shows. That is the fill's own lightness, moved
-   toward the page's by as much of the page as shows through it. CIE lightness 49.4 is where black and white have the
-   same WCAG contrast, as on MokaAvatar. Where the browser can't work colors out, and under Halo, the theme's text on a
-   halo of the surface reads on any cell. */
+/* Auto: black or white, whichever reads better on the color the cell shows. That is the lightness of a gray with the
+   fill's WCAG luminance (lab's own lightness picked the worse ink on saturated blues), moved toward the page's by as much
+   of the page as shows through it. CIE lightness 49.4 is where black and white have the same WCAG contrast. Where the
+   browser can't work colors out, and under Halo, the theme's text on a halo of the surface reads on any cell. */
 .moka-heatmap--ink-auto .moka-heatmap-cell,
 .moka-heatmap--ink-halo .moka-heatmap-cell {
 	color: var(--moka-color-on-surface);
@@ -295,9 +295,9 @@
 		0 0 var(--moka-spacing-xs) var(--moka-color-surface);
 }
 
-@supports (color: lab(from red calc(l * alpha) 0 0 / 1)) {
+@supports (color: lab(from color(from red xyz-d65 calc(y * 1) y y) calc(l * alpha) 0 0 / 1)) {
 	.moka-heatmap--ink-auto .moka-heatmap-cell {
-		color: lab(from var(--_hm-fill, var(--moka-color-surface))
+		color: lab(from color(from var(--_hm-fill, var(--moka-color-surface)) xyz-d65 calc(y * 0.9505) y calc(y * 1.0891))
 			clamp(0, (49.4 - (l * alpha + var(--_hm-under-l) * (1 - alpha))) * 1000, 100) 0 0 / 1);
 		text-shadow: none;
 	}

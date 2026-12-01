@@ -252,7 +252,7 @@ public class MokaColorSwatchTests : BunitContext
 	{
 		IReadOnlyList<string> colors = ScopedCss.Values(Css, ".moka-color-swatch ::deep .moka-color-swatch-check", "color");
 		Assert.Equal("white", colors[0]);
-		Assert.Equal("lab(from var(--_swatch-color) clamp(0, (49.4 - l) * 1000, 100) 0 0)", colors[^1]);
+		Assert.Equal("lab(from color(from var(--_swatch-color) xyz-d65 calc(y * 0.9505) y calc(y * 1.0891)) clamp(0, (49.4 - l) * 1000, 100) 0 0)", colors[^1]);
 		Assert.Equal("normal",
 			ScopedCss.Values(Css, ".moka-color-swatch ::deep .moka-color-swatch-check", "mix-blend-mode")[^1]);
 	}

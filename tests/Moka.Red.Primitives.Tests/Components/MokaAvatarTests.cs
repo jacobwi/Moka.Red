@@ -227,7 +227,7 @@ public class MokaAvatarTests : BunitContext
 		Assert.False(ScopedCss.Declarations(css, ".moka-avatar__initials").ContainsKey("color"));
 		Assert.Equal("var(--_avatar-color)", ScopedCss.Declarations(css, ".moka-avatar--own")["background-color"]);
 		Assert.Equal(
-			["white", "lab(from var(--_avatar-color) clamp(0, (49.4 - l) * 1000, 100) 0 0)"],
+			["white", "lab(from color(from var(--_avatar-color) xyz-d65 calc(y * 0.9505) y calc(y * 1.0891)) clamp(0, (49.4 - l) * 1000, 100) 0 0)"],
 			ScopedCss.Values(css, ".moka-avatar--own", "color"));
 	}
 

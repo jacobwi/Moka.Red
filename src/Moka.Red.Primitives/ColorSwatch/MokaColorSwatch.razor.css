@@ -74,12 +74,12 @@
 	pointer-events: none;
 }
 
-/* Where the browser can read a color's lightness, the check is black or white outright. Difference blending turned
-   it grey on a grey swatch. CIE lightness 49.4 is where black and white have the same WCAG contrast, and it works on
-   var() colors, keywords and label tokens alike. */
-@supports (color: lab(from red calc(l * 1) 0 0)) {
+/* Where the browser can work a color out, the check is black or white outright, by the lightness of a gray with the
+   color's WCAG luminance. Difference blending turned it grey on a grey swatch. CIE lightness 49.4 is where black and
+   white have the same WCAG contrast, and it works on var() colors, keywords and label tokens alike. */
+@supports (color: lab(from color(from red xyz-d65 calc(y * 1) y y) l 0 0)) {
 	.moka-color-swatch ::deep .moka-color-swatch-check {
-		color: lab(from var(--_swatch-color) clamp(0, (49.4 - l) * 1000, 100) 0 0);
+		color: lab(from color(from var(--_swatch-color) xyz-d65 calc(y * 0.9505) y calc(y * 1.0891)) clamp(0, (49.4 - l) * 1000, 100) 0 0);
 		mix-blend-mode: normal;
 	}
 }
@@ -508,9 +508,9 @@
 	pointer-events: none;
 }
 
-@supports (color: lab(from red calc(l * 1) 0 0)) {
+@supports (color: lab(from color(from red xyz-d65 calc(y * 1) y y) l 0 0)) {
 	.moka-color-swatch-dot-mark {
-		background-color: lab(from var(--_swatch-color) clamp(0, (49.4 - l) * 1000, 100) 0 0);
+		background-color: lab(from color(from var(--_swatch-color) xyz-d65 calc(y * 0.9505) y calc(y * 1.0891)) clamp(0, (49.4 - l) * 1000, 100) 0 0);
 		mix-blend-mode: normal;
 	}
 }

@@ -120,9 +120,10 @@
 	text-box: trim-both cap alphabetic;
 }
 
-/* Color and ColorValue: any color, so the ink is black or white by its lightness, where the browser can read it. CIE
-   lightness 49.4 is where black and white have the same WCAG contrast, as on MokaColorSwatch's check. Elsewhere the
-   literal white is blended by difference against the fill, the swatch's fallback too. */
+/* Color and ColorValue: any color, so the ink is black or white by the lightness of a gray with its WCAG luminance,
+   where the browser can work it out. CIE lightness 49.4 is where black and white have the same WCAG contrast, as on
+   MokaColorSwatch's check. Elsewhere the literal white is blended by difference against the fill, the swatch's fallback
+   too. */
 .moka-avatar--own {
 	background-color: var(--_avatar-color);
 	color: white;
@@ -133,9 +134,9 @@
 	mix-blend-mode: difference;
 }
 
-@supports (color: lab(from red calc(l * 1) 0 0)) {
+@supports (color: lab(from color(from red xyz-d65 calc(y * 1) y y) l 0 0)) {
 	.moka-avatar--own {
-		color: lab(from var(--_avatar-color) clamp(0, (49.4 - l) * 1000, 100) 0 0);
+		color: lab(from color(from var(--_avatar-color) xyz-d65 calc(y * 0.9505) y calc(y * 1.0891)) clamp(0, (49.4 - l) * 1000, 100) 0 0);
 	}
 
 	.moka-avatar--own > .moka-avatar__initials,
