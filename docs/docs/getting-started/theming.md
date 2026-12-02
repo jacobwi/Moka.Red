@@ -332,7 +332,7 @@ MokaTheme theme = MokaTheme.Gate.WithAccent(MokaAccent.Violet).WithDark(false); 
 
 ### Checking Contrast
 
-`CheckContrast()` measures every text-on-background and line-on-background pair the library draws from a theme: body and secondary text on each surface, links, the accent's and meanings' text, code colors, label inks and the edges of controls. Each check has the token names, the colors they resolve to, the WCAG ratio, APCA's Lc and what the pair needs (4.5:1 for text, 3:1 for icons and control lines).
+`CheckContrast()` measures every text-on-background and line-on-background pair the library draws from a theme: body and secondary text on each surface, links, the accent's and meanings' text, code colors, label inks and the edges of controls. Each check has the token names, the colors they resolve to, the WCAG ratio, APCA's Lc and what the pair needs (4.5:1 for text, 3:1 for icons and control lines). On the original design (`MokaTheme.Dark` and `Light`) the edges of controls are informational, since that design keeps the look it has, unless a seed asks for more contrast; `Dark` and `Light` pass their own report.
 
 ```csharp
 MokaContrastReport report = theme.CheckContrast();

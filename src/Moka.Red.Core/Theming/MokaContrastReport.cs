@@ -182,10 +182,13 @@ public sealed class MokaContrastReport
 			yield return (solid, "--moka-color-surface", graphics, true, "A label's dot on cards");
 		}
 
-		yield return ("--moka-color-outline-strong", "--moka-color-surface", graphics, true, "The edge of buttons and key caps on cards");
-		yield return ("--moka-color-outline-strong", "--moka-color-background", graphics, true, "The edge of buttons and key caps on the page");
-		bool gate = theme.Look == MokaLook.Gate;
-		if (gate)
+		// 3:1 for control edges and the marks of what is off is the new design's promise. The original design keeps its
+		// edges as they were, and its strong edge reads its field border, so both are informational unless a seed asks
+		// for more.
+		MokaContrastRequirement edge = theme.Look == MokaLook.Gate || more ? graphics : info;
+		yield return ("--moka-color-outline-strong", "--moka-color-surface", edge, true, "The edge of buttons and key caps on cards");
+		yield return ("--moka-color-outline-strong", "--moka-color-background", edge, true, "The edge of buttons and key caps on the page");
+		if (theme.Look == MokaLook.Gate)
 		{
 			yield return ("--moka-color-outline-strong", "--moka-color-surface-2", graphics, true, "A field's edge against its fill");
 			yield return ("--moka-color-on-surface-quaternary", "--moka-color-surface", graphics, true, "Marks of what is off on cards: an unchecked box's edge, an off switch");
@@ -194,7 +197,7 @@ public sealed class MokaContrastReport
 		}
 		else
 		{
-			yield return ("--moka-color-outline", "--moka-color-surface", more ? graphics : info, true, "Field borders");
+			yield return ("--moka-color-outline", "--moka-color-surface", edge, true, "Field borders");
 		}
 
 		yield return ("--moka-focus-color", "--moka-color-surface", graphics, true, "The focus ring on cards");

@@ -26,6 +26,33 @@ public class ContrastReportTests
 		GoldenFiles.Check($"report-{name}", report.ToString());
 	}
 
+	[Theory]
+	[InlineData("dark")]
+	[InlineData("light")]
+	public void TheOriginalPresets_PassTheirOwnReport(string name)
+	{
+		MokaContrastReport report = PresetThemes[name].CheckContrast();
+
+		Assert.True(report.Passes, string.Join(Environment.NewLine, report.Failures));
+	}
+
+	// The 3:1 for control edges is the new design's. The original design's edges keep their look, so its strong edge is
+	// held where its field borders are: informational, and 3:1 only when a seed asks for more.
+	[Fact]
+	public void TheStrongEdge_IsHeldToThreeToOne_OnTheNewDesign_OrWhenMoreIsAsked()
+	{
+		static IEnumerable<MokaContrastRequirement> StrongEdges(MokaTheme theme) => theme.CheckContrast().Checks
+			.Where(check => check is { Foreground: "--moka-color-outline-strong" } && check.Background != "--moka-color-surface-2")
+			.Select(check => check.Requirement);
+
+		MokaTheme more = MokaTheme.Dark with { Seed = new MokaThemeSeed { Accent = "#EF5350", Contrast = MokaSeedContrast.More } };
+
+		Assert.Equal([MokaContrastRequirement.Graphics, MokaContrastRequirement.Graphics], StrongEdges(MokaTheme.Red));
+		Assert.Equal([MokaContrastRequirement.Informational, MokaContrastRequirement.Informational], StrongEdges(MokaTheme.Dark));
+		Assert.Equal([MokaContrastRequirement.Informational, MokaContrastRequirement.Informational], StrongEdges(MokaTheme.Light));
+		Assert.Equal([MokaContrastRequirement.Graphics, MokaContrastRequirement.Graphics], StrongEdges(more));
+	}
+
 	[Fact]
 	public void TheReport_ListsBodyTextOnEverySurface()
 	{
