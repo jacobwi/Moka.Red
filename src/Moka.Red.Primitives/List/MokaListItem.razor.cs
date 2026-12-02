@@ -36,6 +36,26 @@ public partial class MokaListItem
 		.AddClass("moka-about", SecondaryKind == MokaTextKind.Help)
 		.Build();
 
+	// The dot between the description and the time goes with the description when descriptions are turned off.
+	private string SeparatorClass => new CssBuilder("moka-list-item__separator")
+		.AddClass("moka-about", SecondaryKind == MokaTextKind.Help)
+		.Build();
+
+	/// <summary>
+	///     A moment that tells this row apart from another, such as when a file arrived. It ends the second line, after
+	///     <see cref="SecondaryText" />, as words that keep themselves current, "3 minutes ago", with the date and time in
+	///     a tooltip. Null, the default, shows no time.
+	/// </summary>
+	[Parameter]
+	public DateTimeOffset? Timestamp { get; set; }
+
+	/// <summary>
+	///     How <see cref="Timestamp" /> reads, from how long ago it was, negative for a moment still to come. Asked again
+	///     whenever the words would change. Null keeps the English words, such as "3 minutes ago".
+	/// </summary>
+	[Parameter]
+	public Func<TimeSpan, string>? TimestampWords { get; set; }
+
 	/// <summary>
 	///     Whether <see cref="SecondaryText" /> wraps onto more lines, a word longer than the row breaking inside it,
 	///     rather than staying on one line cut with an ellipsis. Null, the default, follows the list's

@@ -91,6 +91,7 @@ Other attributes land on the root, and so do `Margin`, `Padding` and `Rounded`.
 | `TimeRemaining` | `TimeSpan?` | How long is left. Shows only while running |
 | `Error` | `string?` | What went wrong, in a sentence |
 | `Icon` | `MokaIconDefinition?` | An icon before the name, such as an arrow for its direction |
+| `Timestamp` | `DateTimeOffset?` | When the job started, or whatever moment tells it apart from another job with the same name. Ends the second line as "3 minutes ago", kept current, with the date and time in a tooltip (0.14.2) |
 
 With `Percent` left null the bar works it out from `Bytes` and `TotalBytes`. When neither says how far it is, a short bar slides along the track, and with reduced motion asked for it stands still across the whole track, faint.
 
@@ -105,9 +106,37 @@ With `Percent` left null the bar works it out from `Bytes` and `TotalBytes`. Whe
 | `Canceled` | Detail, how far it got, "Canceled" | No | Remove, Retry |
 | `Paused` | Detail, how far it got and, without byte counts, the percent, "Paused", with the dot in the warning color | Held where it stopped, when it has a percent | Remove, Cancel |
 
+A job with a `Timestamp` ends its second line with it, after the separator: "To Archive, 48 MB, Done, 3 minutes ago". A failed job's time follows its reason, in the second line's quieter color: "Disk full. 3 minutes ago".
+
 A button whose callback isn't set doesn't show. When `TotalBytes` isn't known the percent joins the numbers, since the amount doesn't say how far it is. Sizes read the way they do on [`MokaJobProgress`](/components/job-progress): "1.2 of 1.9 GB" when they share a unit, and "900 KB of 1.2 GB" when they don't.
 
 The second click of a double click is ignored, because a button can turn into a different one as soon as the state changes. Cancel and Retry sit in the same place, the last one in the row, so focus stays on it when one turns into the other.
+
+## When each job started
+
+`Timestamp` tells apart two jobs for the same file. It ends the second line as words that keep themselves current, with the date and time in a tooltip. `Text.TimestampWords` writes them in another language.
+
+```razor
+<MokaJobList Jobs="_received" ShowHeader="false" />
+
+@code {
+    private readonly IReadOnlyList<MokaJob> _received =
+    [
+        new("photo-1", "photo.jpg", MokaJobState.Done)
+        {
+            Detail = "From Laptop",
+            TotalBytes = 2_100_000,
+            Timestamp = DateTimeOffset.Now.AddMinutes(-42)
+        },
+        new("photo-2", "photo.jpg", MokaJobState.Done)
+        {
+            Detail = "From Laptop",
+            TotalBytes = 2_100_000,
+            Timestamp = DateTimeOffset.Now.AddMinutes(-3)
+        }
+    ];
+}
+```
 
 ## Your own badges and actions
 
@@ -141,6 +170,8 @@ A height on the root scrolls the jobs under a header that stays put.
 ## Updating many times a second
 
 Build a new list with new records for the jobs that moved. A row draws again only when its job differs from the last one it drew, so a tick costs the rows that moved and no others. Keep the record of a job that hasn't moved, or make an equal one: either way it skips. Changing `Text`, `ByteUnits`, `ByteFormatter` or `Disabled`, or gaining or losing a callback, draws every row once.
+
+A `Timestamp` keeps itself current without the row: each one is a [`MokaRelativeTime`](/components/relative-time), and they share one timer that wakes only when some time's words change. Give the same moment again and the row still skips.
 
 The fill moves by `transform`, with a 120 ms transition, so a tick costs no layout and the bar keeps up with the numbers.
 
@@ -178,6 +209,7 @@ The fill moves by `transform`, with a 120 ms transition, so a tick costs no layo
 | `Summary` | `Func<MokaJobCounts, string>` | "2 running, 1 failed", leaving out what's zero |
 | `Amount` | `Func<string, string, string>` | "{done} of {whole}" |
 | `TimeLeft` | `Func<TimeSpan, string>` | "1 min left" |
+| `TimestampWords` | `Func<TimeSpan, string>?` | "3 minutes ago". Given how long ago `Timestamp` was, negative for a moment to come, and asked again whenever the words would change |
 | `FailureAnnouncement` | `Func<MokaJob, string>` | "{name} failed: {error}" |
 
 `MokaJobCounts` has `Queued`, `Running`, `Done`, `Failed`, `Canceled` and `Finished`, the three ways of having stopped added up, and `Paused` as an init property (0.12.12), which isn't finished.

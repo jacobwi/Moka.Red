@@ -104,7 +104,9 @@
 	font-weight: var(--moka-font-weight-medium);
 }
 
-.moka-list ::deep .moka-list-item__secondary {
+.moka-list ::deep .moka-list-item__secondary,
+.moka-list ::deep .moka-list-item__separator,
+.moka-list ::deep .moka-list-item__time {
 	font-size: var(--moka-font-size-xs);
 	color: var(--moka-color-on-surface);
 	opacity: 0.6;
@@ -125,6 +127,29 @@
 .moka-list ::deep .moka-list-item--one-line-secondary .moka-list-item__secondary {
 	overflow: hidden;
 	white-space: nowrap;
+}
+
+/* A Timestamp ends the second line. On one line the description gives way to its ellipsis and the time stays whole,
+   the gap spacing the dot; when descriptions wrap, the time flows on after the last word, the dot's own spaces
+   spacing it. */
+.moka-list ::deep .moka-list-item__secondary-line {
+	display: flex;
+	align-items: baseline;
+	gap: var(--moka-spacing-xs);
+}
+
+.moka-list ::deep .moka-list-item__separator,
+.moka-list ::deep .moka-list-item__time {
+	flex: none;
+}
+
+.moka-list--wrap-secondary ::deep .moka-list-item__secondary-line,
+.moka-list ::deep .moka-list-item--wrap-secondary .moka-list-item__secondary-line {
+	display: block;
+}
+
+.moka-list ::deep .moka-list-item--one-line-secondary .moka-list-item__secondary-line {
+	display: flex;
 }
 
 /* A link that opens another tab. */
@@ -266,7 +291,9 @@
 
 .moka-gate .moka-list ::deep .moka-list-item--active .moka-list-item__icon { color: var(--moka-color-primary-light); }
 
-.moka-gate .moka-list ::deep .moka-list-item__secondary {
+.moka-gate .moka-list ::deep .moka-list-item__secondary,
+.moka-gate .moka-list ::deep .moka-list-item__separator,
+.moka-gate .moka-list ::deep .moka-list-item__time {
 	font-size: var(--moka-font-size-sm);
 	color: var(--moka-color-on-surface-variant);
 	opacity: 1;

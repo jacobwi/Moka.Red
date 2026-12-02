@@ -5,6 +5,23 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.2] - 2026-12-02
+
+### Added
+- `MokaJob.Timestamp` (`DateTimeOffset?`): when a job started, or whatever moment tells it apart from another job
+  with the same name. It ends the job's second line after the separator, "To Archive, 48 MB, Done, 3 minutes ago", and
+  follows a failed job's reason in the line's quieter color. It's a `MokaRelativeTime`, so it keeps itself current
+  with the date and time in a tooltip, and a row whose job didn't change still skips its render.
+  `MokaJobListText.TimestampWords` writes the words in another language.
+- `MokaListItem.Timestamp` (`DateTimeOffset?`) and `TimestampWords`: the same time at the end of a row's second line,
+  after `SecondaryText` and a dot. On one line the description gives way to its ellipsis and the time stays whole; when
+  descriptions wrap, the time follows the last word. A `Help` description and its dot hide with descriptions turned
+  off, and the time stays.
+
+### Fixed
+- `MokaText` with `Truncate` and `Lines`: a word longer than the box, such as a machine name, breaks inside it, so the
+  last line ends in its ellipsis. It ran past the box's edge and was cut off there with no ellipsis.
+
 ## [0.14.1] - 2026-12-01
 
 ### Fixed

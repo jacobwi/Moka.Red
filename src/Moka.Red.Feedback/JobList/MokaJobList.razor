@@ -1,5 +1,6 @@
 @namespace Moka.Red.Feedback.JobList
 @inherits MokaVisualComponentBase
+@using Moka.Red.Primitives.RelativeTime
 @using Moka.Red.Primitives.StatusDot
 
 <div @ref="_root" class="@CssClass" style="@CssStyle" id="@Id" tabindex="-1" @attributes="AdditionalAttributes">
@@ -91,11 +92,15 @@
 				</div>
 				@if (job.State == MokaJobState.Failed)
 				{
-					<div class="moka-job-list__error">@FailureText(job)</div>
+					<div class="moka-job-list__error">@FailureText(job)@if (job.Timestamp is { } failedAt) { @(" ")<span class="moka-job-list__when">@Timestamp(failedAt)</span> }</div>
 				}
-				else if (MetaText(job) is { } meta)
+				else
 				{
-					<div class="moka-job-list__meta">@meta</div>
+					string? meta = MetaText(job);
+					if (meta is not null || job.Timestamp is not null)
+					{
+						<div class="moka-job-list__meta">@meta@if (meta is not null && job.Timestamp is not null) { @Text.Separator }@if (job.Timestamp is { } at) { @Timestamp(at) }</div>
+					}
 				}
 				@if (job.State == MokaJobState.Running || (job.State == MokaJobState.Paused && PercentOf(job) is not null))
 				{
@@ -112,6 +117,9 @@
 				}
 			</div>
 		</li>;
+
+	private RenderFragment Timestamp(DateTimeOffset at) =>
+		@<MokaRelativeTime Value="at" Formatter="@Text.TimestampWords" Class="moka-job-list__time"/>;
 
 	private RenderFragment ActionButton(JobAction action, MokaJob job) =>
 		@<MokaTooltip Text="@ActionLabel(action, job)" Position="MokaTooltipPosition.BottomEnd" MaxWidth="20rem">

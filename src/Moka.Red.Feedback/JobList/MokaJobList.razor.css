@@ -162,6 +162,11 @@
 	overflow-wrap: anywhere;
 }
 
+/* A failed job's time follows its reason in the second line's quieter color, so it doesn't read as part of the error. */
+.moka-job-list__when {
+	color: var(--moka-color-on-surface-variant);
+}
+
 .moka-job-list__track {
 	position: relative;
 	height: 0.3125rem;

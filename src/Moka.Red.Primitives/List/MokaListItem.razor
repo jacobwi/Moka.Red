@@ -1,5 +1,6 @@
 @namespace Moka.Red.Primitives.List
 @inherits MokaVisualComponentBase
+@using Moka.Red.Primitives.RelativeTime
 
 @if (IsLink)
 {
@@ -57,7 +58,17 @@ else
 			{
 				<span class="moka-list-item__text">@Text</span>
 			}
-			@if (!string.IsNullOrEmpty(SecondaryText))
+			@if (Timestamp is { } at)
+			{
+				<span class="moka-list-item__secondary-line">
+					@if (!string.IsNullOrEmpty(SecondaryText))
+					{
+						<span class="@SecondaryClass">@SecondaryText</span><span class="@SeparatorClass">@(" · ")</span>
+					}
+					<MokaRelativeTime Value="at" Formatter="TimestampWords" Class="moka-list-item__time"/>
+				</span>
+			}
+			else if (!string.IsNullOrEmpty(SecondaryText))
 			{
 				<span class="@SecondaryClass">@SecondaryText</span>
 			}

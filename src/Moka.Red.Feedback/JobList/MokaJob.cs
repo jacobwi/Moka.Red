@@ -37,4 +37,11 @@ public sealed record MokaJob(string Id, string Name, MokaJobState State = MokaJo
 
 	/// <summary>An icon before the name, such as an arrow for its direction.</summary>
 	public MokaIconDefinition? Icon { get; init; }
+
+	/// <summary>
+	///     When the job started, or whatever moment tells it apart from another job with the same name, such as when a
+	///     file arrived. It ends the second line as words that keep themselves current, "3 minutes ago", with the date and
+	///     time in a tooltip. Null shows no time.
+	/// </summary>
+	public DateTimeOffset? Timestamp { get; init; }
 }

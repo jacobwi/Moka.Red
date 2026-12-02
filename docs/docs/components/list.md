@@ -28,6 +28,8 @@ order: 87
 | `SecondaryText` | `string?` | -- | Smaller second line, one line ending in an ellipsis unless it wraps |
 | `SecondaryKind` | `MokaTextKind` | `Fact` | `Help` when `SecondaryText` says what the row is for, so a theme with descriptions turned off hides it. See [Help and Facts](/getting-started/theming#help-and-facts) |
 | `WrapSecondaryText` | `bool?` | `null` | `true` wraps `SecondaryText` onto more lines, `false` keeps it to one; null follows the list's `WrapSecondaryText` |
+| `Timestamp` | `DateTimeOffset?` | `null` | A moment that tells the row apart, such as when a file arrived. Ends the second line, after `SecondaryText`, as "3 minutes ago", kept current, with the date and time in a tooltip. See [When Each Row Happened](#when-each-row-happened) (0.14.2) |
+| `TimestampWords` | `Func<TimeSpan, string>?` | `null` | Writes `Timestamp` in place of the English words, given how long ago it was, negative for a moment to come |
 | `Icon` | `MokaIconDefinition?` | -- | Leading icon |
 | `IconContent` | `RenderFragment?` | -- | Anything in the leading icon's place, such as an emoji, a small picture or a `MokaIdenticon`, in the icon's box and spacing; something bigger, such as an avatar, widens the box. Wins over `Icon`; hidden from screen readers like the icon |
 | `IconColor` | `string?` | -- | The leading icon's color: hex, a keyword or a color function such as `var()` |
@@ -110,6 +112,28 @@ own setting wins either way, so `WrapSecondaryText="false"` keeps one row to a l
     </MokaList>
 </div>
 ```
+
+## When Each Row Happened
+
+`Timestamp` ends the second line with how long ago something happened, so two rows for the same file can be told apart.
+It follows `SecondaryText` after a dot and keeps itself current, with the date and time in a tooltip. On one line the
+description gives way to its ellipsis and the time stays whole; when descriptions wrap, the time follows the last word.
+With `SecondaryKind="Help"` and descriptions turned off, the description and its dot hide and the time stays.
+
+```blazor-preview
+<div style="max-width: 22rem;">
+    <MokaList Bordered>
+        <MokaListItem Text="photo.jpg" Icon="MokaIcons.File.FileImage" SecondaryText="From Laptop · 2.1 MB"
+                      Timestamp="DateTimeOffset.Now.AddMinutes(-42)" />
+        <MokaListItem Text="photo.jpg" Icon="MokaIcons.File.FileImage" SecondaryText="From Laptop · 2.1 MB"
+                      Timestamp="DateTimeOffset.Now.AddMinutes(-3)" />
+    </MokaList>
+</div>
+```
+
+A row whose list draws again draws again too, as a row with an `Icon` already does: Blazor can't tell that a
+`DateTimeOffset` or an icon hasn't changed. The time itself redraws only when its words change, on one timer shared
+by every time on the page.
 
 ## Label Colors
 

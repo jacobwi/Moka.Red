@@ -55,12 +55,13 @@ Moka.Red provides a full suite of semantic text components that map to HTML elem
 
 ## MokaText
 
-Renders an inline `<span>`. Useful for applying color or weight to a fragment of text.
+Renders a `<p>` by default, or the element `Element` names, such as `span` for a fragment of text. Useful for applying
+color, weight or truncation to text.
 
 ```blazor-preview
 <p>
-    Status: <MokaText Color="MokaColor.Success">Online</MokaText> -
-    last seen <MokaText Color="MokaColor.Secondary">2 minutes ago</MokaText>
+    Status: <MokaText Element="span" Color="MokaColor.Success">Online</MokaText> -
+    last seen <MokaText Element="span" Color="MokaColor.Secondary">2 minutes ago</MokaText>
 </p>
 ```
 
@@ -68,8 +69,13 @@ Renders an inline `<span>`. Useful for applying color or weight to a fragment of
 
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
-| `ChildContent` | `RenderFragment?` | - | Inline text |
+| `ChildContent` | `RenderFragment?` | - | The text |
+| `Element` | `string` | `"p"` | The element it renders, such as `span` or `div` |
 | `Color` | `MokaColor?` | - | Text color via CSS custom property |
+| `Weight` | `MokaFontWeight?` | - | Font weight |
+| `Mono` | `bool` | `false` | Monospace font |
+| `Truncate` | `bool` | `false` | Cuts the text to one line with an ellipsis |
+| `Lines` | `int?` | - | With `Truncate`, cuts the text to that many lines with an ellipsis. A word longer than the box breaks inside it, so the last line still ends in the ellipsis (0.14.2) |
 | `Class` | `string?` | - | Additional CSS classes |
 
 ## MokaCaption

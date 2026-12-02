@@ -5,6 +5,10 @@
 	<MokaJobList Jobs="_everyState" OnCancel="_ => { }" OnRetry="_ => { }" OnRemove="_ => { }"/>
 </DemoSection>
 
+<DemoSection Id="when-each-started" Title="When each started" Description="Timestamp ends the second line and keeps itself current, so two jobs for the same file can be told apart. Hover a time for the date.">
+	<MokaJobList Jobs="_sameFile" ShowHeader="false" OnRemove="_ => { }" OnRetry="_ => { }"/>
+</DemoSection>
+
 <DemoSection Id="jobs-that-move-fail-and-retry" Title="Jobs that move, fail and retry">
 	<MokaJobList Jobs="_jobs"
 	             OnCancel="Cancel"
@@ -256,6 +260,13 @@
 			Icon = icon
 		};
 	}
+
+	private readonly MokaJob[] _sameFile =
+	[
+		new("photo-1", "photo.jpg", MokaJobState.Done) { Detail = "From Laptop", TotalBytes = 2_100_000, Timestamp = DateTimeOffset.Now.AddMinutes(-42) },
+		new("photo-2", "photo.jpg", MokaJobState.Done) { Detail = "From Laptop", TotalBytes = 2_100_000, Timestamp = DateTimeOffset.Now.AddMinutes(-3) },
+		new("photo-3", "photo.jpg", MokaJobState.Failed) { Error = "The other device went away.", Timestamp = DateTimeOffset.Now.AddHours(-2) }
+	];
 
 	private static readonly MokaJob[] Slotted =
 	[

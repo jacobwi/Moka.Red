@@ -59,6 +59,22 @@
 	</div>
 </DemoSection>
 
+<DemoSection Id="when-each-arrived" Title="When each arrived"
+             Description="Timestamp ends the second line after the description and keeps itself current. On one line the description gives way to its ellipsis first; when descriptions wrap, the time follows the last word.">
+	<div style="display: grid; gap: var(--moka-spacing-md); max-width: 18rem;">
+		<MokaList Bordered aria-label="Received">
+			<MokaListItem Text="photo.jpg" Icon="MokaIcons.File.FileImage" SecondaryText="From Laptop · 2.1 MB" Timestamp="_arrived[0]"/>
+			<MokaListItem Text="photo.jpg" Icon="MokaIcons.File.FileImage" SecondaryText="From Laptop · 2.1 MB" Timestamp="_arrived[1]"/>
+			<MokaListItem Text="quarterly-report.pdf" Icon="MokaIcons.File.Document"
+			              SecondaryText="From a phone on the guest network · 14.2 MB" Timestamp="_arrived[2]"/>
+		</MokaList>
+		<MokaList Bordered WrapSecondaryText aria-label="Received, wrapped">
+			<MokaListItem Text="quarterly-report.pdf" Icon="MokaIcons.File.Document"
+			              SecondaryText="From a phone on the guest network · 14.2 MB" Timestamp="_arrived[2]"/>
+		</MokaList>
+	</div>
+</DemoSection>
+
 <DemoSection Id="bigger-than-an-icon" Title="Bigger than an icon"
              Description="IconContent bigger than the icon, such as an avatar, widens the icon's box rather than spilling over the text. An icon, a picture, an emoji or an identicon the icon's size keeps the icon's box.">
 	<div style="width: 320px;">
@@ -132,6 +148,8 @@
 </DemoSection>
 
 @code {
+	private readonly DateTimeOffset[] _arrived = [DateTimeOffset.Now.AddMinutes(-42), DateTimeOffset.Now.AddMinutes(-3), DateTimeOffset.Now.AddSeconds(-20)];
+
 	private string? _lastListClick;
 
 	private const string Columns = "display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: var(--moka-grid-gap);";

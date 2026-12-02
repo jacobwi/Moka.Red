@@ -69,6 +69,12 @@ public sealed record MokaJobListText
 	/// <summary>How the time left reads, such as "1 min left".</summary>
 	public Func<TimeSpan, string> TimeLeft { get; init; } = WriteTimeLeft;
 
+	/// <summary>
+	///     How a job's <see cref="MokaJob.Timestamp" /> reads, from how long ago it was, negative for a moment still to
+	///     come. Asked again whenever the words would change. Null keeps the English words, such as "3 minutes ago".
+	/// </summary>
+	public Func<TimeSpan, string>? TimestampWords { get; init; }
+
 	/// <summary>What a screen reader hears when a job fails.</summary>
 	public Func<MokaJob, string> FailureAnnouncement { get; init; } = job =>
 		string.IsNullOrWhiteSpace(job.Error) ? $"{job.Name} failed" : $"{job.Name} failed: {job.Error}";

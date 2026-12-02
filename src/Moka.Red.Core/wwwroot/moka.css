@@ -756,8 +756,11 @@ p {
 	white-space: nowrap;
 }
 
+/* A word longer than the box breaks inside it, so the clamp still ends in an ellipsis rather than cutting the word off
+   at the box's edge. */
 .moka-text--clamp {
 	overflow: hidden;
+	overflow-wrap: anywhere;
 	display: -webkit-box;
 	-webkit-box-orient: vertical;
 	/* Callers that know the line count override this inline (MokaText does).
