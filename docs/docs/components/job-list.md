@@ -220,5 +220,6 @@ The fill moves by `transform`, with a 120 ms transition, so a tick costs no layo
 - A running job's bar is a `progressbar` named for the job, with its percent and its amount. Nothing reads those out until someone asks.
 - A job that fails is announced politely, once, with its reason, including one hidden by `MaxVisible`. A job already failed when the list appears isn't news, and one that fails again is announced again. Percents aren't announced.
 - Each button is named for its job, "Cancel video-final.mp4", and shows that name in a tooltip.
+- A name is read in its own direction (`dir="auto"`), so an Arabic or Hebrew file name reads right to left on a left-to-right page, and it sits beside its status dot in either direction (0.14.3).
 - When a press takes away the button that had focus, focus moves to that job's row, or to the row now in its place if the job has gone, unless the person has already moved on.
 - A long name is cut off with an ellipsis and stays whole in a `title`.

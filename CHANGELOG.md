@@ -5,6 +5,15 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.3] - 2026-12-02
+
+### Fixed
+- `MokaJobList`: a job name written right to left, such as an Arabic file name, sits beside its status dot on a
+  left-to-right page, and a left-to-right name does the same on a right-to-left page. The name grew to fill the row and
+  `dir="auto"` aligned its text to its own start, so a short name sat against the actions with an empty gap before it.
+  The name is now as wide as its text, whatever follows it takes the free room, and a long name still ends in its
+  ellipsis and gives way before the `EndContent` slot does.
+
 ## [0.14.2] - 2026-12-02
 
 ### Added

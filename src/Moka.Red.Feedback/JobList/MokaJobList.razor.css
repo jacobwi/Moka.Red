@@ -91,13 +91,22 @@
 	color: var(--moka-color-on-surface-tertiary);
 }
 
+/* The name is as wide as its text, and whatever follows it takes the free room as its start margin, so the slot and the
+   actions sit at the row's end. A name that grew held its text at its own start, which dir="auto" puts on the right for
+   a right-to-left name, against the actions. The margin goes on the next element because a logical margin on the name
+   would follow the name's own direction too. Flex items give way in proportion to their width, so a long name shrinks
+   a hundred times faster than the slot, down to its minimum, before the slot gives way at all. */
 .moka-job-list__name {
-	flex: 1 1 3rem;
+	flex: 0 100 auto;
 	min-width: 3rem;
 	overflow: hidden;
 	font-weight: var(--moka-font-weight-medium);
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+.moka-job-list__name + :is(.moka-job-list__end, .moka-job-list__actions) {
+	margin-inline-start: auto;
 }
 
 .moka-job-list__end {

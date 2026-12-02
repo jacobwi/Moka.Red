@@ -90,6 +90,23 @@ public class MokaJobListTests : BunitContext
 		Assert.Equal("auto", name.GetAttribute("dir"));
 	}
 
+	// A name that grew to fill the row held its text at its own start, and dir="auto" makes that the right for a
+	// right-to-left name, against the actions. Now the name is as wide as its text and what follows it takes the room. A
+	// logical margin on the name itself would follow the name's direction, so it sits on the next element.
+	[Fact]
+	public void AName_InTheOtherDirection_StillSitsBesideTheDot()
+	{
+		IElement name = List(new MokaJob("a", "مقطع فيديو", MokaJobState.Queued)).Find(".moka-job-list__name");
+
+		Assert.Equal("auto", name.GetAttribute("dir"));
+		IReadOnlyDictionary<string, string> css = ScopedCss.Declarations(Stylesheet, ".moka-job-list__name");
+		Assert.Equal("0 100 auto", css["flex"]);
+		Assert.DoesNotContain("margin-inline-end", css.Keys);
+		Assert.Equal("auto",
+			ScopedCss.Declarations(Stylesheet, ".moka-job-list__name + :is(.moka-job-list__end, .moka-job-list__actions)")["margin-inline-start"]);
+		Assert.Equal("ellipsis", css["text-overflow"]);
+	}
+
 	[Theory]
 	[InlineData(MokaJobState.Queued, "Queued")]
 	[InlineData(MokaJobState.Running, "Running")]
