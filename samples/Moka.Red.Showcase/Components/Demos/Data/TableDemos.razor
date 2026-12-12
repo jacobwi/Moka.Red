@@ -247,6 +247,16 @@
 	</MokaTable>
 </DemoSection>
 
+<DemoSection Id="phone-missing-value" Title="A missing value on the second line" Description="Below 720 px the second line joins only the secondary cells that have something in them, so an empty cell leaves no stray dot, at the start, the end or between two others.">
+	<MokaTable TItem="Server" Items="Servers" ItemKey="s => s.Name" ShowPagination="false" Label="Servers">
+		<MokaColumn TItem="Server" Title="Server" Field="s => s.Name" Phone="MokaColumnPhone.Primary"/>
+		<MokaColumn TItem="Server" Title="State" Field="s => s.State" Phone="MokaColumnPhone.Secondary"/>
+		<MokaColumn TItem="Server" Title="Address" Field="s => s.Address" Phone="MokaColumnPhone.Secondary"/>
+		<MokaColumn TItem="Server" Title="Note" Field="s => s.Note" Phone="MokaColumnPhone.Secondary"/>
+		<MokaColumn TItem="Server" Title="Uptime" Field="s => s.Uptime" Phone="MokaColumnPhone.Trailing"/>
+	</MokaTable>
+</DemoSection>
+
 <DemoSection Id="phone-list-by-container" Title="A list by the table's own width" Description="PhoneListBy Container turns the rows into the phone list when the table, not the window, is under 720 px wide. Drag the box's right edge across 720 px. Pick Window and the table stays a squeezed table in the narrow box on a wide window.">
 	<DemoChoice TValue="MokaTablePhoneListBy" Label="PhoneListBy" Options="PhoneListBys" @bind-Value="_phoneListBy"/>
 	<MokaResizable Width="520px" MinWidth="260px" MaxWidth="1000px" ShowHandle="true">
@@ -871,6 +881,16 @@
 	private record Person(int Id, string Name, string Email, string Role, string Status, DateTime JoinDate, decimal Salary);
 
 	private sealed record FreeDisk(string Device, string Contents, string Health, MokaColor Tone, string Size);
+
+	private sealed record Server(string Name, string State, string? Address, string? Note, string Uptime);
+
+	private static readonly Server[] Servers =
+	[
+		new("files", "Running", "10.0.0.12", "Backs up nightly", "41 d"),
+		new("print", "Stopped", null, null, "-"),
+		new("media", "Running", null, "No web page", "3 d"),
+		new("lab", "", "10.0.0.40", null, "12 h")
+	];
 
 	private static readonly IReadOnlyList<MokaUnselectableBox> UnselectableBoxes = Enum.GetValues<MokaUnselectableBox>();
 

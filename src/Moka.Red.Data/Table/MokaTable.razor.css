@@ -1503,7 +1503,9 @@ th:hover .moka-table-sort-icon,
 		white-space: nowrap;
 	}
 
-	.moka-table-container > .moka-table--phone > tbody > .moka-table-row--phone > .moka-table-cell--phone-secondary ~ .moka-table-cell--phone-secondary::before {
+	/* A dot parts two secondary cells that have something in them. A cell whose text is empty, or whose template
+	   drew nothing, takes none, and neither does the cell after it, so a missing value leaves no stray dot. */
+	.moka-table-container > .moka-table--phone > tbody > .moka-table-row--phone > .moka-table-cell--phone-secondary:not(:empty, :has(> .moka-table-cell-template:empty)) ~ .moka-table-cell--phone-secondary:not(:empty, :has(> .moka-table-cell-template:empty))::before {
 		content: "\00b7";
 		content: "\00b7" / "";
 		margin-inline: 0.375em;
@@ -1770,7 +1772,7 @@ th:hover .moka-table-sort-icon,
 		white-space: nowrap;
 	}
 
-	.moka-table-container > .moka-table--container-phone > tbody > .moka-table-row--phone > .moka-table-cell--phone-secondary ~ .moka-table-cell--phone-secondary::before {
+	.moka-table-container > .moka-table--container-phone > tbody > .moka-table-row--phone > .moka-table-cell--phone-secondary:not(:empty, :has(> .moka-table-cell-template:empty)) ~ .moka-table-cell--phone-secondary:not(:empty, :has(> .moka-table-cell-template:empty))::before {
 		content: "\00b7";
 		content: "\00b7" / "";
 		margin-inline: 0.375em;
@@ -2044,7 +2046,9 @@ th:hover .moka-table-sort-icon,
 		color: var(--moka-color-on-surface-variant);
 	}
 
-	.moka-table-container > .moka-table--list > tbody > .moka-table-row--phone > .moka-table-cell--phone-secondary + .moka-table-cell--phone-secondary::before {
+	/* A dot parts two secondary cells that have something in them. A cell whose text is empty, or whose template
+	   drew nothing, takes none, and neither does the cell after it, so a missing value leaves no stray dot. */
+	.moka-table-container > .moka-table--list > tbody > .moka-table-row--phone > .moka-table-cell--phone-secondary:not(:empty, :has(> .moka-table-cell-template:empty)) ~ .moka-table-cell--phone-secondary:not(:empty, :has(> .moka-table-cell-template:empty))::before {
 		content: "\00b7";
 		margin-inline-end: var(--moka-spacing-xs);
 	}
@@ -2106,7 +2110,7 @@ th:hover .moka-table-sort-icon,
 		color: var(--moka-color-on-surface-variant);
 	}
 
-	.moka-table-container > .moka-table--container-list > tbody > .moka-table-row--phone > .moka-table-cell--phone-secondary + .moka-table-cell--phone-secondary::before {
+	.moka-table-container > .moka-table--container-list > tbody > .moka-table-row--phone > .moka-table-cell--phone-secondary:not(:empty, :has(> .moka-table-cell-template:empty)) ~ .moka-table-cell--phone-secondary:not(:empty, :has(> .moka-table-cell-template:empty))::before {
 		content: "\00b7";
 		margin-inline-end: var(--moka-spacing-xs);
 	}

@@ -1694,7 +1694,7 @@ A table stays a table that scrolls sideways until one of its columns names a `Ph
 | Slot | Where |
 |------|-------|
 | `Primary` | The first line, larger. Without any, the first column takes it |
-| `Secondary` | The second line, smaller and muted. Several are joined with a dot |
+| `Secondary` | The second line, smaller and muted. Several are joined with a dot, and an empty one takes no dot (0.14.4) |
 | `Trailing` | At the right, beside both lines: a value, a status or a button |
 | `Hidden` | Not shown. This is what a column with no slot gets too |
 
@@ -1707,6 +1707,8 @@ A table stays a table that scrolls sideways until one of its columns names a `Ph
     <MokaColumn Title="Rate" Field="x => x.Rate" Mono Phone="MokaColumnPhone.Trailing" />
 </MokaTable>
 ```
+
+A dot parts only the secondary cells that have something in them. A cell whose value is null or empty, or whose `CellTemplate` draws nothing, takes none, so a missing value leaves no dot at the start, the end or beside another dot. A template that draws an element, even an empty one, counts as something. Up to 0.14.3 an empty cell still drew its dot.
 
 The second line is one line. When it runs out of room, text is cut with an ellipsis, while a status (`MokaStatusColumn`), a yes or no (`MokaYesNoColumn`) and a figure (`MokaNumberColumn`, `MokaMoneyColumn`, `MokaBytesColumn`, `MokaProgressColumn`) keep their width, since a value cut short means nothing. Up to 0.12.9 every secondary cell gave way alike, so a status beside a long tag could shrink to its dot and an ellipsis.
 

@@ -12,6 +12,11 @@ public class MokaTablePhoneTests : BunitContext
 {
 	private const string Css = "MokaTable.razor.css";
 	private const string Row = ".moka-table-container > .moka-table--phone > tbody > .moka-table-row--phone";
+	private const string ListRow = ".moka-table-container > .moka-table--list > tbody > .moka-table-row--phone";
+
+	// A secondary cell with something in it: text, or a template that drew something.
+	private const string Filled = ".moka-table-cell--phone-secondary:not(:empty, :has(> .moka-table-cell-template:empty))";
+	private const string Separator = " > " + Filled + " ~ " + Filled + "::before";
 
 	public MokaTablePhoneTests() => JSInterop.Mode = JSRuntimeMode.Loose;
 
@@ -139,7 +144,64 @@ public class MokaTablePhoneTests : BunitContext
 
 		Assert.Equal(1, cut.FindAll("tbody tr:first-child td").Count(td => td.TextContent.Contains("Engineering", StringComparison.Ordinal)));
 		Assert.Contains("\"\\00b7\"", ScopedCss.Declarations(
-			Css, Row + " > .moka-table-cell--phone-secondary ~ .moka-table-cell--phone-secondary::before")["content"], StringComparison.Ordinal);
+			Css, Row + Separator)["content"], StringComparison.Ordinal);
+	}
+
+	// A stopped app with no address read "Running ·", and one with no status started its line with the dot.
+	[Fact]
+	public void AnEmptySecondaryCell_HoldsNothing_SoTheDotSkipsIt()
+	{
+		Person[] people = [new("Ada", "", 36, "London"), new("Grace", "Research", 45, "")];
+		IRenderedComponent<MokaTable<Person>> cut = Render(people,
+			Name with { Phone = MokaColumnPhone.Primary },
+			Team with { Phone = MokaColumnPhone.Secondary },
+			new Col("Address", static x => x.City.Length == 0 ? null : x.City) { Phone = MokaColumnPhone.Secondary });
+
+		IReadOnlyList<IElement> rows = DataRows(cut);
+		AssertEmpty(rows[0].QuerySelectorAll("td")[1]);
+		AssertEmpty(rows[1].QuerySelectorAll("td")[2]);
+		Assert.Equal("London", rows[0].QuerySelectorAll("td")[2].TextContent);
+	}
+
+	[Fact]
+	public void ATemplateThatDrawsNothing_LeavesItsBoxEmpty_SoTheDotSkipsItToo()
+	{
+		Person[] people = [new("Ada", "Engineering", 36, "")];
+		IRenderedComponent<MokaTable<Person>> cut = Render(people,
+			Name with { Phone = MokaColumnPhone.Primary },
+			Team with { Phone = MokaColumnPhone.Secondary },
+			City with
+			{
+				Phone = MokaColumnPhone.Secondary,
+				CellTemplate = person => builder =>
+				{
+					if (person.City.Length > 0)
+					{
+						builder.AddContent(0, person.City);
+					}
+				}
+			});
+
+		AssertEmpty(DataRows(cut)[0].QuerySelector("td:nth-child(3) > .moka-table-cell-template")!);
+	}
+
+	// The list look joined only neighbours, so a trailing cell between two secondary cells left them with no dot.
+	[Fact]
+	public void BothLooks_PutADotOnlyBetweenCellsThatHoldSomething()
+	{
+		foreach (string row in new[] { Row, ListRow })
+		{
+			Assert.Contains("\"\\00b7\"", ScopedCss.Declarations(Css, row + Separator)["content"], StringComparison.Ordinal);
+			Assert.Empty(ScopedCss.Declarations(Css, row + " > .moka-table-cell--phone-secondary ~ .moka-table-cell--phone-secondary::before"));
+			Assert.Empty(ScopedCss.Declarations(Css, row + " > .moka-table-cell--phone-secondary + .moka-table-cell--phone-secondary::before"));
+		}
+	}
+
+	// What CSS :empty matches: no element inside and no text, not even a space.
+	private static void AssertEmpty(IElement element)
+	{
+		Assert.Empty(element.Children);
+		Assert.Equal("", element.TextContent);
 	}
 
 	// A phone lays rows out by slot whatever the columns above 720 px show, and someone who hid the primary column on
@@ -280,8 +342,10 @@ public class MokaTablePhoneTests : BunitContext
 		Assert.Equal("none", ScopedCss.Declarations(Css, ".moka-table-wrapper--phone ::deep .moka-table-chooser-toggle")["display"]);
 	}
 
-	private IRenderedComponent<MokaTable<Person>> Render(params Col[] columns) =>
+	private IRenderedComponent<MokaTable<Person>> Render(params Col[] columns) => Render(People, columns);
+
+	private IRenderedComponent<MokaTable<Person>> Render(IReadOnlyList<Person> people, params Col[] columns) =>
 		Render<MokaTable<Person>>(p => p
-			.Add(t => t.Items, People)
+			.Add(t => t.Items, people)
 			.Add(t => t.ChildContent, Columns(columns)));
 }

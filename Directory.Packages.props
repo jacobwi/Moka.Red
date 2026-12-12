@@ -6,8 +6,8 @@
 
 	<!-- Library dependencies -->
 	<ItemGroup>
-		<PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.15" />
-		<PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
+		<PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
+		<PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" />
 	</ItemGroup>
 
 	<!-- Test dependencies -->
@@ -35,14 +35,14 @@
 
 	<!-- WASM sample app -->
 	<ItemGroup>
-		<PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.15" />
-		<PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.15" />
+		<PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly" Version="10.0.16" />
+		<PackageVersion Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.16" />
 	</ItemGroup>
 
 	<!-- MCP server tool -->
 	<ItemGroup>
 		<PackageVersion Include="ModelContextProtocol" Version="2.4.0" />
-		<PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
+		<PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
 	</ItemGroup>
 
 </Project>

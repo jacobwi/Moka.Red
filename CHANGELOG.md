@@ -5,6 +5,19 @@ All notable changes to Moka.Red will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.4] - 2026-12-11
+
+### Fixed
+- `MokaTable` on a phone and in the List look: a secondary cell with nothing in it (a null or empty value, or a
+  `CellTemplate` that draws nothing) takes no dot, so a missing value no longer leaves "Running ·" or a line that
+  starts with a dot. The List look also puts a dot between two secondary cells with a trailing cell between them in
+  the markup, as the phone list did.
+
+### Security
+- ASP.NET Core packages moved from 10.0.15 to 10.0.16: `Microsoft.AspNetCore.Components.Web` 10.0.15 brings in
+  `Microsoft.Extensions.Validation` 10.0.15, which has a high severity advisory (GHSA-rqwp-67g9-2w53). The library,
+  the templates and the docs preview host reference 10.0.16.
+
 ## [0.14.3] - 2026-12-02
 
 ### Fixed
